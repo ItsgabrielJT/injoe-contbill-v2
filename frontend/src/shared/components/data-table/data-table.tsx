@@ -29,7 +29,7 @@ import { parseConditions, serializeConditions } from "./advanced-filter/serializ
 import { DataTablePagination } from "./data-table-pagination";
 import { DataTableToolbar } from "./data-table-toolbar";
 import { ColumnVisibilityMenu, useColumnVisibility, type ColumnVisibilityColumn } from "./column-visibility-menu";
-import { useDataTableState } from "./use-data-table-state";
+import { useDataTableState, type PageSize } from "./use-data-table-state";
 import type { DataTableColumn, DataTableParamValue, DataTableQueryParams, FilterDef, PageResult } from "./types";
 
 const SKELETON_ROWS = 8;
@@ -104,6 +104,8 @@ export interface DataTableProps<T extends RowData> {
    * Se mezclan sobre los parámetros de la tabla; la query del listado no cambia por ellos.
    */
   exportParams?: Record<string, DataTableParamValue>;
+  /** Tamaño de página inicial (opcional). Por defecto 25; los módulos que lo necesiten pasan 50. */
+  defaultPageSize?: PageSize;
 }
 
 /**
@@ -129,6 +131,7 @@ export function DataTable<T extends RowData>({
   advancedFilter,
   extraParams,
   exportParams: exportExtraParams,
+  defaultPageSize,
 }: DataTableProps<T>) {
   const filterDefs = filters ?? [];
   const { can } = usePermissions();
@@ -139,6 +142,7 @@ export function DataTable<T extends RowData>({
       : filterDefs.map((def) => def.key),
     multiKeys: filterDefs.filter((def) => def.type === "multi-select").map((def) => def.key),
     urlPrefix,
+    defaultPageSize,
   });
 
   // Condiciones del filtro avanzado: se leen de la URL y se descartan las inválidas.

@@ -25,6 +25,8 @@ export interface UseDataTableStateOptions {
   multiKeys?: readonly string[];
   /** Prefijo de los parámetros (p. ej. "g_") para que dos tablas no choquen. */
   urlPrefix?: string;
+  /** Tamaño de página inicial cuando la URL no lo indica. Por defecto DEFAULT_PAGE_SIZE. */
+  defaultPageSize?: PageSize;
 }
 
 /**
@@ -54,9 +56,9 @@ function parsePage(raw: string | null): number {
   return Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
 }
 
-function parseSize(raw: string | null): PageSize {
+function parseSize(raw: string | null, defaultSize: PageSize): PageSize {
   const parsed = Number(raw);
-  return isPageSize(parsed) ? parsed : DEFAULT_PAGE_SIZE;
+  return isPageSize(parsed) ? parsed : defaultSize;
 }
 
 function prefixed(prefix: string, name: string): string {
@@ -85,14 +87,19 @@ function setAll(params: URLSearchParams, name: string, values: readonly string[]
  * Estado de la tabla en la URL (search, page, size, sort, filtros).
  * Cambiar búsqueda, filtros, tamaño u orden reinicia la página a 1.
  */
-export function useDataTableState({ filterKeys, multiKeys = [], urlPrefix = "" }: UseDataTableStateOptions): UseDataTableStateResult {
+export function useDataTableState({
+  filterKeys,
+  multiKeys = [],
+  urlPrefix = "",
+  defaultPageSize = DEFAULT_PAGE_SIZE,
+}: UseDataTableStateOptions): UseDataTableStateResult {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const rawSearch = searchParams.get(prefixed(urlPrefix, "search")) ?? "";
   const page = parsePage(searchParams.get(prefixed(urlPrefix, "page")));
-  const size = parseSize(searchParams.get(prefixed(urlPrefix, "size")));
+  const size = parseSize(searchParams.get(prefixed(urlPrefix, "size")), defaultPageSize);
   const sort = searchParams.get(prefixed(urlPrefix, "sort")) || undefined;
 
   const filters: Record<string, string | string[]> = {};
@@ -153,10 +160,10 @@ export function useDataTableState({ filterKeys, multiKeys = [], urlPrefix = "" }
   const setSize = useCallback(
     (nextSize: PageSize) =>
       update((params) => {
-        setOrDelete(params, prefixed(urlPrefix, "size"), nextSize === DEFAULT_PAGE_SIZE ? undefined : String(nextSize));
+        setOrDelete(params, prefixed(urlPrefix, "size"), nextSize === defaultPageSize ? undefined : String(nextSize));
         params.delete(prefixed(urlPrefix, "page"));
       }),
-    [update, urlPrefix],
+    [update, urlPrefix, defaultPageSize],
   );
 
   const setSort = useCallback(
