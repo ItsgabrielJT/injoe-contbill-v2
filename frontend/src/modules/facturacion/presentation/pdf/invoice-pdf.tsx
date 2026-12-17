@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   table: { borderWidth: 1, borderColor: "#000", marginBottom: 8 },
   thead: { flexDirection: "row", backgroundColor: "#F0F0F0", borderBottomWidth: 1, paddingVertical: 3, paddingHorizontal: 2 },
   th: { fontSize: 6, fontWeight: "bold", textAlign: "center" },
-  tr: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#CCC", paddingVertical: 3, paddingHorizontal: 2 },
+  tr: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#ccc", paddingVertical: 3, paddingHorizontal: 2 },
   td: { fontSize: 6, paddingHorizontal: 1 },
   tdRight: { fontSize: 6, textAlign: "right", paddingHorizontal: 1 },
   bottom: { flexDirection: "row" },
@@ -131,7 +131,7 @@ function barcodeDataUrl(valor: string): string | null {
   try {
     const canvas = document.createElement("canvas");
     JsBarcode(canvas, valor, {
-      format: "CODE128",
+      format: "Code128",
       displayValue: false,
       height: 80,
       width: 1.8,
@@ -174,7 +174,7 @@ function InvoicePDFDocument({
   const clave = factura.claveAcceso || factura.numeroAutorizacion || "";
   const barcode = !esBorrador && clave ? barcodeDataUrl(clave) : null;
   const receptor = factura.tipoReceptor === "consumidor_final"
-    ? { nombre: "CONSUMIDOR FINAL", ident: "9999999999999", correo: "", direccion: "", telefono: "" }
+    ? { nombre: "Consumidor final", ident: "9999999999999", correo: "", direccion: "", telefono: "" }
     : {
       nombre: factura.clienteNombres || "-",
       ident: factura.clienteIdentificacion || "-",
@@ -206,7 +206,7 @@ function InvoicePDFDocument({
             <Text style={styles.info}>Obligado a llevar Contabilidad: SI</Text>
           </View>
           <View style={styles.right}>
-            <Text style={styles.title}>{esBorrador ? "PROFORMA" : "FACTURA"}</Text>
+            <Text style={styles.title}>{esBorrador ? "Proforma" : "Factura"}</Text>
             <View style={styles.row}><Text style={styles.label}>R.U.C.:</Text><Text style={styles.value}>{empresa.ruc}</Text></View>
             <View style={styles.row}><Text style={styles.label}>No.:</Text><Text style={styles.value}>{factura.numero}</Text></View>
             <Text style={styles.authLabel}>Número de Autorización:</Text>
@@ -214,7 +214,7 @@ function InvoicePDFDocument({
             <Text style={styles.authLabel}>Fecha y Hora de Autorización:</Text>
             <Text style={styles.authValue}>{fechaHora(factura.fechaAutorizacion) || "-"}</Text>
             <View style={styles.row}><Text style={styles.label}>Ambiente:</Text><Text style={styles.value}>{ambiente(factura, empresa.entornoSri)}</Text></View>
-            <View style={styles.row}><Text style={styles.label}>Emisión:</Text><Text style={styles.value}>NORMAL</Text></View>
+            <View style={styles.row}><Text style={styles.label}>Emisión:</Text><Text style={styles.value}>Normal</Text></View>
             <View style={styles.barcodeBox}>
               <Text style={styles.barcodeLabel}>Clave de Acceso</Text>
               {barcode ? <Image src={barcode} style={styles.barcode} /> : null}
@@ -267,7 +267,7 @@ function InvoicePDFDocument({
             <View key={item.id} style={styles.tr}>
               <Text style={[styles.td, { width: cols.codigo }]}>{item.codigo || "-"}</Text>
               <Text style={[styles.td, { width: cols.descripcion }]}>{item.descripcion}</Text>
-              <Text style={[styles.td, { width: cols.unidad }]}>UNIDAD</Text>
+              <Text style={[styles.td, { width: cols.unidad }]}>Unidad</Text>
               <Text style={[styles.tdRight, { width: cols.cantidad }]}>{dinero(item.cantidad)}</Text>
               <Text style={[styles.tdRight, { width: cols.iva }]}>{etiquetaIva(item.tipoImpuesto)}</Text>
               <Text style={[styles.tdRight, { width: cols.unitario }]}>{dinero(item.precioUnitario)}</Text>
@@ -287,22 +287,22 @@ function InvoicePDFDocument({
           </View>
           <View style={styles.totals}>
             <Text style={styles.sectionTitle}>Resumen de Totales e Impuestos</Text>
-            <View style={styles.totRow}><Text>SUBTOTAL 15%:</Text><Text>${dinero(factura.subtotal15)}</Text></View>
-            <View style={styles.totRow}><Text>SUBTOTAL 5%:</Text><Text>${dinero(factura.subtotal5)}</Text></View>
-            <View style={styles.totRow}><Text>SUBTOTAL 0%:</Text><Text>${dinero(factura.subtotal0)}</Text></View>
-            <View style={styles.totRow}><Text>SUBTOTAL no objeto de IVA:</Text><Text>${dinero(factura.subtotalObjeto)}</Text></View>
-            <View style={styles.totRow}><Text>SUBTOTAL exento de IVA:</Text><Text>${dinero(factura.subtotalExento)}</Text></View>
-            <View style={styles.totRow}><Text>SUBTOTAL sin impuestos:</Text><Text>${dinero(subtotalSinImpuestos)}</Text></View>
-            <View style={styles.totRow}><Text>TOTAL Descuento:</Text><Text>${dinero(factura.descuento)}</Text></View>
+            <View style={styles.totRow}><Text>Subtotal 15%:</Text><Text>${dinero(factura.subtotal15)}</Text></View>
+            <View style={styles.totRow}><Text>Subtotal 5%:</Text><Text>${dinero(factura.subtotal5)}</Text></View>
+            <View style={styles.totRow}><Text>Subtotal 0%:</Text><Text>${dinero(factura.subtotal0)}</Text></View>
+            <View style={styles.totRow}><Text>Subtotal no objeto de IVA:</Text><Text>${dinero(factura.subtotalObjeto)}</Text></View>
+            <View style={styles.totRow}><Text>Subtotal exento de IVA:</Text><Text>${dinero(factura.subtotalExento)}</Text></View>
+            <View style={styles.totRow}><Text>Subtotal sin impuestos:</Text><Text>${dinero(subtotalSinImpuestos)}</Text></View>
+            <View style={styles.totRow}><Text>Total descuento:</Text><Text>${dinero(factura.descuento)}</Text></View>
             <View style={styles.totRow}><Text>ICE:</Text><Text>$0.00</Text></View>
             <View style={styles.totRow}><Text>IVA 15%:</Text><Text>${dinero(factura.iva15)}</Text></View>
             <View style={styles.totRow}><Text>IVA 5%:</Text><Text>${dinero(factura.iva5)}</Text></View>
-            <View style={styles.totRow}><Text>Total Devolución IVA:</Text><Text>$0.00</Text></View>
+            <View style={styles.totRow}><Text>Total devolución IVA:</Text><Text>$0.00</Text></View>
             <View style={styles.totRow}><Text>IRBPNR:</Text><Text>$0.00</Text></View>
             <View style={styles.totRow}><Text>Propina:</Text><Text>$0.00</Text></View>
-            <View style={[styles.totRow, styles.grand]}><Text>VALOR TOTAL:</Text><Text>${dinero(factura.total)}</Text></View>
-            <View style={styles.totRow}><Text>VALOR TOTAL SIN SUBSIDIO:</Text><Text>$0.00</Text></View>
-            <View style={styles.totRow}><Text>AHORRO POR SUBSIDIO:</Text><Text>$0.00</Text></View>
+            <View style={[styles.totRow, styles.grand]}><Text>Valor total:</Text><Text>${dinero(factura.total)}</Text></View>
+            <View style={styles.totRow}><Text>Valor total sin subsidio:</Text><Text>$0.00</Text></View>
+            <View style={styles.totRow}><Text>Ahorro por subsidio:</Text><Text>$0.00</Text></View>
             <Text style={styles.note}>(Incluye IVA cuando corresponda)</Text>
           </View>
         </View>

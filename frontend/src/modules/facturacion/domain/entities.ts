@@ -298,7 +298,7 @@ export function codigoAmbienteSri(clave?: string | null, xml?: string | null, en
 }
 
 export function etiquetaAmbienteSri(codigo: string): string {
-  return codigo === "2" ? "PRODUCCIÓN" : "PRUEBAS";
+  return codigo === "2" ? "Producción" : "PRUEBAS";
 }
 
 export function subtotalFactura(factura: Pick<Factura, "subtotal15" | "subtotal5" | "subtotal0" | "subtotalObjeto" | "subtotalExento" | "subtotal">): number {
