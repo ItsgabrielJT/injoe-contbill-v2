@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Enum, ForeignKey, Integer, Numeric, String, UniqueConstraint, func
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, Enum, ForeignKey, Integer, Numeric, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -134,9 +134,19 @@ class MovimientoInventarioModel(Base):
     nota: Mapped[str | None] = mapped_column(String(255))
     observacion: Mapped[str | None] = mapped_column(String(500))
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    origen_tipo: Mapped[str | None] = mapped_column(String(40))
+    origen_id: Mapped[int | None] = mapped_column(Integer)
+    origen_numero: Mapped[str | None] = mapped_column(String(40))
+    origen_fecha: Mapped[date | None] = mapped_column(Date)
+    tercero_nombre: Mapped[str | None] = mapped_column(String(255))
+    tercero_identificacion: Mapped[str | None] = mapped_column(String(20))
+    usuario_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    motivo: Mapped[str | None] = mapped_column(String(255))
+    movimiento_reversado_id: Mapped[int | None] = mapped_column(ForeignKey("movimientos_inventario.id"))
 
     bodega: Mapped[BodegaModel] = relationship(foreign_keys=[bodega_id])
     bodega_destino: Mapped[BodegaModel | None] = relationship(foreign_keys=[bodega_destino_id])
+    usuario: Mapped["UsuarioModel | None"] = relationship("UsuarioModel", foreign_keys=[usuario_id])
     lineas: Mapped[list["MovimientoLineaModel"]] = relationship(cascade="all, delete-orphan")
 
 

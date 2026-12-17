@@ -73,6 +73,13 @@ interface MovimientoDto {
   nota: string | null;
   observacion: string | null;
   creado_en: string | null;
+  origen_tipo?: string | null;
+  origen_id?: number | null;
+  comprobante?: string | null;
+  tercero_nombre?: string | null;
+  usuario_nombre?: string | null;
+  motivo?: string | null;
+  movimiento_reversado_id?: number | null;
   lineas: {
     id: number | null;
     producto_id: number;
@@ -135,6 +142,13 @@ function mapMovimiento(dto: MovimientoDto): MovimientoInventario {
     nota: dto.nota,
     observacion: dto.observacion,
     creadoEn: dto.creado_en,
+    origenTipo: dto.origen_tipo ?? null,
+    origenId: dto.origen_id ?? null,
+    comprobante: dto.comprobante ?? null,
+    terceroNombre: dto.tercero_nombre ?? null,
+    usuarioNombre: dto.usuario_nombre ?? null,
+    motivo: dto.motivo ?? null,
+    movimientoReversadoId: dto.movimiento_reversado_id ?? null,
     lineas: dto.lineas.map((linea) => ({
       id: linea.id,
       productoId: linea.producto_id,
@@ -227,6 +241,10 @@ export interface FiltrosMovimiento {
   tipo?: TipoMovimiento;
   fecha_desde?: string;
   fecha_hasta?: string;
+  /** JSON del Filtro avanzado (lista de {field, op, value}). */
+  filters?: string;
+  /** "campo" o "-campo" (orden del servidor). */
+  sort?: string;
 }
 
 function queryLista(params: Record<string, string | number | boolean | undefined>): string {
@@ -287,6 +305,11 @@ export async function eliminarBodega(token: string, id: number): Promise<void> {
   await httpClient<void>(`/bodegas/${id}`, { method: "DELETE", token });
 }
 
+export interface TotalesProductosLista {
+  /** Totales de todo lo filtrado (no de la página), como texto con dos decimales. */
+  stock_total: string;
+}
+
 export async function listarProductos(
   token: string,
   params: {
@@ -296,9 +319,14 @@ export async function listarProductos(
     categoria_id?: number;
     activo?: boolean;
     aplica_inventario?: boolean;
+    filters?: string;
+    sort?: string;
   },
-): Promise<ListaPaginada<Producto>> {
-  const dto = await httpClient<ListaApi<ProductoDto>>(`/productos/?${queryLista(params)}`, { token });
+): Promise<ListaPaginada<Producto> & { totales?: TotalesProductosLista | null }> {
+  const dto = await httpClient<ListaApi<ProductoDto> & { totales?: TotalesProductosLista | null }>(
+    `/productos/?${queryLista(params)}`,
+    { token },
+  );
   return { ...dto, data: dto.data.map(mapProducto) };
 }
 
@@ -396,13 +424,27 @@ function queryMovimientos(params: FiltrosMovimiento): string {
   if (params.tipo) query.set("tipo", params.tipo);
   if (params.fecha_desde) query.set("fecha_desde", params.fecha_desde);
   if (params.fecha_hasta) query.set("fecha_hasta", params.fecha_hasta);
+  if (params.filters) query.set("filters", params.filters);
+  if (params.sort) query.set("sort", params.sort);
   queryIds(query, "producto_ids", params.producto_ids);
   queryIds(query, "bodega_ids", params.bodega_ids);
   return query.toString();
 }
 
-export async function listarMovimientos(token: string, params: FiltrosMovimiento): Promise<ListaPaginada<MovimientoInventario>> {
-  const dto = await httpClient<ListaApi<MovimientoDto>>(`/movimientos-inventario/?${queryMovimientos(params)}`, { token });
+export interface TotalesMovimientosLista {
+  /** Totales de todo lo filtrado (no de la página), como texto con dos decimales. */
+  ingresos: string;
+  salidas: string;
+}
+
+export async function listarMovimientos(
+  token: string,
+  params: FiltrosMovimiento,
+): Promise<ListaPaginada<MovimientoInventario> & { totales?: TotalesMovimientosLista | null }> {
+  const dto = await httpClient<ListaApi<MovimientoDto> & { totales?: TotalesMovimientosLista | null }>(
+    `/movimientos-inventario/?${queryMovimientos(params)}`,
+    { token },
+  );
   return { ...dto, data: dto.data.map(mapMovimiento) };
 }
 

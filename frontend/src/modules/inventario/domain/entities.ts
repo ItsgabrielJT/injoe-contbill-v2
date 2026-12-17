@@ -78,6 +78,15 @@ export interface MovimientoInventario {
   nota: string | null;
   observacion: string | null;
   creadoEn: string | null;
+  /** Origen del movimiento (COMPRA, FACTURA, NOTA_VENTA_COMPRA, NOTA_CREDITO_PROVEEDOR, ...). */
+  origenTipo?: string | null;
+  origenId?: number | null;
+  /** Número del comprobante de origen, si lo hay. */
+  comprobante?: string | null;
+  terceroNombre?: string | null;
+  usuarioNombre?: string | null;
+  motivo?: string | null;
+  movimientoReversadoId?: number | null;
   lineas: LineaMovimiento[];
 }
 

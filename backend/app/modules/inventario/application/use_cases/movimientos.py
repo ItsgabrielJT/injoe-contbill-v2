@@ -113,6 +113,7 @@ class RegistrarMovimientoUseCase:
                 nota=command.nota.strip() if command.nota else None,
                 observacion=command.observacion.strip() if command.observacion else None,
                 lineas=lineas,
+                usuario_id=tenant.usuario_id,
             )
         )
 
@@ -148,3 +149,6 @@ class ListarMovimientosUseCase:
         self, query: ListarMovimientosQuery, tenant: ContextoTenant
     ) -> tuple[list[MovimientoInventario], int]:
         return await self.movimiento_repository.listar(tenant.empresa_id, tenant.punto_emision_id, query)
+
+    async def totales(self, query: ListarMovimientosQuery, tenant: ContextoTenant) -> dict[str, Decimal]:
+        return await self.movimiento_repository.totales(tenant.empresa_id, tenant.punto_emision_id, query)

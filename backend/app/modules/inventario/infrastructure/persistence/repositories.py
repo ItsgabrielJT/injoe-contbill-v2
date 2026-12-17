@@ -1,7 +1,9 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import and_, case, delete, func, or_, select, tuple_ as sa_tuple
+from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -25,6 +27,12 @@ from app.modules.inventario.domain.entities import (
     TipoMovimiento,
 )
 from app.modules.inventario.domain.exceptions import StockInsuficiente
+from app.modules.inventario.infrastructure.persistence.filtros import (
+    movimientos_condiciones_sql,
+    movimientos_orden_sql,
+    productos_condiciones_sql,
+    productos_orden_sql,
+)
 from app.modules.inventario.infrastructure.persistence.models import (
     BodegaModel,
     CategoriaProductoModel,
@@ -115,7 +123,23 @@ def _movimiento(model: MovimientoInventarioModel, con_lineas: bool = True) -> Mo
         observacion=model.observacion,
         creado_en=model.creado_en,
         lineas=[_linea(linea) for linea in model.lineas] if con_lineas else [],
+        origen_tipo=model.origen_tipo,
+        origen_id=model.origen_id,
+        origen_numero=model.origen_numero,
+        origen_fecha=model.origen_fecha,
+        tercero_nombre=model.tercero_nombre,
+        tercero_identificacion=model.tercero_identificacion,
+        usuario_id=model.usuario_id,
+        usuario_nombre=_usuario_nombre(model),
+        motivo=model.motivo,
+        movimiento_reversado_id=model.movimiento_reversado_id,
     )
+
+
+def _usuario_nombre(model: MovimientoInventarioModel) -> str | None:
+    if "usuario" in sa_inspect(model).unloaded:
+        return None
+    return model.usuario.nombre_completo if model.usuario else None
 
 
 class SqlAlchemyCategoriaRepository:
@@ -329,10 +353,7 @@ class SqlAlchemyProductoRepository:
         stocks = await self._stock_map([model.id])
         return _producto(model, stocks.get(model.id, Decimal("0")))
 
-    async def listar(
-        self, empresa_id: int, punto_emision_id: int, query: ListarProductosQuery
-    ) -> tuple[list[Producto], int]:
-        stmt = self._base().where(*self._alcance(empresa_id, punto_emision_id))
+    def _filtrar_productos(self, stmt, query: ListarProductosQuery):
         if query.search:
             termino = f"%{query.search.strip()}%"
             stmt = stmt.where(
@@ -349,12 +370,36 @@ class SqlAlchemyProductoRepository:
             stmt = stmt.where(ProductoModel.activo == query.activo)
         if query.aplica_inventario is not None:
             stmt = stmt.where(ProductoModel.aplica_inventario == query.aplica_inventario)
+        if query.condiciones:
+            stmt = stmt.where(*productos_condiciones_sql(query.condiciones))
+        return stmt
+
+    async def listar(
+        self, empresa_id: int, punto_emision_id: int, query: ListarProductosQuery
+    ) -> tuple[list[Producto], int]:
+        stmt = self._filtrar_productos(self._base().where(*self._alcance(empresa_id, punto_emision_id)), query)
         total = (await self.session.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()
-        stmt = stmt.order_by(func.lower(ProductoModel.nombre), ProductoModel.id)
+        stmt = stmt.order_by(*productos_orden_sql(query.orden))
         stmt = stmt.offset((query.page - 1) * query.size).limit(query.size)
         models = list((await self.session.execute(stmt)).scalars().all())
         stocks = await self._stock_map([model.id for model in models])
         return [_producto(model, stocks.get(model.id, Decimal("0"))) for model in models], total
+
+    async def totales(
+        self, empresa_id: int, punto_emision_id: int, query: ListarProductosQuery
+    ) -> dict[str, Decimal]:
+        """Existencias sumadas sobre TODO lo filtrado (no solo la página)."""
+        ids = self._filtrar_productos(
+            select(ProductoModel.id).where(*self._alcance(empresa_id, punto_emision_id)), query
+        ).subquery()
+        stock = (
+            await self.session.execute(
+                select(func.coalesce(func.sum(ExistenciaModel.cantidad), 0)).where(
+                    ExistenciaModel.producto_id.in_(select(ids.c.id))
+                )
+            )
+        ).scalar_one()
+        return {"stock_total": Decimal(stock)}
 
     async def guardar(self, producto: Producto) -> Producto:
         if producto.id is None:
@@ -532,6 +577,7 @@ class SqlAlchemyMovimientoRepository:
         return (
             selectinload(MovimientoInventarioModel.bodega),
             selectinload(MovimientoInventarioModel.bodega_destino),
+            selectinload(MovimientoInventarioModel.usuario),
             selectinload(MovimientoInventarioModel.lineas).selectinload(MovimientoLineaModel.producto),
         )
 
@@ -578,6 +624,8 @@ class SqlAlchemyMovimientoRepository:
                     select(MovimientoLineaModel.movimiento_id).where(MovimientoLineaModel.producto_id.in_(query.producto_ids))
                 )
             )
+        if query.condiciones:
+            stmt = stmt.where(*movimientos_condiciones_sql(query.condiciones))
         return stmt
 
     async def listar(
@@ -590,12 +638,46 @@ class SqlAlchemyMovimientoRepository:
         total = (await self.session.execute(select(func.count()).select_from(filtrado.subquery()))).scalar_one()
         stmt = (
             filtrado.options(*self._options())
-            .order_by(MovimientoInventarioModel.creado_en.desc(), MovimientoInventarioModel.id.desc())
+            .order_by(*movimientos_orden_sql(query.orden))
             .offset((query.page - 1) * query.size)
             .limit(query.size)
         )
         models = list((await self.session.execute(stmt)).scalars().unique().all())
         return [_movimiento(model) for model in models], total
+
+    async def totales(
+        self, empresa_id: int, punto_emision_id: int, query: ListarMovimientosQuery
+    ) -> dict[str, Decimal]:
+        """Cantidades por sentido sobre TODOS los movimientos filtrados (no solo la página).
+
+        Cuentan como INGRESO: INGRESO, STOCK_INICIAL y AJUSTE con tipo_ajuste INGRESO.
+        Cuentan como SALIDA: SALIDA y AJUSTE con tipo_ajuste EGRESO.
+        TRANSFERENCIA (entre bodegas) no suma en ninguno de los dos.
+        """
+        ids = self._filtrar(
+            select(MovimientoInventarioModel.id).where(*self._alcance(empresa_id, punto_emision_id)), query
+        ).subquery()
+        m = MovimientoInventarioModel
+        es_ingreso = or_(
+            m.tipo.in_([TipoMovimiento.INGRESO, TipoMovimiento.STOCK_INICIAL]),
+            and_(m.tipo == TipoMovimiento.AJUSTE, m.tipo_ajuste == TipoAjuste.INGRESO),
+        )
+        es_salida = or_(
+            m.tipo == TipoMovimiento.SALIDA,
+            and_(m.tipo == TipoMovimiento.AJUSTE, m.tipo_ajuste == TipoAjuste.EGRESO),
+        )
+        fila = (
+            await self.session.execute(
+                select(
+                    func.coalesce(func.sum(case((es_ingreso, MovimientoLineaModel.cantidad), else_=0)), 0),
+                    func.coalesce(func.sum(case((es_salida, MovimientoLineaModel.cantidad), else_=0)), 0),
+                )
+                .select_from(MovimientoLineaModel)
+                .join(m, m.id == MovimientoLineaModel.movimiento_id)
+                .where(MovimientoLineaModel.movimiento_id.in_(select(ids.c.id)))
+            )
+        ).one()
+        return {"ingresos": Decimal(fila[0]), "salidas": Decimal(fila[1])}
 
     async def reporte(
         self, empresa_id: int, punto_emision_id: int, query: ListarMovimientosQuery
@@ -611,6 +693,22 @@ class SqlAlchemyMovimientoRepository:
         )
         movimientos, _ = await self.listar(empresa_id, punto_emision_id, copia)
         return movimientos
+
+    async def listar_por_origen(
+        self, empresa_id: int, punto_emision_id: int, origen_tipo: str, origen_id: int
+    ) -> list[MovimientoInventario]:
+        result = await self.session.execute(
+            select(MovimientoInventarioModel)
+            .options(*self._options())
+            .where(
+                MovimientoInventarioModel.origen_tipo == origen_tipo,
+                MovimientoInventarioModel.origen_id == origen_id,
+                *self._alcance(empresa_id, punto_emision_id),
+            )
+            .order_by(MovimientoInventarioModel.id)
+            .execution_options(populate_existing=True)
+        )
+        return [_movimiento(model) for model in result.scalars().unique().all()]
 
     async def _existencia(self, producto_id: int, bodega_id: int, crear: bool) -> ExistenciaModel:
         result = await self.session.execute(
@@ -659,7 +757,8 @@ class SqlAlchemyMovimientoRepository:
         )
         return result is not None
 
-    async def registrar(self, movimiento: MovimientoInventario) -> MovimientoInventario:
+    async def _persistir(self, movimiento: MovimientoInventario) -> MovimientoInventarioModel:
+        """Aplica el stock y prepara el movimiento en la sesión. No hace commit."""
         lineas_persistidas: list[MovimientoLineaModel] = []
         for linea in movimiento.lineas:
             suma = self._suma(movimiento.tipo, movimiento.tipo_ajuste)
@@ -716,7 +815,50 @@ class SqlAlchemyMovimientoRepository:
             nota=movimiento.nota,
             observacion=movimiento.observacion,
             lineas=lineas_persistidas,
+            origen_tipo=movimiento.origen_tipo,
+            origen_id=movimiento.origen_id,
+            origen_numero=movimiento.origen_numero,
+            origen_fecha=movimiento.origen_fecha,
+            tercero_nombre=movimiento.tercero_nombre,
+            tercero_identificacion=movimiento.tercero_identificacion,
+            usuario_id=movimiento.usuario_id,
+            motivo=movimiento.motivo,
+            movimiento_reversado_id=movimiento.movimiento_reversado_id,
         )
         self.session.add(model)
+        return model
+
+    async def registrar(self, movimiento: MovimientoInventario) -> MovimientoInventario:
+        model = await self._persistir(movimiento)
         await self.session.commit()
         return await self.obtener_por_id(model.id, movimiento.empresa_id, movimiento.punto_emision_id)  # type: ignore[return-value]
+
+    async def registrar_sin_commit(self, movimiento: MovimientoInventario) -> MovimientoInventario:
+        """Para documentos: registra dentro de la transacción del llamador (flush, sin commit)."""
+        model = await self._persistir(movimiento)
+        await self.session.flush()
+        return await self.obtener_por_id(model.id, movimiento.empresa_id, movimiento.punto_emision_id)  # type: ignore[return-value]
+
+    async def bloquear_existencias(self, pares: list[tuple[int, int]]) -> None:
+        """Crea las existencias que falten y las bloquea con FOR UPDATE en orden (producto_id, bodega_id)."""
+        for producto_id, bodega_id in sorted(set(pares)):
+            await self.session.execute(
+                pg_insert(ExistenciaModel)
+                .values(producto_id=producto_id, bodega_id=bodega_id, cantidad=Decimal("0"))
+                .on_conflict_do_nothing(index_elements=["producto_id", "bodega_id"])
+            )
+            await self.session.execute(
+                select(ExistenciaModel.id)
+                .where(ExistenciaModel.producto_id == producto_id, ExistenciaModel.bodega_id == bodega_id)
+                .with_for_update()
+            )
+
+    async def cantidades(self, pares: list[tuple[int, int]]) -> dict[tuple[int, int], Decimal]:
+        if not pares:
+            return {}
+        resultado = await self.session.execute(
+            select(ExistenciaModel.producto_id, ExistenciaModel.bodega_id, ExistenciaModel.cantidad).where(
+                sa_tuple(ExistenciaModel.producto_id, ExistenciaModel.bodega_id).in_(list(set(pares)))
+            )
+        )
+        return {(fila[0], fila[1]): Decimal(fila[2]) for fila in resultado.all()}

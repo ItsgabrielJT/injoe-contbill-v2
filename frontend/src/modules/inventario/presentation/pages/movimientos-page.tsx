@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GridColDef } from "@mui/x-data-grid";
+import Link from "next/link";
 import { ArrowLeftRight, Eye, FileText, Plus } from "lucide-react";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
 import {
@@ -26,14 +27,67 @@ import {
 import { BuscadorMultiple } from "@/modules/inventario/presentation/components/buscador-select";
 import { AjusteFormDrawer, type AjusteFormValues } from "@/modules/inventario/presentation/forms/ajuste-form-drawer";
 import { MovimientoFormDrawer, type MovimientoFormValues } from "@/modules/inventario/presentation/forms/movimiento-form-drawer";
+import type { GridSortModel } from "@mui/x-data-grid";
 import { MuiDataTable } from "@/shared/components/MuiDataTable";
+import { ordenServidor } from "@/shared/lib/orden-servidor";
+import {
+  AdvancedFilterChips,
+  AdvancedFilterPopover,
+  serializeConditions,
+  type AdvancedFilterCondition,
+  type AdvancedFilterField,
+} from "@/shared/components/data-table/advanced-filter";
 import { Portal } from "@/shared/components/portal";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { ApiError } from "@/shared/infrastructure/http/http-error";
 import { cargarLogoEmpresa } from "@/shared/lib/logo-empresa";
+import { formatearNumero } from "@/shared/lib/formato";
 
 type Periodo = "mes" | "trimestre" | "semestre" | "anio" | "rango";
+
+const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
+  { key: "codigo", label: "LOTE", type: "text" },
+  {
+    key: "tipo",
+    label: "TIPO",
+    type: "enum",
+    options: TIPOS_MOVIMIENTO.map((item) => ({ value: item.value, label: item.label.toUpperCase() })),
+  },
+  { key: "bodega", label: "BODEGA", type: "text" },
+  { key: "origen_tipo", label: "ORIGEN", type: "text" },
+  { key: "origen_numero", label: "NÚMERO DE ORIGEN", type: "text" },
+  { key: "origen_fecha", label: "FECHA DE ORIGEN", type: "date" },
+  { key: "tercero_nombre", label: "CLIENTE / PROVEEDOR", type: "text" },
+  { key: "tercero_identificacion", label: "IDENTIFICACIÓN DEL TERCERO", type: "text" },
+  { key: "usuario_nombre", label: "USUARIO", type: "text" },
+  { key: "motivo", label: "MOTIVO", type: "text" },
+  { key: "creado_en", label: "CREADO EN", type: "date" },
+];
+
+/** Campo de la columna MUI -> campo de la lista blanca del backend (orden del servidor). */
+const MAPA_ORDEN: Record<string, string> = {
+  codigo: "codigo",
+  tipo: "tipo",
+  bodegaNombre: "bodega",
+  creadoEn: "creado_en",
+  terceroNombre: "tercero_nombre",
+  usuarioNombre: "usuario_nombre",
+};
+
+/** Ruta del comprobante de origen según su tipo; el id del origen se agrega al final. */
+const RUTA_ORIGEN: Record<string, string> = {
+  COMPRA: "/compras?compra=",
+  FACTURA: "/facturacion?factura=",
+  NOTA_VENTA_COMPRA: "/notas-venta-compra?nota=",
+  NOTA_CREDITO_PROVEEDOR: "/notas-credito-proveedor?nc=",
+};
+
+function enlaceComprobante(mov: MovimientoInventario): string | null {
+  if (!mov.comprobante || !mov.origenTipo || mov.origenId == null) return null;
+  const ruta = RUTA_ORIGEN[mov.origenTipo];
+  return ruta ? `${ruta}${mov.origenId}` : null;
+}
 
 function rangoPeriodo(periodo: Periodo, desde?: string, hasta?: string): { fecha_desde?: string; fecha_hasta?: string } {
   const ahora = new Date();
@@ -72,6 +126,11 @@ export function MovimientosPage() {
   const [periodo, setPeriodo] = useState<Periodo>("mes");
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
+  const [condiciones, setCondiciones] = useState<AdvancedFilterCondition[]>([]);
+  const filtrosParam = useMemo(() => serializeConditions(condiciones), [condiciones]);
+  const [modeloOrden, setModeloOrden] = useState<GridSortModel>([]);
+  const ordenParam = useMemo(() => ordenServidor(modeloOrden, MAPA_ORDEN), [modeloOrden]);
+  const [totalesMov, setTotalesMov] = useState<{ ingresos: number; salidas: number } | null>(null);
   const [drawerMov, setDrawerMov] = useState(false);
   const [drawerAjuste, setDrawerAjuste] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -94,9 +153,11 @@ export function MovimientosPage() {
       producto_ids: productoIds.length ? productoIds : undefined,
       bodega_ids: bodegaIds.length ? bodegaIds : undefined,
       tipo: tipo === "all" ? undefined : (tipo as TipoMovimiento),
+      filters: filtrosParam,
+      sort: ordenParam,
       ...fechas,
     };
-  }, [bodegaIds, desde, hasta, page, pageSize, periodo, productoIds, tipo]);
+  }, [bodegaIds, desde, filtrosParam, hasta, ordenParam, page, pageSize, periodo, productoIds, tipo]);
 
   const cargar = useCallback(async () => {
     if (!token) return;
@@ -106,6 +167,11 @@ export function MovimientosPage() {
       const respuesta = await listarMovimientos(token, filtros());
       setMovimientos(respuesta.data);
       setTotal(respuesta.total);
+      setTotalesMov(
+        respuesta.totales
+          ? { ingresos: Number(respuesta.totales.ingresos), salidas: Number(respuesta.totales.salidas) }
+          : null,
+      );
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "No se pudieron cargar los movimientos");
     } finally {
@@ -130,7 +196,7 @@ export function MovimientosPage() {
 
   useEffect(() => {
     setPage(0);
-  }, [productoIds, bodegaIds, tipo, periodo, desde, hasta]);
+  }, [productoIds, bodegaIds, tipo, periodo, desde, hasta, filtrosParam]);
 
   const columns = useMemo<GridColDef[]>(
     () => [
@@ -163,7 +229,26 @@ export function MovimientosPage() {
         },
       },
       { field: "creadoEn", headerName: "Fecha", minWidth: 150, valueGetter: (value) => formatoFecha(value) },
-      { field: "nota", headerName: "Nota", minWidth: 160, valueGetter: (value) => value || "—" },
+      { field: "nota", headerName: "Nota", minWidth: 160, sortable: false, valueGetter: (value) => value || "—" },
+      {
+        field: "comprobante",
+        headerName: "COMPROBANTE",
+        minWidth: 150,
+        sortable: false,
+        valueGetter: (value) => value || "—",
+        renderCell: (params) => {
+          const mov = params.row as MovimientoInventario;
+          const href = enlaceComprobante(mov);
+          if (!href) return <span>{params.value}</span>;
+          return (
+            <Link href={href} className="doc-link whitespace-nowrap" onClick={(event) => event.stopPropagation()}>
+              {mov.comprobante}
+            </Link>
+          );
+        },
+      },
+      { field: "terceroNombre", headerName: "CLIENTE / PROVEEDOR", minWidth: 170, valueGetter: (value) => value || "—" },
+      { field: "usuarioNombre", headerName: "USUARIO", minWidth: 140, valueGetter: (value) => value || "—" },
       {
         field: "acciones",
         headerName: "Detalle",
@@ -283,6 +368,20 @@ export function MovimientosPage() {
           <Input type="date" value={hasta} onChange={(event) => setHasta(event.target.value)} />
         </div>
       )}
+      <div className="flex justify-end">
+        <AdvancedFilterPopover fields={CAMPOS_AVANZADOS} conditions={condiciones} onChange={setCondiciones} />
+      </div>
+      <AdvancedFilterChips
+        fields={CAMPOS_AVANZADOS}
+        conditions={condiciones}
+        onRemove={(index) => setCondiciones((actual) => actual.filter((_, i) => i !== index))}
+      />
+      {totalesMov && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border border-border bg-muted/40 px-4 py-2 text-sm font-semibold uppercase">
+          <span>TOTAL INGRESOS: {formatearNumero(totalesMov.ingresos)}</span>
+          <span>TOTAL SALIDAS: {formatearNumero(totalesMov.salidas)}</span>
+        </div>
+      )}
 
       {error && <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div>}
       {exito && <div className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">{exito}</div>}
@@ -299,6 +398,12 @@ export function MovimientosPage() {
         onPageSizeChange={setPageSize}
         storageKey="contbill.movimientos.columnas"
         showToolbar
+        className="tabla-columnas-fijas"
+        sortModel={modeloOrden}
+        onSortModelChange={(model) => {
+          setModeloOrden(model);
+          setPage(0);
+        }}
       />
 
       <MovimientoFormDrawer abierto={drawerMov} bodegas={bodegas} productos={productos} cargando={guardando} onClose={() => setDrawerMov(false)} onSubmit={guardarMovimiento} />
@@ -323,6 +428,24 @@ export function MovimientosPage() {
                 {detalle.tipoAjuste && <div><dt className="text-muted-foreground">Ajuste</dt><dd>{detalle.tipoAjuste}</dd></div>}
                 {detalle.nota && <div className="col-span-2"><dt className="text-muted-foreground">Nota</dt><dd>{detalle.nota}</dd></div>}
                 {detalle.observacion && <div className="col-span-2"><dt className="text-muted-foreground">Observación</dt><dd>{detalle.observacion}</dd></div>}
+                {detalle.comprobante && (
+                  <div>
+                    <dt className="text-muted-foreground">COMPROBANTE</dt>
+                    <dd>
+                      {enlaceComprobante(detalle) ? (
+                        <Link href={enlaceComprobante(detalle) ?? "#"} className="doc-link">{detalle.comprobante}</Link>
+                      ) : (
+                        detalle.comprobante
+                      )}
+                    </dd>
+                  </div>
+                )}
+                {detalle.terceroNombre && <div><dt className="text-muted-foreground">CLIENTE / PROVEEDOR</dt><dd>{detalle.terceroNombre}</dd></div>}
+                {detalle.usuarioNombre && <div><dt className="text-muted-foreground">USUARIO</dt><dd>{detalle.usuarioNombre}</dd></div>}
+                {detalle.motivo && <div className="col-span-2"><dt className="text-muted-foreground">MOTIVO</dt><dd>{detalle.motivo}</dd></div>}
+                {detalle.movimientoReversadoId != null && (
+                  <div className="col-span-2"><dt className="text-muted-foreground">MOVIMIENTO REVERSADO</dt><dd>#{detalle.movimientoReversadoId}</dd></div>
+                )}
               </dl>
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-muted-foreground"><th className="py-1">Producto</th><th>Cantidad</th><th>Stock origen</th><th>Stock destino</th></tr></thead>

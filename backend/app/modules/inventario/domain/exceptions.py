@@ -114,3 +114,8 @@ class RecursoEnUso(ErrorDeDominio):
 class DescripcionExcedida(ErrorDeDominio):
     def __init__(self, mensaje: str = "La descripción no puede superar 500 caracteres") -> None:
         super().__init__(mensaje)
+
+
+class FiltroAvanzadoInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str) -> None:
+        super().__init__(mensaje)

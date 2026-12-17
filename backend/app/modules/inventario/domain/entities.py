@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
 import random
@@ -179,6 +179,17 @@ class MovimientoInventario:
     observacion: str | None = None
     creado_en: datetime | None = None
     lineas: list[LineaMovimiento] = field(default_factory=list)
+    # Origen y trazabilidad: opcionales. Los movimientos manuales y antiguos no los tienen.
+    origen_tipo: str | None = None
+    origen_id: int | None = None
+    origen_numero: str | None = None
+    origen_fecha: date | None = None
+    tercero_nombre: str | None = None
+    tercero_identificacion: str | None = None
+    usuario_id: int | None = None
+    usuario_nombre: str | None = None
+    motivo: str | None = None
+    movimiento_reversado_id: int | None = None
 
 
 @dataclass

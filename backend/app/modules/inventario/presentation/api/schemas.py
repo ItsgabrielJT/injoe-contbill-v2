@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, Field, field_validator
@@ -18,6 +18,8 @@ from app.modules.inventario.application.dto import (
     RegistrarMovimientoCommand,
     StockInicialCommand,
 )
+from app.modules.inventario.public import etiqueta_comprobante
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 from app.modules.inventario.domain.entities import (
     AlertaStock,
     Bodega,
@@ -374,6 +376,17 @@ class MovimientoResponse(BaseModel):
     observacion: str | None = None
     creado_en: datetime | None = None
     lineas: list[LineaMovimientoResponse] = []
+    origen_tipo: str | None = None
+    origen_id: int | None = None
+    origen_numero: str | None = None
+    origen_fecha: date | None = None
+    tercero_nombre: str | None = None
+    tercero_identificacion: str | None = None
+    usuario_id: int | None = None
+    usuario_nombre: str | None = None
+    motivo: str | None = None
+    movimiento_reversado_id: int | None = None
+    comprobante: str | None = None
 
     @classmethod
     def from_domain(cls, movimiento: MovimientoInventario) -> "MovimientoResponse":
@@ -392,6 +405,17 @@ class MovimientoResponse(BaseModel):
             observacion=movimiento.observacion,
             creado_en=movimiento.creado_en,
             lineas=[LineaMovimientoResponse.from_domain(linea) for linea in movimiento.lineas],
+            origen_tipo=movimiento.origen_tipo,
+            origen_id=movimiento.origen_id,
+            origen_numero=movimiento.origen_numero,
+            origen_fecha=movimiento.origen_fecha,
+            tercero_nombre=movimiento.tercero_nombre,
+            tercero_identificacion=movimiento.tercero_identificacion,
+            usuario_id=movimiento.usuario_id,
+            usuario_nombre=movimiento.usuario_nombre,
+            motivo=movimiento.motivo,
+            movimiento_reversado_id=movimiento.movimiento_reversado_id,
+            comprobante=etiqueta_comprobante(movimiento.origen_tipo, movimiento.origen_numero),
         )
 
 
@@ -436,12 +460,31 @@ class BodegaListResponse(ListaResponse):
     data: list[BodegaResponse]
 
 
+class TotalesProductosOut(BaseModel):
+    stock_total: str
+
+    @classmethod
+    def de(cls, totales: dict[str, Decimal]) -> "TotalesProductosOut":
+        return cls(stock_total=f"{totales['stock_total']:.2f}")
+
+
+class TotalesMovimientosOut(BaseModel):
+    ingresos: str
+    salidas: str
+
+    @classmethod
+    def de(cls, totales: dict[str, Decimal]) -> "TotalesMovimientosOut":
+        return cls(ingresos=f"{totales['ingresos']:.2f}", salidas=f"{totales['salidas']:.2f}")
+
+
 class ProductoListResponse(ListaResponse):
     data: list[ProductoResponse]
+    totales: TotalesProductosOut | None = None
 
 
 class MovimientoListResponse(ListaResponse):
     data: list[MovimientoResponse]
+    totales: TotalesMovimientosOut | None = None
 
 
 class CategoriaDataResponse(BaseModel):
@@ -479,6 +522,8 @@ def listar_productos_query(
     categoria_id: int | None,
     activo: bool | None,
     aplica_inventario: bool | None = None,
+    condiciones: list[CondicionFiltro] | None = None,
+    orden: str | None = None,
 ) -> ListarProductosQuery:
     return ListarProductosQuery(
         page=page,
@@ -487,6 +532,8 @@ def listar_productos_query(
         categoria_id=categoria_id,
         activo=activo,
         aplica_inventario=aplica_inventario,
+        condiciones=tuple(condiciones or ()),
+        orden=orden,
     )
 
 
@@ -498,6 +545,8 @@ def listar_movimientos_query(
     tipo: TipoMovimiento | None,
     fecha_desde: datetime | None,
     fecha_hasta: datetime | None,
+    condiciones: list[CondicionFiltro] | None = None,
+    orden: str | None = None,
 ) -> ListarMovimientosQuery:
     return ListarMovimientosQuery(
         page=page,
@@ -507,4 +556,6 @@ def listar_movimientos_query(
         tipo=tipo,
         fecha_desde=fecha_desde,
         fecha_hasta=fecha_hasta,
+        condiciones=tuple(condiciones or ()),
+        orden=orden,
     )

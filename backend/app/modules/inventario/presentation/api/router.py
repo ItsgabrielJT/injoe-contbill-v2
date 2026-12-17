@@ -65,6 +65,8 @@ from app.modules.inventario.presentation.api.dependencies import (
     get_tenant,
 )
 from app.modules.inventario.presentation.api.schemas import (
+    TotalesMovimientosOut,
+    TotalesProductosOut,
     AlertaResponse,
     BodegaCreateRequest,
     BodegaDataResponse,
@@ -94,6 +96,9 @@ from app.modules.inventario.presentation.api.schemas import (
     listar_reporte_productos_query,
     paginas,
 )
+
+from app.shared.infrastructure.filtros.dependencias import parametro_filtros
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 categorias_router = APIRouter(prefix="/categorias-producto", tags=["inventario"])
 bodegas_router = APIRouter(prefix="/bodegas", tags=["inventario"])
@@ -227,16 +232,20 @@ async def eliminar_bodega(
 async def listar_productos(
     tenant: Annotated[ContextoTenant, Depends(get_tenant)],
     use_case: Annotated[ListarProductosUseCase, Depends(get_listar_productos_use_case)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=1000),
     search: str | None = Query(None),
     categoria_id: int | None = Query(None),
     activo: bool | None = Query(None),
     aplica_inventario: bool | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
 ) -> ProductoListResponse:
-    productos, total = await use_case.execute(
-        listar_productos_query(page, size, search, categoria_id, activo, aplica_inventario), tenant
+    query = listar_productos_query(
+        page, size, search, categoria_id, activo, aplica_inventario, condiciones, sort
     )
+    productos, total = await use_case.execute(query, tenant)
+    totales = await use_case.totales(query, tenant)
     return ProductoListResponse(
         data=[ProductoResponse.from_domain(item) for item in productos],
         total=total,
@@ -244,6 +253,7 @@ async def listar_productos(
         size=size,
         pages=paginas(total, size),
         message="Lista de productos obtenida",
+        totales=TotalesProductosOut.de(totales),
     )
 
 
@@ -357,6 +367,7 @@ async def eliminar_producto(
 async def listar_movimientos(
     tenant: Annotated[ContextoTenant, Depends(get_tenant)],
     use_case: Annotated[ListarMovimientosUseCase, Depends(get_listar_movimientos_use_case)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=200),
     producto_ids: list[int] | None = Query(None),
@@ -364,11 +375,13 @@ async def listar_movimientos(
     tipo: TipoMovimiento | None = Query(None),
     fecha_desde: datetime | None = Query(None),
     fecha_hasta: datetime | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
 ) -> MovimientoListResponse:
-    movimientos, total = await use_case.execute(
-        listar_movimientos_query(page, size, producto_ids, bodega_ids, tipo, fecha_desde, fecha_hasta),
-        tenant,
+    query = listar_movimientos_query(
+        page, size, producto_ids, bodega_ids, tipo, fecha_desde, fecha_hasta, condiciones, sort
     )
+    movimientos, total = await use_case.execute(query, tenant)
+    totales = await use_case.totales(query, tenant)
     return MovimientoListResponse(
         data=[MovimientoResponse.from_domain(item) for item in movimientos],
         total=total,
@@ -376,6 +389,7 @@ async def listar_movimientos(
         size=size,
         pages=paginas(total, size),
         message="Lista de movimientos obtenida",
+        totales=TotalesMovimientosOut.de(totales),
     )
 
 

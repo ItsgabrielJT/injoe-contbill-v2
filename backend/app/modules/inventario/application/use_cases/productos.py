@@ -284,3 +284,6 @@ class ListarProductosUseCase:
 
     async def execute(self, query: ListarProductosQuery, tenant: ContextoTenant) -> tuple[list[Producto], int]:
         return await self.producto_repository.listar(tenant.empresa_id, tenant.punto_emision_id, query)
+
+    async def totales(self, query: ListarProductosQuery, tenant: ContextoTenant) -> dict[str, Decimal]:
+        return await self.producto_repository.totales(tenant.empresa_id, tenant.punto_emision_id, query)

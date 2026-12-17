@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { GridColDef } from "@mui/x-data-grid";
+import type { GridColDef, GridSortModel } from "@mui/x-data-grid";
+import { ordenServidor } from "@/shared/lib/orden-servidor";
 import { AlertTriangle, Boxes, Eye, FileText, Package, Pencil, Plus, Search, Trash2, Truck, Warehouse } from "lucide-react";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
 import {
@@ -11,6 +12,7 @@ import {
   formatoFecha,
   formatoPrecio,
   precioVentaFinal,
+  TIPOS_IMPUESTO,
   type AlertaStock,
   type Bodega,
   type CategoriaProducto,
@@ -47,6 +49,13 @@ import { ProductoFormDrawer, type ProductoFormValues } from "@/modules/inventari
 import { PreciosProveedorPanel } from "@/modules/proveedores";
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { MuiDataTable } from "@/shared/components/MuiDataTable";
+import {
+  AdvancedFilterChips,
+  AdvancedFilterPopover,
+  serializeConditions,
+  type AdvancedFilterCondition,
+  type AdvancedFilterField,
+} from "@/shared/components/data-table/advanced-filter";
 import { Portal } from "@/shared/components/portal";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -54,8 +63,68 @@ import { ApiError } from "@/shared/infrastructure/http/http-error";
 import { listarTodasLasPaginas } from "@/shared/lib/listar-todas-las-paginas";
 import { cn } from "@/shared/lib/utils";
 import { cargarLogoEmpresa } from "@/shared/lib/logo-empresa";
+import { formatearNumero } from "@/shared/lib/formato";
 
 type Tab = "productos" | "alertas" | "categorias" | "bodegas" | "proveedores";
+
+/** Campo de la columna MUI -> campo de la lista blanca del backend (orden del servidor). */
+const MAPA_ORDEN: Record<string, string> = {
+  codigo: "codigo",
+  nombre: "nombre",
+  categoriaNombre: "categoria",
+  precioVenta: "precio_venta",
+  stockTotal: "stock_total",
+  tipoImpuesto: "tipo_impuesto",
+  activo: "activo",
+};
+
+const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
+  { key: "codigo", label: "CÓDIGO", type: "text" },
+  { key: "codigo_barras", label: "CÓDIGO DE BARRAS", type: "text" },
+  { key: "nombre", label: "NOMBRE", type: "text" },
+  { key: "descripcion", label: "DESCRIPCIÓN", type: "text" },
+  { key: "categoria", label: "CATEGORÍA", type: "text" },
+  { key: "precio_venta", label: "PRECIO", type: "number" },
+  { key: "stock_total", label: "STOCK", type: "number" },
+  { key: "stock_minimo", label: "STOCK MÍNIMO", type: "number" },
+  { key: "unidad_medida", label: "UNIDAD DE MEDIDA", type: "text" },
+  { key: "peso", label: "PESO", type: "number" },
+  {
+    key: "tipo_impuesto",
+    label: "IMPUESTO",
+    type: "enum",
+    options: TIPOS_IMPUESTO.map((item) => ({ value: item.value, label: item.label.toUpperCase() })),
+  },
+  {
+    key: "aplica_iva",
+    label: "APLICA IVA",
+    type: "enum",
+    options: [
+      { value: "SI", label: "SI", tone: "success" },
+      { value: "NO", label: "NO", tone: "neutral" },
+    ],
+  },
+  {
+    key: "aplica_inventario",
+    label: "APLICA INVENTARIO",
+    type: "enum",
+    options: [
+      { value: "SI", label: "SI", tone: "success" },
+      { value: "NO", label: "NO", tone: "neutral" },
+    ],
+  },
+  {
+    key: "activo",
+    label: "ACTIVO",
+    type: "enum",
+    options: [
+      { value: "SI", label: "SI", tone: "success" },
+      { value: "NO", label: "NO", tone: "neutral" },
+    ],
+  },
+  { key: "creado_en", label: "CREADO EN", type: "date" },
+  { key: "actualizado_en", label: "ACTUALIZADO EN", type: "date" },
+];
 
 export function ProductosPage() {
   const { sesion, puntoActivo } = useSesionContext();
@@ -73,6 +142,11 @@ export function ProductosPage() {
   const [estado, setEstado] = useState("all");
   const [filtroInventario, setFiltroInventario] = useState<"aplica" | "no_aplica" | "todos">("aplica");
   const [cargando, setCargando] = useState(true);
+  const [condiciones, setCondiciones] = useState<AdvancedFilterCondition[]>([]);
+  const filtrosParam = useMemo(() => serializeConditions(condiciones), [condiciones]);
+  const [modeloOrden, setModeloOrden] = useState<GridSortModel>([]);
+  const ordenParam = useMemo(() => ordenServidor(modeloOrden, MAPA_ORDEN), [modeloOrden]);
+  const [totalesProductos, setTotalesProductos] = useState<Record<string, number>>({});
 
   const [categorias, setCategorias] = useState<CategoriaProducto[]>([]);
   const [bodegas, setBodegas] = useState<Bodega[]>([]);
@@ -139,15 +213,18 @@ export function ProductosPage() {
         search: debounced || undefined,
         activo: estado === "all" ? undefined : estado === "active",
         aplica_inventario: filtroInventario === "todos" ? undefined : filtroInventario === "aplica",
+        filters: filtrosParam,
+        sort: ordenParam,
       });
       setProductos(respuesta.data);
       setTotal(respuesta.total);
+      setTotalesProductos({ stockTotal: Number(respuesta.totales?.stock_total ?? 0) });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "No se pudieron cargar los productos");
     } finally {
       setCargando(false);
     }
-  }, [debounced, estado, filtroInventario, page, pageSize, token]);
+  }, [debounced, estado, filtroInventario, filtrosParam, ordenParam, page, pageSize, token]);
 
   const cargarAlertas = useCallback(async () => {
     if (!token) return;
@@ -182,7 +259,7 @@ export function ProductosPage() {
 
   useEffect(() => {
     setPage(0);
-  }, [debounced, estado, filtroInventario]);
+  }, [debounced, estado, filtroInventario, filtrosParam]);
 
   async function guardarProducto(values: ProductoFormValues) {
     setGuardando(true);
@@ -280,12 +357,22 @@ export function ProductosPage() {
         headerName: "Stock",
         minWidth: 110,
         valueGetter: (_value, row) => {
+          // Fila de TOTALES (pie de la tabla): muestra el total del stock filtrado.
+          if ((row as { __isTotalRow?: boolean }).__isTotalRow) return formatearNumero(_value as number);
           const producto = row as Producto;
           return producto.aplicaInventario ? formatoCantidad(producto.stockTotal) : "No aplica";
         },
       },
       { field: "tipoImpuesto", headerName: "Impuesto", minWidth: 100, valueGetter: (value) => etiquetaImpuesto(value) },
-      { field: "activo", headerName: "Estado", minWidth: 100, valueGetter: (value) => (value ? "Activo" : "Inactivo") },
+      {
+        field: "activo",
+        headerName: "Estado",
+        minWidth: 100,
+        valueGetter: (value) => (value ? "Activo" : "Inactivo"),
+        renderCell: (params) => (
+          <span className={params.value === "Activo" ? "chip chip--success" : "chip chip--neutral"}>{params.value}</span>
+        ),
+      },
       {
         field: "acciones",
         headerName: "Acciones",
@@ -433,7 +520,13 @@ export function ProductosPage() {
               <option value="no_aplica">No aplica stock</option>
               <option value="todos">Todos los productos</option>
             </select>
+            <AdvancedFilterPopover fields={CAMPOS_AVANZADOS} conditions={condiciones} onChange={setCondiciones} />
           </div>
+          <AdvancedFilterChips
+            fields={CAMPOS_AVANZADOS}
+            conditions={condiciones}
+            onRemove={(index) => setCondiciones((actual) => actual.filter((_, i) => i !== index))}
+          />
           <MuiDataTable
             rows={productos}
             columns={columnsProductos}
@@ -446,6 +539,15 @@ export function ProductosPage() {
             onPageSizeChange={setPageSize}
             storageKey="contbill.productos.columnas"
             showToolbar
+            className="tabla-columnas-fijas"
+        sortModel={modeloOrden}
+        onSortModelChange={(model) => {
+          setModeloOrden(model);
+          setPage(0);
+        }}
+            footerTotalFields={["stockTotal"]}
+            footerTotalLabel="TOTALES"
+            footerTotalValues={totalesProductos}
           />
         </>
       )}

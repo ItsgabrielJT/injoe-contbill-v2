@@ -53,7 +53,12 @@ def get_tenant(payload: Annotated[dict, Depends(get_payload_autenticado)]) -> Co
     punto_emision_id = payload.get("punto_emision_id")
     if empresa_id is None or punto_emision_id is None:
         raise SesionSinContexto()
-    return ContextoTenant(empresa_id=int(empresa_id), punto_emision_id=int(punto_emision_id))
+    usuario_id = payload.get("sub")
+    return ContextoTenant(
+        empresa_id=int(empresa_id),
+        punto_emision_id=int(punto_emision_id),
+        usuario_id=int(usuario_id) if usuario_id is not None else None,
+    )
 
 
 async def get_categoria_repository(

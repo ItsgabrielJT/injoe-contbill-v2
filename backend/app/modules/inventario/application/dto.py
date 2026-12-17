@@ -3,12 +3,14 @@ from datetime import datetime
 from decimal import Decimal
 
 from app.modules.inventario.domain.entities import TipoAjuste, TipoImpuesto, TipoMovimiento
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 
 @dataclass(frozen=True)
 class ContextoTenant:
     empresa_id: int
     punto_emision_id: int
+    usuario_id: int | None = None
 
 
 @dataclass(frozen=True)
@@ -101,6 +103,8 @@ class ListarProductosQuery:
     categoria_id: int | None = None
     activo: bool | None = None
     aplica_inventario: bool | None = None
+    condiciones: tuple[CondicionFiltro, ...] = ()
+    orden: str | None = None
 
 
 @dataclass(frozen=True)
@@ -129,6 +133,8 @@ class ListarMovimientosQuery:
     tipo: TipoMovimiento | None = None
     fecha_desde: datetime | None = None
     fecha_hasta: datetime | None = None
+    condiciones: tuple[CondicionFiltro, ...] = ()
+    orden: str | None = None
 
 
 @dataclass(frozen=True)
