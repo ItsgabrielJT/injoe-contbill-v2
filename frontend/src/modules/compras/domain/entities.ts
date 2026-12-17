@@ -323,6 +323,13 @@ export interface ProveedorOpcion {
   identificacion: string;
 }
 
+/** Valores por defecto al elegir proveedor en compras: dirección y retenciones (solo si la empresa es agente). */
+export interface DefaultsProveedorCompra {
+  esAgenteRetencion: boolean;
+  direccion: string | null;
+  tiposRetencion: TipoRetencionCompra[];
+}
+
 /* Importación de XML / RIDE del SRI. */
 
 export type FormatoImportacion = "XML" | "RIDE";

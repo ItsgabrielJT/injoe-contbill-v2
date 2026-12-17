@@ -7,6 +7,7 @@ import type {
   ConsultaCompras,
   CuotaCompra,
   CuotaPrevista,
+  DefaultsProveedorCompra,
   ConfirmarImportacionInput,
   DetalleCompra,
   FilaAuditoriaCompra,
@@ -866,6 +867,30 @@ async function listarFormasPago(): Promise<OpcionCatalogo[]> {
   return dto.data.filter((item) => item.aplica_compra !== false).map((item) => ({ id: item.id, nombre: item.nombre }));
 }
 
+interface DefaultsProveedorDto {
+  es_agente_retencion: boolean;
+  direccion: string | null;
+  tipos_retencion: Array<{ id: number; tipo: string; codigo_sri: string; porcentaje: NumericoDto; nombre: string }>;
+}
+
+/** Dirección y retenciones del proveedor para precargar el borrador (vacías si la empresa no es agente). */
+async function obtenerDefaultsProveedor(proveedorId: number): Promise<DefaultsProveedorCompra> {
+  const dto = await httpClient<DefaultsProveedorDto>(`${RUTA}/catalogos/defaults`, {
+    params: { proveedor_id: proveedorId },
+  });
+  return {
+    esAgenteRetencion: dto.es_agente_retencion,
+    direccion: dto.direccion ?? null,
+    tiposRetencion: dto.tipos_retencion.map((item) => ({
+      id: item.id,
+      tipo: item.tipo,
+      codigoSri: item.codigo_sri,
+      porcentaje: aNumero(item.porcentaje),
+      nombre: item.nombre,
+    })),
+  };
+}
+
 async function listarTiposRetencion(): Promise<TipoRetencionCompra[]> {
   const dto = await httpClient<ListaCatalogoDto<{ id: number; tipo: string; codigo_sri: string; porcentaje: NumericoDto; nombre: string }>>(
     "/tipos-retencion/",
@@ -905,4 +930,5 @@ export const comprasApi = {
   listarBodegas,
   listarFormasPago,
   listarTiposRetencion,
+  obtenerDefaultsProveedor,
 };

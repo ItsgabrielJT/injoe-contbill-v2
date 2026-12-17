@@ -28,6 +28,19 @@ export function useDetalleCompra(id: number | null) {
   });
 }
 
+/** Defaults del proveedor elegido (dirección y retenciones). Sin caché: cada elección pide datos frescos. */
+export function useDefaultsProveedorCompra(proveedorId: number | null) {
+  return useQuery({
+    queryKey: [COMPRAS_KEY, "defaults-proveedor", proveedorId],
+    queryFn: () => {
+      if (proveedorId === null) throw new Error("PROVEEDOR NO SELECCIONADO");
+      return comprasApi.obtenerDefaultsProveedor(proveedorId);
+    },
+    enabled: proveedorId !== null,
+    staleTime: 0,
+  });
+}
+
 /** Acciones de compra. Cada mutación refresca listado, detalle, cartera y auditoría de compras. */
 export function useAccionesCompra() {
   const queryClient = useQueryClient();

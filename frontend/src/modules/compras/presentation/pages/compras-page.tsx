@@ -5,7 +5,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AppButton } from "@/shared/components/app-button";
 import { AppConfirmDialog } from "@/shared/components/app-confirm-dialog";
-import { AppModal } from "@/shared/components/app-modal";
 import { PageHeader } from "@/shared/components/page-header";
 import { VoidReasonDialog } from "@/shared/components/void-reason-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
@@ -19,12 +18,10 @@ import { ImportarCompraModal } from "../components/importar-compra-modal";
 import { HomologacionesSection } from "../sections/homologaciones-section";
 import { IngresarStockModal } from "../components/ingresar-stock-modal";
 import { ProcesarCompraModal } from "../components/procesar-compra-modal";
-import { CompraForm } from "../forms/compra-form";
+import { CompraFormModal } from "../modals/compra-form-modal";
 import { EditarDetallesModal } from "../components/editar-detalles-modal";
 import { NuevoPagoModal } from "@/modules/pagos/presentation/components/nuevo-pago-modal";
 import { NuevaNotaCreditoModal, type CompraOpcionNc } from "@/modules/notas-credito-proveedor";
-
-const FORM_ID = "formulario-compra";
 
 /** Datos de la compra que el modal de nota de crédito necesita para preseleccionarla. */
 function compraParaNotaCredito(compra: DetalleCompra): CompraOpcionNc {
@@ -243,33 +240,15 @@ export function ComprasPage() {
         onNotaCredito={() => setNotaCreditoAbierta(true)}
       />
 
-      <AppModal
-        open={modalAbierto}
-        onOpenChange={(siguiente) => {
-          if (!siguiente) cerrarFormulario();
-        }}
-        title={modo === "editar" ? "Editar borrador de compra" : "Nuevo borrador de compra"}
-        size="xl"
-        footer={
-          <>
-            <AppButton variant="outline" onClick={cerrarFormulario} disabled={acciones.guardar.isPending}>
-              Cancelar
-            </AppButton>
-            <AppButton type="submit" form={FORM_ID} loading={acciones.guardar.isPending}>
-              Guardar
-            </AppButton>
-          </>
-        }
-      >
-        {modalAbierto ? (
-          <CompraForm
-            key={modo === "editar" ? `editar-${idEditado}` : "crear"}
-            formId={FORM_ID}
-            detalle={modo === "editar" ? (detalleEditado.data ?? null) : null}
-            onSubmit={manejarGuardar}
-          />
-        ) : null}
-      </AppModal>
+      {modalAbierto ? (
+        <CompraFormModal
+          key={modo === "editar" ? `editar-${idEditado}` : "crear"}
+          detalle={modo === "editar" ? (detalleEditado.data ?? null) : null}
+          guardando={acciones.guardar.isPending}
+          onClose={cerrarFormulario}
+          onGuardar={manejarGuardar}
+        />
+      ) : null}
 
       {compra ? (
         <>
