@@ -8,6 +8,7 @@ import {
   GridFooter,
   GridRowParams,
   GridRowSelectionModel,
+  GridSortModel,
   GridToolbarColumnsButton,
   GridToolbarContainer,
   GridToolbarFilterButton,
@@ -201,6 +202,11 @@ interface MuiDataTableProps {
   footerTotalValues?: Record<string, number>;
   getDetailPanelContent?: (params: GridRowParams) => React.ReactNode;
   getDetailPanelHeight?: (params: GridRowParams) => number | "auto";
+  /** Clic en una fila (fila completa). Opcional. */
+  onRowClick?: (row: GridValidRowModel) => void;
+  /** Orden controlado por el servidor: si se pasa onSortModelChange, el orden no se aplica en el cliente. */
+  sortModel?: GridSortModel;
+  onSortModelChange?: (model: GridSortModel) => void;
 }
 
 export const MuiDataTable: React.FC<MuiDataTableProps> = ({
@@ -230,6 +236,9 @@ export const MuiDataTable: React.FC<MuiDataTableProps> = ({
   footerTotalFields,
   footerTotalLabel = "Totales",
   footerTotalValues,
+  onRowClick,
+  sortModel,
+  onSortModelChange,
 }) => {
   const [compacto, setCompacto] = React.useState(false);
   const [paginationModel, setPaginationModel] = React.useState({
@@ -356,12 +365,16 @@ export const MuiDataTable: React.FC<MuiDataTableProps> = ({
           onPaginationModelChange={handlePaginationModelChange}
           pageSizeOptions={pageSizeOptions}
           disableRowSelectionOnClick
+          onRowClick={onRowClick ? (params) => onRowClick(params.row) : undefined}
           {...selectionProps}
           autoHeight={false}
           getRowHeight={autoRowHeight ? () => "auto" : undefined}
           getEstimatedRowHeight={autoRowHeight ? () => 64 : undefined}
           pagination
           paginationMode={paginationMode}
+          sortingMode={onSortModelChange ? "server" : undefined}
+          sortModel={onSortModelChange ? (sortModel ?? []) : undefined}
+          onSortModelChange={onSortModelChange}
           filterMode={filterMode ?? (paginationMode === "client" || Boolean(footerTotalFields?.length) ? "client" : "server")}
           disableColumnFilter={disableColumnFilter}
           rowCount={rowCount}

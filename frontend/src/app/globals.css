@@ -29,6 +29,40 @@
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-border: 220 13% 91%;
+
+    /* Tokens del kit compartido (portado de disar). Formato HSL como el resto. */
+    --card-2: 210 30% 97%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 15% 25%;
+    --primary-hover: 205 91% 45%;
+    --primary-soft: 205 80% 94%;
+    --info: 208 68% 54%;
+    --info-foreground: 0 0% 100%;
+    --info-soft: 213 73% 97%;
+    --info-border: 211 69% 87%;
+    --success: 150 48% 35%;
+    --success-soft: 145 55% 96%;
+    --success-border: 145 57% 82%;
+    --warning: 36 71% 42%;
+    --warning-soft: 39 83% 95%;
+
+    --status-success-bg: 143 47% 93%;
+    --status-success-fg: 142 72% 29%;
+    --status-warning-bg: 38 89% 93%;
+    --status-warning-fg: 26 90% 37%;
+    --status-danger-bg: 0 84% 95%;
+    --status-danger-fg: 0 74% 42%;
+    --status-info-bg: 217 85% 95%;
+    --status-info-fg: 224 76% 48%;
+    --status-neutral-bg: 43 18% 92%;
+    --status-neutral-fg: 33 5% 32%;
+
+    --doclink: 205 91% 45%;
+
+    --rail: 228 8% 12%;
+    --rail-btn: 230 7% 18%;
+    --rail-text: 225 8% 80%;
+    --rail-line: 231 7% 20%;
   }
 
   * {
@@ -101,4 +135,316 @@
     padding-left: 0.125rem;
     padding-right: 0.125rem;
   }
+}
+
+/* ---- Kit compartido (portado de disar): chips, links de documento, scroll y esqueleto ---- */
+@layer components {
+  /* Chip de estado: tono por modificador, usa los tokens status-*. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: hsl(var(--status-neutral-bg));
+    color: hsl(var(--status-neutral-fg));
+  }
+
+  .chip::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .chip--success {
+    background: hsl(var(--status-success-bg));
+    color: hsl(var(--status-success-fg));
+  }
+
+  .chip--warning {
+    background: hsl(var(--status-warning-bg));
+    color: hsl(var(--status-warning-fg));
+  }
+
+  .chip--danger {
+    background: hsl(var(--status-danger-bg));
+    color: hsl(var(--status-danger-fg));
+  }
+
+  .chip--info {
+    background: hsl(var(--status-info-bg));
+    color: hsl(var(--status-info-fg));
+  }
+
+  .chip--neutral {
+    background: hsl(var(--status-neutral-bg));
+    color: hsl(var(--status-neutral-fg));
+  }
+
+  /* Número de documento clicable (factura, cobro, asiento). */
+  .doc-link {
+    color: hsl(var(--doclink));
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.92em;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .doc-link:hover {
+    text-decoration-style: solid;
+  }
+
+  /* Etiqueta de categoría o tipo (no es estado). */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+@layer utilities {
+  /* Scrollbar delgado para paneles con scroll interno. */
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  .scroll-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scroll-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 9999px;
+  }
+
+  /* Esqueleto con brillo animado. Sin animación si el usuario pide movimiento reducido. */
+  .skeleton-shimmer {
+    background-image: linear-gradient(90deg, hsl(var(--card-2)) 0%, #ece8df 50%, hsl(var(--card-2)) 100%);
+    background-size: 200% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-shimmer {
+    animation: skeleton-shimmer 1.2s infinite linear;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/*
+ * Envoltorios de tabla (overflow-x-auto con un table-container dentro): el scroll lo hace el
+ * scroller de TableScrollArea. Fuera de @layer para ganar a las utilidades de Tailwind.
+ */
+.overflow-x-auto:has(> [data-slot="table-container"]) {
+  overflow: clip;
+}
+
+/* Scroller de TableScrollArea con barra propia: sin scrollbar nativa. */
+.table-scroller-hidden {
+  scrollbar-width: none;
+}
+
+.table-scroller-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+/* Scroller de TableScrollArea con scroll vertical propio: barra horizontal nativa oculta, vertical delgada. */
+.table-scroller-static {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+.table-scroller-static::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-scroller-static::-webkit-scrollbar:horizontal {
+  height: 0;
+  display: none;
+}
+
+.table-scroller-static::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
+}
+
+.table-scroller-static::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .table-scroller-static {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+}
+
+/*
+ * Animaciones mínimas del kit (drawer, modal, popover, menús), sin plugin.
+ * Mismo lenguaje que tw-animate-css: animate-in/out + fade/zoom/slide con variables.
+ */
+@layer utilities {
+  .animate-in {
+    animation: kit-enter 150ms ease-out both;
+  }
+
+  .animate-out {
+    animation: kit-exit 150ms ease-in both;
+  }
+
+  .fade-in-0 {
+    --kit-enter-opacity: 0;
+  }
+
+  .fade-out-0 {
+    --kit-exit-opacity: 0;
+  }
+
+  .zoom-in-95 {
+    --kit-enter-scale: 0.95;
+  }
+
+  .zoom-out-95 {
+    --kit-exit-scale: 0.95;
+  }
+
+  .slide-in-from-top-2 {
+    --kit-enter-y: -0.5rem;
+  }
+
+  .slide-in-from-bottom-2 {
+    --kit-enter-y: 0.5rem;
+  }
+
+  .slide-in-from-left-2 {
+    --kit-enter-x: -0.5rem;
+  }
+
+  .slide-in-from-right-2 {
+    --kit-enter-x: 0.5rem;
+  }
+}
+
+@keyframes kit-enter {
+  from {
+    opacity: var(--kit-enter-opacity, 1);
+    transform: translate3d(var(--kit-enter-x, 0), var(--kit-enter-y, 0), 0) scale(var(--kit-enter-scale, 1));
+  }
+}
+
+@keyframes kit-exit {
+  to {
+    opacity: var(--kit-exit-opacity, 1);
+    transform: translate3d(var(--kit-exit-x, 0), var(--kit-exit-y, 0), 0) scale(var(--kit-exit-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out {
+    animation: none;
+  }
+}
+
+/* Entrada de pantallas de acceso (slides) y barra de progreso de navegación. */
+@layer utilities {
+  .fade-in {
+    --kit-enter-opacity: 0;
+  }
+
+  .slide-in-from-right-8 {
+    --kit-enter-x: 2rem;
+  }
+
+  .slide-in-from-left-8 {
+    --kit-enter-x: -2rem;
+  }
+}
+
+@keyframes app-route-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 80%;
+  }
+}
+
+@keyframes app-route-finish {
+  0% {
+    width: 80%;
+    opacity: 1;
+  }
+  50% {
+    width: 100%;
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/*
+ * Tablas MUI (MuiDataTable) con columnas fijas: la primera columna y ACCIONES quedan pegadas al
+ * scroll horizontal dentro de la tabla. Se activa con className="tabla-columnas-fijas".
+ */
+.tabla-columnas-fijas .MuiDataGrid-columnHeader[data-colindex="0"],
+.tabla-columnas-fijas .MuiDataGrid-cell[data-colindex="0"],
+.tabla-columnas-fijas .MuiDataGrid-columnHeader[data-field="acciones"],
+.tabla-columnas-fijas .MuiDataGrid-cell[data-field="acciones"] {
+  position: sticky;
+  z-index: 2;
+  background-color: hsl(var(--card));
+}
+
+.tabla-columnas-fijas .MuiDataGrid-columnHeader[data-colindex="0"],
+.tabla-columnas-fijas .MuiDataGrid-columnHeader[data-field="acciones"] {
+  background-image: linear-gradient(hsl(var(--muted) / 0.3), hsl(var(--muted) / 0.3));
+}
+
+.tabla-columnas-fijas .MuiDataGrid-columnHeader[data-colindex="0"],
+.tabla-columnas-fijas .MuiDataGrid-cell[data-colindex="0"] {
+  left: 0;
+}
+
+.tabla-columnas-fijas .MuiDataGrid-columnHeader[data-field="acciones"],
+.tabla-columnas-fijas .MuiDataGrid-cell[data-field="acciones"] {
+  right: 0;
 }

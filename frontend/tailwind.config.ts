@@ -15,6 +15,8 @@ const config: Config = {
           DEFAULT: "hsl(var(--primary))",
           dark: "hsl(var(--primary-dark))",
           foreground: "hsl(var(--primary-foreground))",
+          hover: "hsl(var(--primary-hover))",
+          soft: "hsl(var(--primary-soft))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -35,6 +37,43 @@ const config: Config = {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        "card-2": "hsl(var(--card-2))",
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        info: {
+          DEFAULT: "hsl(var(--info))",
+          foreground: "hsl(var(--info-foreground))",
+          soft: "hsl(var(--info-soft))",
+          border: "hsl(var(--info-border))",
+        },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          soft: "hsl(var(--success-soft))",
+          border: "hsl(var(--success-border))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          soft: "hsl(var(--warning-soft))",
+        },
+        "status-success-bg": "hsl(var(--status-success-bg))",
+        "status-success-fg": "hsl(var(--status-success-fg))",
+        "status-warning-bg": "hsl(var(--status-warning-bg))",
+        "status-warning-fg": "hsl(var(--status-warning-fg))",
+        "status-danger-bg": "hsl(var(--status-danger-bg))",
+        "status-danger-fg": "hsl(var(--status-danger-fg))",
+        "status-info-bg": "hsl(var(--status-info-bg))",
+        "status-info-fg": "hsl(var(--status-info-fg))",
+        "status-neutral-bg": "hsl(var(--status-neutral-bg))",
+        "status-neutral-fg": "hsl(var(--status-neutral-fg))",
+        doclink: "hsl(var(--doclink))",
+        rail: {
+          DEFAULT: "hsl(var(--rail))",
+          btn: "hsl(var(--rail-btn))",
+          text: "hsl(var(--rail-text))",
+          line: "hsl(var(--rail-line))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
