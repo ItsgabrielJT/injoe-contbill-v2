@@ -25,6 +25,7 @@ LIMITE_ARCHIVO_BYTES = 2 * 1024 * 1024
 ZONA_ECUADOR = timezone(timedelta(hours=-5))
 CERO = Decimal("0")
 DOS_DECIMALES = Decimal("0.01")
+SEIS_DECIMALES = Decimal("0.000001")
 
 # codigoPorcentaje del impuesto IVA (codigo 2 del SRI) → tipo_impuesto del proyecto.
 TIPOS_IVA = {"0": "0", "4": "15", "5": "5", "6": "no_objeto", "7": "exento_iva"}
@@ -81,6 +82,11 @@ class DatosComprobante:
 def redondear_dos(valor: Decimal) -> Decimal:
     """Redondeo a 2 decimales, mitad hacia arriba (precios y cantidades de la importación)."""
     return valor.quantize(DOS_DECIMALES, rounding=ROUND_HALF_UP)
+
+
+def redondear_seis(valor: Decimal) -> Decimal:
+    """Redondeo a 6 decimales, mitad hacia arriba (cantidades y precios unitarios de la importación)."""
+    return valor.quantize(SEIS_DECIMALES, rounding=ROUND_HALF_UP)
 
 
 def tipo_archivo(nombre: str | None, data: bytes) -> str:

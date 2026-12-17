@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -20,8 +20,18 @@ TipoImpuestoIn = Literal["0", "5", "15", "no_objeto", "exento_iva"]
 MAX_LINEAS = 200
 
 
+SEIS_DECIMALES = Decimal("0.000001")
+
+
 def _dec(valor: Decimal | None) -> str:
     return str(redondear(valor or Decimal("0")))
+
+
+def _dec6(valor: Decimal | None) -> str:
+    """Cantidad o precio de ítem: hasta 6 decimales, sin ceros finales sobrantes, mínimo 2 decimales."""
+    cuantizado = (valor or Decimal("0")).quantize(SEIS_DECIMALES, rounding=ROUND_HALF_UP)
+    entero, _, decimales = format(cuantizado, "f").partition(".")
+    return f"{entero}.{decimales.rstrip('0').ljust(2, '0')}"
 
 
 class ItemCompraIn(BaseModel):
@@ -30,8 +40,8 @@ class ItemCompraIn(BaseModel):
     bodega_id: int | None = None
     codigo: str | None = Field(None, max_length=50)
     descripcion: str | None = Field(None, max_length=500)
-    cantidad: Decimal = Field(..., gt=0, max_digits=12, decimal_places=2)
-    precio_unitario: Decimal = Field(..., ge=0, max_digits=14, decimal_places=2)
+    cantidad: Decimal = Field(..., gt=0, max_digits=18, decimal_places=6)
+    precio_unitario: Decimal = Field(..., ge=0, max_digits=18, decimal_places=6)
     descuento_porcentaje: Decimal = Field(Decimal("0"), ge=0, le=100)
     tipo_impuesto: TipoImpuestoIn
 
@@ -180,8 +190,8 @@ class ItemOut(BaseModel):
             bodega_nombre=bodegas.get(i.bodega_id) if i.bodega_id else None,
             codigo=i.codigo,
             descripcion=i.descripcion,
-            cantidad=_dec(i.cantidad),
-            precio_unitario=_dec(i.precio_unitario),
+            cantidad=_dec6(i.cantidad),
+            precio_unitario=_dec6(i.precio_unitario),
             descuento_porcentaje=_dec(i.descuento_porcentaje),
             tipo_impuesto=i.tipo_impuesto,
             subtotal=_dec(i.subtotal),

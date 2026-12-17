@@ -70,8 +70,8 @@ class CompraItemModel(Base):
     bodega_id: Mapped[int | None] = mapped_column(ForeignKey("bodegas.id"), nullable=True)
     codigo: Mapped[str | None] = mapped_column(String(50), nullable=True)
     descripcion: Mapped[str] = mapped_column(String(500), nullable=False)
-    cantidad: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
-    precio_unitario: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    cantidad: Mapped[Decimal] = mapped_column(Numeric(18, 6), nullable=False)
+    precio_unitario: Mapped[Decimal] = mapped_column(Numeric(18, 6), nullable=False)
     descuento_porcentaje: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, default=Decimal("0"))
     tipo_impuesto: Mapped[TipoImpuesto] = mapped_column(
         Enum(TipoImpuesto, name="tipo_impuesto", native_enum=True, create_type=False, values_callable=lambda e: [i.value for i in e]),

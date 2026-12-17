@@ -217,13 +217,13 @@ def test_previsualiza_sugiere_por_tabla_de_homologacion_antes_que_por_codigo(cli
 
 
 def test_previsualiza_redondea_precio_con_mas_de_dos_decimales_y_avisa(cliente, datos):
-    contenido = _xml(datos).replace(b"<precioUnitario>10.000000", b"<precioUnitario>10.005000")
+    contenido = _xml(datos).replace(b"<precioUnitario>10.000000", b"<precioUnitario>10.0000004")
     r = _subir(cliente, "factura.xml", contenido)
 
     assert r.status_code == 200, r.text
     vista = r.json()
-    assert vista["lineas"][0]["precio_unitario"] == "10.01"
-    assert any("PRECIO UNITARIO 10.005000 REDONDEADO A 10.01" in a for a in vista["advertencias"])
+    assert vista["lineas"][0]["precio_unitario"] == "10.000000"
+    assert any("PRECIO UNITARIO 10.0000004 REDONDEADO A 10.000000" in a for a in vista["advertencias"])
 
 
 def test_previsualiza_rechaza_por_content_length_sin_leer_el_cuerpo(cliente, datos):
@@ -242,7 +242,7 @@ def test_previsualiza_rechaza_por_content_length_sin_leer_el_cuerpo(cliente, dat
 def test_confirmar_redondea_precio_enviado_con_mas_de_dos_decimales(cliente, datos):
     vista = _previsualizar(cliente, datos)
     cuerpo = _cuerpo_confirmar(vista, datos)
-    cuerpo["lineas"][1]["precio_unitario"] = "50.004"
+    cuerpo["lineas"][1]["precio_unitario"] = "50.0000004"
 
     r = cliente.post(CONFIRMAR, json=cuerpo)
 

@@ -34,7 +34,7 @@ from app.modules.comprobantes_recibidos.infrastructure.persistence.repositorios_
 )
 from app.modules.compras.application.dto import CompraEntrada, ContextoTenant, ItemEntrada
 from app.modules.compras.application.use_cases.compras import CrearBorradorCompraUseCase
-from app.modules.compras.domain.importacion import redondear_dos
+from app.modules.compras.domain.importacion import redondear_dos, redondear_seis
 from app.modules.compras.infrastructure.persistence.importacion_repository import (
     ImportacionRepository,
     RepositorioCompraAtomico,
@@ -211,8 +211,8 @@ class CasoCiclo:
                     bodega_id=None,
                     codigo=item.codigo_principal,
                     descripcion=item.descripcion,
-                    cantidad=redondear_dos(item.cantidad),
-                    precio_unitario=redondear_dos(item.precio_unitario),
+                    cantidad=redondear_seis(item.cantidad),
+                    precio_unitario=redondear_seis(item.precio_unitario),
                     descuento_porcentaje=reglas.descuento_porcentaje(item.descuento, item.cantidad, item.precio_unitario),
                     tipo_impuesto=tipo.value,
                 )

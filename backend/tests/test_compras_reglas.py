@@ -70,6 +70,15 @@ def test_redondeo_half_up_por_linea():
     assert t.total == D("0.12")
 
 
+def test_cantidad_y_precio_con_seis_decimales_cuadran_con_la_factura_sri():
+    # 10.264 x 2.372174 = 24.348... -> 24.35; IVA 15% = 3.65; total 28.00
+    t = calcular_totales([EntradaLinea(D("10.264"), D("2.372174"), D("0"), "15")])
+    assert t.lineas[0].subtotal == D("24.35")
+    assert t.subtotal == D("24.35")
+    assert t.iva == D("3.65")
+    assert t.total == D("28.00")
+
+
 def test_sin_lineas_o_mas_de_200_se_rechaza():
     with pytest.raises(LineasInvalidas):
         calcular_totales([])

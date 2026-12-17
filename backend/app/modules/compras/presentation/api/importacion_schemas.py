@@ -13,7 +13,7 @@ from app.modules.compras.application.use_cases.importacion import (
     LineaConfirmada,
     ProveedorNuevoDatos,
 )
-from app.modules.compras.domain.importacion import redondear_dos
+from app.modules.compras.domain.importacion import redondear_seis
 from app.modules.compras.presentation.api.schemas import MAX_LINEAS, TipoImpuestoIn
 
 TipoPersonaIn = Literal["PERSONA_NATURAL", "PERSONA_JURIDICA"]
@@ -107,7 +107,7 @@ class ProveedorNuevoIn(BaseModel):
 class LineaConfirmarIn(BaseModel):
     codigo_principal: str | None = Field(None, max_length=50)
     descripcion: str = Field(..., min_length=1, max_length=500)
-    # Sin límite de decimales: los valores con más de 2 se redondean a 2 (como en la vista previa).
+    # Sin límite de decimales: los valores con más de 6 se redondean a 6 (como en la vista previa).
     cantidad: Decimal = Field(..., gt=0, max_digits=30)
     precio_unitario: Decimal = Field(..., ge=0, max_digits=30)
     descuento_porcentaje: Decimal = Field(Decimal("0"), ge=0, le=100)
@@ -121,8 +121,8 @@ class LineaConfirmarIn(BaseModel):
         return LineaConfirmada(
             codigo_principal=self.codigo_principal.strip() if self.codigo_principal else None,
             descripcion=self.descripcion,
-            cantidad=redondear_dos(self.cantidad),
-            precio_unitario=redondear_dos(self.precio_unitario),
+            cantidad=redondear_seis(self.cantidad),
+            precio_unitario=redondear_seis(self.precio_unitario),
             descuento_porcentaje=self.descuento_porcentaje,
             tipo_impuesto=self.tipo_impuesto,
             producto_id=self.producto_id,

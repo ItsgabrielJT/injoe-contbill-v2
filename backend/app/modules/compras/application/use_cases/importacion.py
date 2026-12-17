@@ -19,7 +19,7 @@ from app.modules.compras.domain.exceptions import (
     NumeroDuplicado,
     ProveedorRequerido,
 )
-from app.modules.compras.domain.importacion import DatosComprobante, leer_xml, redondear_dos
+from app.modules.compras.domain.importacion import DatosComprobante, leer_xml, redondear_seis
 
 SIN_SUGERENCIA = {"origen": None, "homologacion_id": None, "producto_id": None, "servicio_id": None, "nombre": None}
 
@@ -118,8 +118,8 @@ class PrevisualizarImportacionUseCase:
         lineas = []
         cantidades_precios: list[tuple[Decimal, Decimal]] = []
         for indice, linea in enumerate(datos.lineas, start=1):
-            cantidad = redondear_dos(linea.cantidad)
-            precio = redondear_dos(linea.precio_unitario)
+            cantidad = redondear_seis(linea.cantidad)
+            precio = redondear_seis(linea.precio_unitario)
             if cantidad != linea.cantidad:
                 advertencias.append(f"LÍNEA {indice}: CANTIDAD {linea.cantidad} REDONDEADA A {cantidad}")
             if precio != linea.precio_unitario:
@@ -256,8 +256,8 @@ class ConfirmarImportacionUseCase:
                 bodega_id=linea.bodega_id or datos.bodega_id,
                 codigo=linea.codigo_principal,
                 descripcion=linea.descripcion,
-                cantidad=redondear_dos(linea.cantidad),
-                precio_unitario=redondear_dos(linea.precio_unitario),
+                cantidad=redondear_seis(linea.cantidad),
+                precio_unitario=redondear_seis(linea.precio_unitario),
                 descuento_porcentaje=linea.descuento_porcentaje,
                 tipo_impuesto=linea.tipo_impuesto,
             )
