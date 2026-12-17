@@ -90,3 +90,10 @@ def test_retencion_renta_sobre_subtotal_e_iva_sobre_iva():
     assert retenciones[0].valor_retenido == D("10.00")
     assert retenciones[1].base_imponible == D("15.00")
     assert retenciones[1].valor_retenido == D("4.50")
+
+
+def test_retencion_redondea_half_up_a_centavos():
+    totales = calcular_totales([EntradaLinea(D("1"), D("50.50"), D("0"), "0")])
+    retenciones = calcular_retenciones(totales, [TipoRetencionValor(1, "RENTA", D("1"))])
+    assert retenciones[0].base_imponible == D("50.50")
+    assert retenciones[0].valor_retenido == D("0.51")

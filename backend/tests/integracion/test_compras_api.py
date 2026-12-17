@@ -215,9 +215,10 @@ def test_retenciones_del_borrador_se_guardan_y_procesar_usa_las_guardadas(client
     assert Decimal(fila["saldo"]) == Decimal(fila["total"]) - Decimal(fila["pagado"]) - Decimal(fila["retencion"])
 
 
-def test_retencion_no_se_guarda_si_la_empresa_no_es_agente(cliente, datos):
-    compra = cliente.post("/compras/", json=_cuerpo(datos, retenciones_ids=[datos.retencion_iva_id])).json()
-    assert compra["retenciones"] == []
+def test_retencion_con_empresa_no_agente_da_400(cliente, datos):
+    r = cliente.post("/compras/", json=_cuerpo(datos, retenciones_ids=[datos.retencion_iva_id]))
+    assert r.status_code == 400
+    assert "NO ES AGENTE" in r.json()["detail"]
 
 
 def test_editar_borrador_recalcula_retenciones(cliente, datos, db, tenants):

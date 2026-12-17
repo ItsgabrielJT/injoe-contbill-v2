@@ -17,9 +17,11 @@ from sqlalchemy.orm import selectinload
 from app.modules.compras.application.dto import CompraRegistro, ContextoTenant, ItemRegistro, RetencionRegistro
 from app.modules.compras.application.ports.repositorios import (
     DatosEmpresa,
+    DatosProveedorCompra,
     FiltrosCompras,
     NombresCompra,
     ResumenCompra,
+    TipoRetencionProveedor,
     TotalesCompras,
 )
 from app.modules.compras.domain.exceptions import (
@@ -40,7 +42,8 @@ TIPO_DOCUMENTO_COMPRA = "COM"
 INDICE_NUMERO_UNICO = "uq_compras_numero_proveedor_vigente"
 
 _proveedores = table("proveedores", column("id"), column("empresa_id"), column("punto_emision_id"),
-                     column("identificacion"), column("nombres"), column("activo"))
+                     column("identificacion"), column("nombres"), column("activo"), column("direccion"))
+_proveedor_tipos_retencion = table("proveedor_tipos_retencion", column("proveedor_id"), column("tipo_retencion_id"))
 _productos = table("productos", column("id"), column("empresa_id"), column("punto_emision_id"), column("activo"),
                    column("codigo"), column("nombre"), column("tipo_impuesto"), column("aplica_inventario"))
 _servicios = table("servicios", column("id"), column("empresa_id"), column("punto_emision_id"), column("activo"),
@@ -695,6 +698,40 @@ class SqlAlchemyCompraRepository:
             _tipos_retencion.c.eliminado_en.is_(None),
         )
         return {fila[0]: (fila[1], Decimal(fila[2])) for fila in (await self.session.execute(stmt)).all()}
+
+    async def datos_proveedor(self, tenant: ContextoTenant, proveedor_id: int) -> DatosProveedorCompra | None:
+        stmt = select(_proveedores.c.direccion).where(
+            _proveedores.c.id == proveedor_id,
+            _proveedores.c.empresa_id == tenant.empresa_id,
+            _proveedores.c.punto_emision_id == tenant.punto_emision_id,
+        )
+        fila = (await self.session.execute(stmt)).first()
+        return DatosProveedorCompra(direccion=fila[0]) if fila is not None else None
+
+    async def tipos_retencion_proveedor(self, tenant: ContextoTenant, proveedor_id: int) -> list[TipoRetencionProveedor]:
+        stmt = (
+            select(
+                _tipos_retencion.c.id,
+                _tipos_retencion.c.tipo,
+                _tipos_retencion.c.codigo_sri,
+                _tipos_retencion.c.porcentaje,
+                _tipos_retencion.c.nombre,
+            )
+            .select_from(_proveedor_tipos_retencion)
+            .join(_tipos_retencion, _tipos_retencion.c.id == _proveedor_tipos_retencion.c.tipo_retencion_id)
+            .where(
+                _proveedor_tipos_retencion.c.proveedor_id == proveedor_id,
+                _tipos_retencion.c.empresa_id == tenant.empresa_id,
+                _tipos_retencion.c.punto_emision_id == tenant.punto_emision_id,
+                _tipos_retencion.c.activo.is_(True),
+                _tipos_retencion.c.eliminado_en.is_(None),
+            )
+            .order_by(_tipos_retencion.c.id)
+        )
+        return [
+            TipoRetencionProveedor(id=f[0], tipo=f[1], codigo_sri=f[2], porcentaje=Decimal(f[3]), nombre=f[4])
+            for f in (await self.session.execute(stmt)).all()
+        ]
 
     async def datos_tipo_credito(self, tenant: ContextoTenant, tipo_credito_id: int) -> tuple[int, str] | None:
         from app.modules.catalogos.public import obtener_tipo_credito

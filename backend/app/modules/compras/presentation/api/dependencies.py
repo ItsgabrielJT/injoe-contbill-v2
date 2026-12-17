@@ -20,6 +20,7 @@ from app.modules.compras.application.use_cases.compras import (
     AnularCompraUseCase,
     CatalogoItemsUseCase,
     CrearBorradorCompraUseCase,
+    DefaultsProveedorCompraUseCase,
     EliminarBorradorCompraUseCase,
     ExportarComprasUseCase,
     IngresarStockCompraUseCase,
@@ -120,6 +121,10 @@ async def get_actualizar(repo: Annotated[SqlAlchemyCompraRepository, Depends(get
 
 async def get_eliminar(repo: Annotated[SqlAlchemyCompraRepository, Depends(get_repo)]) -> EliminarBorradorCompraUseCase:
     return EliminarBorradorCompraUseCase(repo, get_reloj())
+
+
+async def get_defaults(repo: Annotated[SqlAlchemyCompraRepository, Depends(get_repo)]) -> DefaultsProveedorCompraUseCase:
+    return DefaultsProveedorCompraUseCase(repo, get_reloj())
 
 
 async def get_vista_previa(repo: Annotated[SqlAlchemyCompraRepository, Depends(get_repo)]) -> VistaPreviaCompraUseCase:

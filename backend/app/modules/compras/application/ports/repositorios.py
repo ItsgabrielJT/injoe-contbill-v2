@@ -75,6 +75,22 @@ class DatosEmpresa:
 
 
 @dataclass(frozen=True)
+class TipoRetencionProveedor:
+    """Retención asignada al proveedor (precarga de compras)."""
+
+    id: int
+    tipo: str
+    codigo_sri: str
+    porcentaje: Decimal
+    nombre: str
+
+
+@dataclass(frozen=True)
+class DatosProveedorCompra:
+    direccion: str | None
+
+
+@dataclass(frozen=True)
 class CuotaCompra:
     id: int
     numero_cuota: int
@@ -122,6 +138,12 @@ class CompraRepository(Protocol):
     async def empresa_es_agente(self, tenant: ContextoTenant) -> bool: ...
 
     async def tipos_retencion(self, tenant: ContextoTenant, ids: list[int]) -> dict[int, tuple[str, Decimal]]: ...
+
+    async def datos_proveedor(self, tenant: ContextoTenant, proveedor_id: int) -> DatosProveedorCompra | None: ...
+
+    async def tipos_retencion_proveedor(
+        self, tenant: ContextoTenant, proveedor_id: int
+    ) -> list[TipoRetencionProveedor]: ...
 
     async def actualizar_precios_compra(self, tenant: ContextoTenant, registro: CompraRegistro) -> None: ...
 
@@ -242,7 +264,9 @@ __all__ = [
     "CuentasPorPagarPort",
     "CuotaCompra",
     "DatosEmpresa",
+    "DatosProveedorCompra",
     "FiltrosCompras",
+    "TipoRetencionProveedor",
     "InventarioPort",
     "MovimientoCompra",
     "NotasCreditoPort",

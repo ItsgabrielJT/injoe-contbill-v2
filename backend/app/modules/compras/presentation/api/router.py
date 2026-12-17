@@ -11,6 +11,7 @@ from app.modules.compras.application.use_cases.compras import (
     AnularCompraUseCase,
     CatalogoItemsUseCase,
     CrearBorradorCompraUseCase,
+    DefaultsProveedorCompraUseCase,
     EliminarBorradorCompraUseCase,
     ExportarComprasUseCase,
     IngresarStockCompraUseCase,
@@ -29,6 +30,7 @@ from app.modules.compras.presentation.api.dependencies import (
     get_auditoria,
     get_catalogo_items,
     get_crear,
+    get_defaults,
     get_detalles,
     get_eliminar,
     get_exportar,
@@ -44,6 +46,7 @@ from app.modules.compras.presentation.api.schemas import (
     AnularIn,
     CatalogoItemOut,
     CompraIn,
+    DefaultsProveedorOut,
     DetalleCompraOut,
     DetallesIn,
     FilaAuditoriaOut,
@@ -196,6 +199,15 @@ async def catalogo_items(
         CatalogoItemOut(**{**f, "precio_compra": str(f["precio_compra"]) if f["precio_compra"] is not None else None})
         for f in filas
     ]
+
+
+@router.get("/catalogos/defaults", response_model=DefaultsProveedorOut)
+async def catalogo_defaults(
+    tenant: Annotated[ContextoTenant, Depends(get_tenant)],
+    use_case: Annotated[DefaultsProveedorCompraUseCase, Depends(get_defaults)],
+    proveedor_id: int = Query(...),
+) -> DefaultsProveedorOut:
+    return DefaultsProveedorOut.de(await use_case.execute(tenant, proveedor_id))
 
 
 @router.post("/vista-previa", response_model=VistaPreviaOut)

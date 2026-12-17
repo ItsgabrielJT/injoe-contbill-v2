@@ -6,7 +6,14 @@ from pydantic import BaseModel, Field
 
 from app.modules.compras.application.dto import CompraEntrada, ItemEntrada, ItemRegistro, RetencionRegistro
 from app.modules.compras.application.ports.repositorios import ResumenCompra, TotalesCompras
-from app.modules.compras.application.use_cases.compras import DetalleCompra, DetallesEntrada, ProcesarEntrada, VistaPrevia
+from app.modules.compras.application.ports.repositorios import TipoRetencionProveedor
+from app.modules.compras.application.use_cases.compras import (
+    DefaultsProveedor,
+    DetalleCompra,
+    DetallesEntrada,
+    ProcesarEntrada,
+    VistaPrevia,
+)
 from app.shared.domain.dinero import redondear
 
 TipoImpuestoIn = Literal["0", "5", "15", "no_objeto", "exento_iva"]
@@ -86,7 +93,7 @@ class ProcesarIn(BaseModel):
     fecha_autorizacion_sri: datetime | None = None
     fecha_vencimiento: date | None = None
     fecha_pago: date | None = None
-    retenciones_ids: list[int] | None = None  # None: usa las retenciones guardadas en el borrador
+    retenciones_ids: list[int] | None = Field(None, max_length=20)  # None: usa las retenciones guardadas en el borrador
 
     def a_entrada(self) -> ProcesarEntrada:
         return ProcesarEntrada(
@@ -103,7 +110,7 @@ class DetallesIn(BaseModel):
     numero_autorizacion: str | None = Field(None, max_length=60)
     fecha_autorizacion_sri: datetime | None = None
     sustento_tributario_id: int | None = None
-    retenciones_ids: list[int] | None = None
+    retenciones_ids: list[int] | None = Field(None, max_length=20)
 
     def a_entrada(self) -> DetallesEntrada:
         return DetallesEntrada(
@@ -508,3 +515,29 @@ class CatalogoItemOut(BaseModel):
     tipo_impuesto: str
     aplica_inventario: bool
     precio_compra: str | None
+
+
+class TipoRetencionProveedorOut(BaseModel):
+    id: int
+    tipo: str
+    codigo_sri: str
+    porcentaje: str
+    nombre: str
+
+    @classmethod
+    def de(cls, t: TipoRetencionProveedor) -> "TipoRetencionProveedorOut":
+        return cls(id=t.id, tipo=t.tipo, codigo_sri=t.codigo_sri, porcentaje=_dec(t.porcentaje), nombre=t.nombre)
+
+
+class DefaultsProveedorOut(BaseModel):
+    es_agente_retencion: bool
+    direccion: str | None
+    tipos_retencion: list[TipoRetencionProveedorOut]
+
+    @classmethod
+    def de(cls, d: DefaultsProveedor) -> "DefaultsProveedorOut":
+        return cls(
+            es_agente_retencion=d.es_agente_retencion,
+            direccion=d.direccion,
+            tipos_retencion=[TipoRetencionProveedorOut.de(t) for t in d.tipos_retencion],
+        )

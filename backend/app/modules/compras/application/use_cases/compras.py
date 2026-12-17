@@ -25,6 +25,7 @@ from app.modules.compras.application.ports.repositorios import (
     NotasCreditoPort,
     PagosAplicadosPort,
     RelojPort,
+    TipoRetencionProveedor,
 )
 from app.modules.compras.domain import reglas
 from app.modules.compras.domain.exceptions import (
@@ -217,6 +218,16 @@ async def _calcular_retenciones(
     return reglas.calcular_retenciones(_totales_de(registro), valores)
 
 
+async def _validar_retenciones_pedidas(repo: CompraRepository, tenant: ContextoTenant, ids: tuple[int, ...]) -> None:
+    """Retenciones enviadas explícitamente: sin duplicados y solo si la empresa es agente de retención."""
+    if not ids:
+        return
+    if len(set(ids)) != len(ids):
+        raise ReferenciaInvalida("TIPOS DE RETENCIÓN REPETIDOS")
+    if not await repo.empresa_es_agente(tenant):
+        raise ReferenciaInvalida("LA EMPRESA NO ES AGENTE DE RETENCIÓN: NO SE PUEDEN REGISTRAR RETENCIONES")
+
+
 def _retenciones_registro(calculadas: list[reglas.RetencionCalculada]) -> list[RetencionRegistro]:
     return [
         RetencionRegistro(
@@ -249,6 +260,7 @@ class _CasoBase:
 
 class CrearBorradorCompraUseCase(_CasoBase):
     async def execute(self, entrada: CompraEntrada, tenant: ContextoTenant) -> CompraRegistro:
+        await _validar_retenciones_pedidas(self.repo, tenant, entrada.retenciones_ids)
         registro = _construir(entrada, tenant, self.reloj.hoy())
         registro.creado_por = tenant.usuario_id
         registro.creado_en = self.reloj.ahora()
@@ -267,6 +279,7 @@ class ActualizarBorradorCompraUseCase(_CasoBase):
             raise CompraNoEncontrada()
         if actual.estado != ESTADO_BORRADOR:
             raise CompraNoEditable()
+        await _validar_retenciones_pedidas(self.repo, tenant, entrada.retenciones_ids)
         registro = _construir(entrada, tenant, self.reloj.hoy())
         registro.id = compra_id
         registro.creado_por, registro.creado_en = actual.creado_por, actual.creado_en
@@ -320,6 +333,7 @@ class VistaPreviaCompraUseCase(_CasoBase):
     """Misma lógica que al guardar y procesar: líneas, totales, retenciones y cronograma."""
 
     async def execute(self, entrada: CompraEntrada, tenant: ContextoTenant) -> VistaPrevia:
+        await _validar_retenciones_pedidas(self.repo, tenant, entrada.retenciones_ids)
         registro = _construir(entrada, tenant, self.reloj.hoy())
         await self.repo.validar_referencias(tenant, registro)
         retenciones = await _calcular_retenciones(self.repo, tenant, registro, entrada.retenciones_ids)
@@ -389,6 +403,25 @@ class ObtenerCompraUseCase(_CasoBase):
         )
 
 
+@dataclass(frozen=True)
+class DefaultsProveedor:
+    es_agente_retencion: bool
+    direccion: str | None
+    tipos_retencion: list[TipoRetencionProveedor]
+
+
+class DefaultsProveedorCompraUseCase(_CasoBase):
+    """Precarga al elegir proveedor: dirección y retenciones asignadas (solo si la empresa es agente)."""
+
+    async def execute(self, tenant: ContextoTenant, proveedor_id: int) -> DefaultsProveedor:
+        proveedor = await self.repo.datos_proveedor(tenant, proveedor_id)
+        if proveedor is None:
+            raise CompraNoEncontrada("PROVEEDOR NO ENCONTRADO")
+        es_agente = await self.repo.empresa_es_agente(tenant)
+        tipos = await self.repo.tipos_retencion_proveedor(tenant, proveedor_id) if es_agente else []
+        return DefaultsProveedor(es_agente_retencion=es_agente, direccion=proveedor.direccion, tipos_retencion=tipos)
+
+
 class ProcesarCompraUseCase(_CasoBase):
     """Transacción única: BORRADOR con bloqueo, autorización y fecha, cuotas CxP, retenciones y precios de compra."""
 
@@ -402,6 +435,8 @@ class ProcesarCompraUseCase(_CasoBase):
             raise CompraNoEncontrada()
         if registro.estado != ESTADO_BORRADOR:
             raise CompraNoProcesable()
+        if datos.retenciones_ids is not None:
+            await _validar_retenciones_pedidas(self.repo, tenant, datos.retenciones_ids)
 
         autorizacion = datos.numero_autorizacion if datos.numero_autorizacion is not None else registro.numero_autorizacion
         if autorizacion is None:
@@ -468,6 +503,8 @@ class ActualizarDetallesCompraUseCase(_CasoBase):
             raise CompraNoEncontrada()
         if registro.estado != ESTADO_PROCESADA:
             raise CompraNoEditable("SOLO SE EDITAN LOS DETALLES DE UNA COMPRA PROCESADA")
+        if datos.retenciones_ids is not None:
+            await _validar_retenciones_pedidas(self.repo, tenant, datos.retenciones_ids)
         if datos.notas is not None:
             registro.notas = _texto(datos.notas)
         if datos.numero_autorizacion is not None:
