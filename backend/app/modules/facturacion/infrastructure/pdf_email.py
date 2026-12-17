@@ -15,13 +15,15 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from reportlab.graphics.barcode import code128
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
-from reportlab.lib.utils import ImageReader, simpleSplit
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
 
 from app.core.config import settings
 from app.modules.facturacion.domain.entities import CONSUMIDOR_FINAL_IDENTIFICACION, CONSUMIDOR_FINAL_NOMBRE, Factura, TipoReceptor
 from app.modules.facturacion.infrastructure.ambiente_sri import ambiente_comprobante, etiqueta_ambiente
 from app.modules.facturacion.infrastructure.info_adicional import filas_info_adicional
+from app.shared.infrastructure.pdf.documento import _LienzoNulo, fila_etiqueta_valor, lineas, recortar
 
 logger = logging.getLogger(__name__)
 
@@ -125,10 +127,6 @@ def _iva(tipo) -> str:
     return "0.00%"
 
 
-def _partir(texto: str, ancho: float, fuente: str, tamano: int, pdf: canvas.Canvas) -> list[str]:
-    return simpleSplit(str(texto or ""), fuente, tamano, ancho) or [""]
-
-
 def _barcode(clave: str, max_w: float, alto: float):
     if not clave:
         return None
@@ -182,55 +180,72 @@ def generar_pdf_factura(factura: Factura, empresa, punto) -> bytes:
             )
         except Exception:
             logger.warning("No se pudo dibujar el logo en el RIDE", exc_info=True)
-    y_emp = y_top - 28 * mm
-    pdf.setFont("Helvetica-Bold", 9)
-    for linea in _partir(str(empresa.nombre).upper(), caja_izq_w - 8 * mm, "Helvetica-Bold", 9, pdf):
-        pdf.drawString(x_izq + 3 * mm, y_emp, linea)
-        y_emp -= 4 * mm
-    pdf.setFont("Helvetica", 7)
+    # Caja izquierda (emisor): se recolectan las líneas y se corta la última si no caben.
+    ancho_emisor = caja_izq_w - 8 * mm
+    limite_emisor = y_top - caja_h + 3 * mm
+    pendientes: list[tuple[str, float, str, float]] = []  # (fuente, tamaño, línea, salto)
+    for linea in lineas(str(empresa.nombre).upper(), ancho_emisor, "Helvetica-Bold", 9):
+        pendientes.append(("Helvetica-Bold", 9, linea, 4 * mm))
     for etiqueta, valor in (
         ("Dirección Matriz:", empresa.direccion),
         ("Dirección Sucursal:", sucursal),
         ("Obligado a llevar Contabilidad:", "SI"),
     ):
-        for linea in _partir(f"{etiqueta} {valor}", caja_izq_w - 8 * mm, "Helvetica", 7, pdf):
-            pdf.drawString(x_izq + 3 * mm, y_emp, linea)
-            y_emp -= 3.6 * mm
+        for linea in lineas(f"{etiqueta} {valor or ''}", ancho_emisor, "Helvetica", 7):
+            pendientes.append(("Helvetica", 7, linea, 3.6 * mm))
+    colocadas: list[list] = []  # [fuente, tamaño, línea, y]
+    y_emp = y_top - 28 * mm
+    for fuente, tamano, linea, salto in pendientes:
+        if y_emp < limite_emisor:
+            break
+        colocadas.append([fuente, tamano, linea, y_emp])
+        y_emp -= salto
+    if colocadas and len(colocadas) < len(pendientes):
+        ultima = colocadas[-1]
+        ultima[2] = recortar(ultima[2] + "…", ancho_emisor, ultima[0], ultima[1])
+    for fuente, tamano, linea, y_linea in colocadas:
+        pdf.setFont(fuente, tamano)
+        pdf.drawString(x_izq + 3 * mm, y_linea, linea)
 
-    pdf.setFont("Helvetica-Bold", 13)
-    pdf.drawCentredString(x_der + caja_der_w / 2, y_top - 7 * mm, "PROFORMA" if es_borrador else "FACTURA")
+    # Caja derecha: título (baja de 13 a 9 pt si no cabe), filas y código de barras.
+    ancho_util_der = caja_der_w - 6 * mm
+    titulo = "PROFORMA" if es_borrador else "FACTURA"
+    tamano_titulo = 13.0
+    while tamano_titulo > 9 and stringWidth(titulo, "Helvetica-Bold", tamano_titulo) > ancho_util_der:
+        tamano_titulo -= 0.5
+    pdf.setFont("Helvetica-Bold", tamano_titulo)
+    pdf.drawCentredString(x_der + caja_der_w / 2, y_top - 7 * mm,
+                          recortar(titulo, ancho_util_der, "Helvetica-Bold", tamano_titulo))
+
     y_info = y_top - 13 * mm
-    inner_w = caja_der_w - 8 * mm
+    x_fila = x_der + 3 * mm
+    x_valor_min = x_der + 38 * mm
+    limite_filas = y_top - caja_h + 24 * mm
+    detenido = False
 
-    def fila_der(etiqueta: str, valor: str, wrap: bool = False) -> None:
-        nonlocal y_info
-        pdf.setFont("Helvetica-Bold", 7)
-        if wrap:
-            pdf.drawString(x_der + 3 * mm, y_info, etiqueta)
-            y_info -= 3.4 * mm
-            pdf.setFont("Helvetica", 7)
-            for linea in _partir(valor, inner_w, "Helvetica", 7, pdf):
-                pdf.drawString(x_der + 3 * mm, y_info, linea)
-                y_info -= 3.4 * mm
+    def fila_der(etiqueta: str, valor: str) -> None:
+        nonlocal y_info, detenido
+        if detenido:
             return
-        pdf.drawString(x_der + 3 * mm, y_info, etiqueta)
-        pdf.setFont("Helvetica", 7)
-        pdf.drawString(x_der + 38 * mm, y_info, valor)
-        y_info -= 4 * mm
+        argumentos = (x_fila, y_info, etiqueta, valor, ancho_util_der, x_valor_min)
+        fin = fila_etiqueta_valor(_LienzoNulo(), *argumentos)
+        if fin < limite_filas:  # no bajar hasta la zona de la clave de acceso
+            detenido = True
+            return
+        y_info = fila_etiqueta_valor(pdf, *argumentos)
 
     fila_der("R.U.C.:", empresa.ruc)
     fila_der("No.:", factura.numero)
-    fila_der("Número de Autorización:", clave or "-", wrap=True)
+    fila_der("Número de Autorización:", clave or "-")
     fila_der(
         "Fecha y Hora de Autorización:",
         factura.fecha_autorizacion.strftime("%d/%m/%Y %H:%M:%S") if factura.fecha_autorizacion else "-",
-        wrap=True,
     )
     fila_der("Ambiente:", _ambiente(factura, empresa))
     fila_der("Emisión:", "NORMAL")
 
     pdf.setFont("Helvetica", 6)
-    pdf.drawCentredString(x_der + caja_der_w / 2, y_info - 1 * mm, "Clave de Acceso")
+    pdf.drawCentredString(x_der + caja_der_w / 2, max(y_info - 1 * mm, y_top - caja_h + 21 * mm), "Clave de Acceso")
     barcode_w = caja_der_w - 8 * mm
     barcode_h = 13 * mm
     barcode_y = y_top - caja_h + 7 * mm
@@ -244,55 +259,53 @@ def generar_pdf_factura(factura: Factura, empresa, punto) -> bytes:
     y = y_top - caja_h - 4 * mm
     cliente_h = 26 * mm
     pdf.rect(margen, y - cliente_h, contenido, cliente_h)
-    pdf.setFont("Helvetica-Bold", 7)
-    pdf.drawString(margen + 3 * mm, y - 5 * mm, "Razón Social / Nombres y Apellidos:")
-    pdf.setFont("Helvetica", 7)
-    pdf.drawString(margen + 62 * mm, y - 5 * mm, nombre)
-    pdf.setFont("Helvetica-Bold", 7)
-    pdf.drawString(margen + 3 * mm, y - 10 * mm, "Identificación:")
-    pdf.setFont("Helvetica", 7)
-    pdf.drawString(margen + 28 * mm, y - 10 * mm, ident)
+    borde_mm = contenido / mm - 3  # borde derecho útil, en mm relativos al margen izquierdo
+
+    def campo(x_etiqueta: float, y_mm: float, etiqueta: str, valor: str, x_valor: float,
+              fin: float = borde_mm) -> None:
+        # Todas las posiciones en mm relativos al margen; fin es el borde derecho útil del valor.
+        pdf.setFont("Helvetica-Bold", 7)
+        pdf.drawString(margen + x_etiqueta * mm, y - y_mm * mm, etiqueta)
+        pdf.setFont("Helvetica", 7)
+        pdf.drawString(margen + x_valor * mm, y - y_mm * mm, recortar(valor, (fin - x_valor) * mm, "Helvetica", 7))
+
+    campo(3, 5, "Razón Social / Nombres y Apellidos:", nombre, 62)
+    campo(3, 10, "Identificación:", ident, 28, fin=110 - 2)
     pdf.setFont("Helvetica-Bold", 7)
     pdf.drawString(margen + 110 * mm, y - 10 * mm, "Fecha:")
     pdf.setFont("Helvetica", 7)
     pdf.drawString(margen + 122 * mm, y - 10 * mm, factura.fecha_emision.strftime("%d/%m/%Y"))
     pdf.setFont("Helvetica-Bold", 7)
     pdf.drawString(margen + 3 * mm, y - 15 * mm, "Placa / Matrícula:")
-    pdf.setFont("Helvetica-Bold", 7)
     pdf.drawString(margen + 110 * mm, y - 15 * mm, "Guía:")
-    pdf.setFont("Helvetica-Bold", 7)
-    pdf.drawString(margen + 3 * mm, y - 20 * mm, "Dirección:")
-    pdf.setFont("Helvetica", 7)
-    pdf.drawString(margen + 22 * mm, y - 20 * mm, (direccion or "-")[:80])
-    pdf.setFont("Helvetica-Bold", 7)
-    pdf.drawString(margen + 3 * mm, y - 25 * mm, "Teléfono:")
-    pdf.setFont("Helvetica", 7)
-    pdf.drawString(margen + 20 * mm, y - 25 * mm, telefono or "-")
-    pdf.setFont("Helvetica-Bold", 7)
-    pdf.drawString(margen + 80 * mm, y - 25 * mm, "Email:")
-    pdf.setFont("Helvetica", 7)
-    pdf.drawString(margen + 92 * mm, y - 25 * mm, correo or "-")
+    campo(3, 20, "Dirección:", direccion or "-", 22)
+    campo(3, 25, "Teléfono:", telefono or "-", 20, fin=80 - 2)
+    campo(80, 25, "Email:", correo or "-", 92)
 
     y = y - cliente_h - 4 * mm
     cols = [22, 52, 24, 18, 16, 24, 20, 24]
     headers = ["Cod. Principal", "Descripción", "Unidad Medida", "Cantidad", "IVA", "P. Unitario", "Descuento", "P. Total"]
+    # Las columnas se escalan para llenar el ancho útil (suman más que el contenido en su medida original).
+    factor = contenido / sum(w * mm for w in cols)
+    anchos = [w * mm * factor for w in cols]
     x = margen
     pdf.setFillColorRGB(0.94, 0.94, 0.94)
     pdf.rect(margen, y - 6 * mm, contenido, 6 * mm, fill=1, stroke=1)
     pdf.setFillColorRGB(0, 0, 0)
     pdf.setFont("Helvetica-Bold", 6)
-    for header, w in zip(headers, cols, strict=False):
-        pdf.drawCentredString(x + (w * mm) / 2, y - 4 * mm, header)
-        x += w * mm
+    for header, ancho in zip(headers, anchos, strict=True):
+        pdf.drawCentredString(x + ancho / 2, y - 4 * mm, recortar(header, ancho - 1 * mm, "Helvetica-Bold", 6))
+        x += ancho
     y -= 10 * mm
     pdf.setFont("Helvetica", 6)
     for item in factura.items:
         if y < 78 * mm:
             pdf.showPage()
             y = height - 20 * mm
+            pdf.setFont("Helvetica", 6)  # showPage reinicia el estado gráfico
         valores = [
-            (item.codigo or "-")[:14],
-            (item.descripcion or "")[:40],
+            item.codigo or "-",
+            item.descripcion or "",
             "UNIDAD",
             _dinero(item.cantidad),
             _iva(item.tipo_impuesto),
@@ -301,12 +314,13 @@ def generar_pdf_factura(factura: Factura, empresa, punto) -> bytes:
             _dinero(item.total),
         ]
         x = margen
-        for i, (valor, w) in enumerate(zip(valores, cols, strict=False)):
+        for i, (valor, ancho) in enumerate(zip(valores, anchos, strict=True)):
+            valor = recortar(valor, ancho - 2 * mm, "Helvetica", 6)
             if i >= 3:
-                pdf.drawRightString(x + w * mm - 1 * mm, y, valor)
+                pdf.drawRightString(x + ancho - 1 * mm, y, valor)
             else:
                 pdf.drawString(x + 1 * mm, y, valor)
-            x += w * mm
+            x += ancho
         y -= 4.2 * mm
     pdf.line(margen, y + 2 * mm, width - margen, y + 2 * mm)
 
@@ -314,14 +328,20 @@ def generar_pdf_factura(factura: Factura, empresa, punto) -> bytes:
     pago_w = 72 * mm
     tot_w = contenido - pago_w - 4 * mm
     tot_h = 68 * mm
+    if y - tot_h < margen:
+        pdf.showPage()
+        y = height - 20 * mm
     pdf.rect(margen, y - tot_h, pago_w, tot_h)
     pdf.rect(margen + pago_w + 4 * mm, y - tot_h, tot_w, tot_h)
     pdf.setFont("Helvetica-Bold", 8)
     pdf.drawString(margen + 3 * mm, y - 6 * mm, "Forma de pago")
     pdf.setFont("Helvetica", 7)
     forma = " - ".join(part for part in [factura.forma_pago_sri_codigo, factura.forma_pago_nombre] if part) or "-"
-    pdf.drawString(margen + 3 * mm, y - 12 * mm, forma[:38])
-    pdf.drawRightString(margen + pago_w - 3 * mm, y - 12 * mm, f"${_dinero(factura.total)}")
+    total_pago = f"${_dinero(factura.total)}"
+    ancho_total_pago = stringWidth(total_pago, "Helvetica", 7)
+    pdf.drawString(margen + 3 * mm, y - 12 * mm,
+                   recortar(forma, pago_w - ancho_total_pago - 8 * mm, "Helvetica", 7))
+    pdf.drawRightString(margen + pago_w - 3 * mm, y - 12 * mm, total_pago)
 
     subtotal_sin = factura.subtotal_15 + factura.subtotal_5 + factura.subtotal_0 + factura.subtotal_objeto + factura.subtotal_exento
     filas_tot = [
@@ -346,30 +366,38 @@ def generar_pdf_factura(factura: Factura, empresa, punto) -> bytes:
     pdf.drawString(margen + pago_w + 7 * mm, y - 6 * mm, "Resumen de Totales e Impuestos")
     ty = y - 11 * mm
     for etiqueta, valor in filas_tot:
-        pdf.setFont("Helvetica-Bold" if etiqueta == "VALOR TOTAL:" else "Helvetica", 7)
-        pdf.drawString(margen + pago_w + 7 * mm, ty, etiqueta)
-        pdf.drawRightString(width - margen - 4 * mm, ty, f"${_dinero(valor)}")
+        fuente = "Helvetica-Bold" if etiqueta == "VALOR TOTAL:" else "Helvetica"
+        texto_valor = f"${_dinero(valor)}"
+        ancho_valor = stringWidth(texto_valor, fuente, 7)
+        pdf.setFont(fuente, 7)
+        pdf.drawString(margen + pago_w + 7 * mm, ty,
+                       recortar(etiqueta, tot_w - ancho_valor - 8 * mm, fuente, 7))
+        pdf.drawRightString(width - margen - 4 * mm, ty, texto_valor)
         ty -= 3.3 * mm
     pdf.setFont("Helvetica-Oblique", 6)
     pdf.drawString(margen + pago_w + 7 * mm, y - tot_h + 3 * mm, "(Incluye IVA cuando corresponda)")
 
     adicionales = filas_info_adicional(factura, empresa, correo, telefono)
     if adicionales:
+
+        def filas_info(lienzo, y_inicio: float) -> float:
+            cursor = y_inicio
+            for etiqueta, valor in adicionales:
+                cursor = fila_etiqueta_valor(lienzo, margen + 3 * mm, cursor, f"{etiqueta}:", str(valor),
+                                             contenido - 6 * mm, margen + 40 * mm, salto=4.2 * mm)
+            return cursor
+
         ay = y - tot_h - 6 * mm
-        info_h = 10 * mm + 4.2 * mm * len(adicionales)
+        # El alto se mide con el mismo cálculo que al dibujar (valores largos se envuelven).
+        altura_filas = -filas_info(_LienzoNulo(), 0.0)
+        info_h = 10 * mm + altura_filas
         if ay - info_h < 10 * mm:
             pdf.showPage()
             ay = height - 16 * mm
         pdf.rect(margen, ay - info_h, contenido, info_h)
         pdf.setFont("Helvetica-Bold", 8)
         pdf.drawString(margen + 3 * mm, ay - 5 * mm, "Información Adicional")
-        ly = ay - 10 * mm
-        for etiqueta, valor in adicionales:
-            pdf.setFont("Helvetica-Bold", 7)
-            pdf.drawString(margen + 3 * mm, ly, f"{etiqueta}:")
-            pdf.setFont("Helvetica", 7)
-            pdf.drawString(margen + 40 * mm, ly, str(valor)[:90])
-            ly -= 4.2 * mm
+        filas_info(pdf, ay - 10 * mm)
 
     pdf.save()
     return buffer.getvalue()
