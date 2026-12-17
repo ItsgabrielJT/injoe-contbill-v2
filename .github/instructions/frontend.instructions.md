@@ -2007,3 +2007,13 @@ La regla principal es:
 Y:
 
 > Los módulos deben comunicarse mediante contratos públicos, nunca mediante sus detalles internos.
+
+---
+
+## Reglas de texto
+
+1. Datos ingresados o registrados por el usuario: se muestran en MAYÚSCULAS.
+2. Texto del sistema (nombres, botones, títulos, párrafos, labels y badges): formato oración, primera letra en mayúscula y el resto en minúscula.
+3. Encabezados de columnas de tablas (`th`): en MAYÚSCULAS.
+4. Los componentes compartidos no fuerzan `uppercase` en botones, diálogos ni celdas; solo los encabezados de tabla usan MAYÚSCULAS.
+5. Crear y editar se hacen en modal (`AppModal`) con animación fade; el detalle se muestra en drawer (`AppDrawer`) con las acciones del módulo dentro, como en Cobros.
