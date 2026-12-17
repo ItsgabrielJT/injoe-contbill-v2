@@ -9,7 +9,7 @@ export interface EmpresaConfig {
   sriId: number | null;
   entornoSri: string;
   moneda: string;
-  rutaLogo: string | null;
+  tieneLogo: boolean;
 }
 
 export interface PuntoConfig {

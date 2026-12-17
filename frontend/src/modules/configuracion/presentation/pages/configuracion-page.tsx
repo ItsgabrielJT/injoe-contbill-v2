@@ -22,6 +22,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { ApiError } from "@/shared/infrastructure/http/http-error";
+import { LOGO_EMPRESA_ACTUALIZADO_EVENT } from "@/shared/lib/logo-empresa";
 
 export function ConfiguracionPage() {
   const { sesion } = useSesionContext();
@@ -80,6 +81,7 @@ export function ConfiguracionPage() {
       setLogoArchivo(null);
       if (logoRef.current) logoRef.current.value = "";
       setExito("Logo de empresa guardado");
+      window.dispatchEvent(new Event(LOGO_EMPRESA_ACTUALIZADO_EVENT));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "No se pudo guardar el logo");
     } finally {
@@ -96,6 +98,7 @@ export function ConfiguracionPage() {
       setLogoArchivo(null);
       if (logoRef.current) logoRef.current.value = "";
       setExito("Logo eliminado");
+      window.dispatchEvent(new Event(LOGO_EMPRESA_ACTUALIZADO_EVENT));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "No se pudo eliminar el logo");
     } finally {

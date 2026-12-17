@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Pin, PinOff, Search, type LucideIcon } from "lucide-react";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
 import { LOGO_SISTEMA, NOMBRE_SISTEMA } from "@/shared/lib/brand";
+import { LOGO_EMPRESA_ACTUALIZADO_EVENT, cargarLogoEmpresa } from "@/shared/lib/logo-empresa";
 import { cn } from "@/shared/lib/utils";
 import { findNavItem, navSections, normalizeSearch, type NavItem, type NavSection } from "./navegacion";
 
@@ -155,6 +156,8 @@ function NavSectionGroup({ title, icon: SectionIcon, items, open, active, active
 /** Sidebar del sistema: rail colapsable en escritorio y menú off-canvas en móvil. */
 export function AppSidebar() {
   const { sesion, empresaActiva } = useSesionContext();
+  const token = sesion?.accessToken ?? "";
+  const empresaId = empresaActiva?.id;
   const pathname = usePathname();
   const isDesktop = useIsDesktop();
   const sections = navSections();
@@ -164,6 +167,7 @@ export function AppSidebar() {
   const [pinned, setPinned] = useState(false);
   const [query, setQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoSrc, setLogoSrc] = useState(LOGO_SISTEMA);
   const [trackedPath, setTrackedPath] = useState(pathname);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -239,6 +243,22 @@ export function AppSidebar() {
     };
   }, []);
 
+  // Logo de la empresa activa; se recarga al cambiar de empresa o al subir/borrar el logo.
+  useEffect(() => {
+    if (!token) return;
+    let activo = true;
+    async function cargar() {
+      const src = await cargarLogoEmpresa(token);
+      if (activo) setLogoSrc(src);
+    }
+    void cargar();
+    window.addEventListener(LOGO_EMPRESA_ACTUALIZADO_EVENT, cargar);
+    return () => {
+      activo = false;
+      window.removeEventListener(LOGO_EMPRESA_ACTUALIZADO_EVENT, cargar);
+    };
+  }, [token, empresaId]);
+
   if (!sesion) {
     return null;
   }
@@ -313,8 +333,8 @@ export function AppSidebar() {
             aria-hidden="true"
             className="grid size-[var(--rb)] flex-none place-items-center overflow-hidden rounded-full bg-card"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- logo local de marca */}
-            <img src={LOGO_SISTEMA} alt="" className="size-full object-contain p-1" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo de empresa (dataURL) o de marca */}
+            <img src={token ? logoSrc : LOGO_SISTEMA} alt="" className="size-full object-contain p-1" />
           </span>
           <span
             className={cn("min-w-0 flex-1 truncate text-sm font-semibold whitespace-nowrap text-card uppercase", fade(expanded))}

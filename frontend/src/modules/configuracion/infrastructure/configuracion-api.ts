@@ -16,7 +16,7 @@ interface EmpresaDto {
   sri_id: number | null;
   entorno_sri: string;
   moneda: string;
-  ruta_logo?: string | null;
+  tiene_logo?: boolean;
 }
 
 interface PuntoDto {
@@ -46,7 +46,7 @@ function mapEmpresa(dto: EmpresaDto): EmpresaConfig {
     sriId: dto.sri_id,
     entornoSri: dto.entorno_sri,
     moneda: dto.moneda,
-    rutaLogo: dto.ruta_logo ?? null,
+    tieneLogo: dto.tiene_logo ?? false,
   };
 }
 
@@ -85,6 +85,7 @@ export async function guardarSriId(token: string, sriId: number): Promise<Empres
 async function logoFetch(token: string, init: RequestInit = {}): Promise<Response> {
   let accessToken = await asegurarAccessToken(token);
   const enviar = () => fetch(`${env.apiUrl}/empresa/logo`, {
+    cache: "no-store",
     ...init,
     headers: { ...(init.headers ?? {}), ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
   });
