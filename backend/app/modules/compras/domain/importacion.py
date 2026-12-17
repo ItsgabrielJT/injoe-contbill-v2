@@ -49,6 +49,13 @@ class LineaImportada:
     subtotal: Decimal
     codigo_tarifa: str | None
     tipo_impuesto: str | None
+    # Campos aditivos (comprobantes recibidos): compras no los usa, tienen valor por defecto.
+    codigo_auxiliar: str | None = None
+    detalles_adicionales: tuple[tuple[str, str], ...] = ()
+    codigo_impuesto: str | None = None
+    codigo_porcentaje: str | None = None
+    valor_impuesto: Decimal | None = None
+    numero_linea: int | None = None
 
 
 @dataclass
@@ -63,6 +70,8 @@ class DatosComprobante:
     numero_autorizacion: str | None = None
     fecha_autorizacion_sri: datetime | None = None
     xml_content: str | None = None
+    # Campo aditivo (comprobantes recibidos): dirEstablecimiento de infoFactura.
+    direccion_establecimiento: str | None = None
     # Claves: subtotal_15, iva_15, subtotal_5, iva_5, subtotal_0, subtotal_objeto, subtotal_exento, descuento, total
     totales: dict[str, Decimal] = field(default_factory=dict)
     lineas: list[LineaImportada] = field(default_factory=list)
@@ -210,6 +219,7 @@ def leer_xml(data: bytes) -> DatosComprobante:
         numero_autorizacion=numero_autorizacion,
         fecha_autorizacion_sri=fecha_autorizacion,
         xml_content=texto_original,
+        direccion_establecimiento=_txt(info_factura, "dirEstablecimiento"),
     )
     datos.totales = _totales_xml(info_factura, datos.advertencias)
     datos.lineas = _lineas_xml(raiz_factura, datos.advertencias)
@@ -271,9 +281,12 @@ def _lineas_xml(raiz_factura: ET.Element, advertencias: list[str]) -> list[Linea
 
         impuestos = _hijo(detalle, "impuestos")
         codigo_tarifa = None
+        valor_impuesto = None
         if impuestos is not None:
             iva = next((i for i in _hijos(impuestos, "impuesto") if _txt(i, "codigo") == CODIGO_IVA), None)
             codigo_tarifa = _txt(iva, "codigoPorcentaje")
+            valor_texto = _txt(iva, "valor")
+            valor_impuesto = _dec(valor_texto) if valor_texto is not None else None
         tipo = TIPOS_IVA.get(codigo_tarifa or "")
         if tipo is None:
             advertencias.append(f"LÍNEA {indice}: TARIFA DE IVA NO SOPORTADA, ELIJA EL IMPUESTO")
@@ -290,9 +303,33 @@ def _lineas_xml(raiz_factura: ET.Element, advertencias: list[str]) -> list[Linea
                 subtotal=subtotal,
                 codigo_tarifa=codigo_tarifa,
                 tipo_impuesto=tipo,
+                codigo_auxiliar=_txt(detalle, "codigoAuxiliar"),
+                detalles_adicionales=_detalles_adicionales(detalle),
+                codigo_impuesto=CODIGO_IVA if _tiene_iva(impuestos) else None,
+                codigo_porcentaje=codigo_tarifa,
+                valor_impuesto=valor_impuesto,
+                numero_linea=indice,
             )
         )
     return lineas
+
+
+def _tiene_iva(impuestos: ET.Element | None) -> bool:
+    """True si el detalle trae un <impuesto> de código IVA (2)."""
+    if impuestos is None:
+        return False
+    return any(_txt(i, "codigo") == CODIGO_IVA for i in _hijos(impuestos, "impuesto"))
+
+
+def _detalles_adicionales(detalle: ET.Element) -> tuple[tuple[str, str], ...]:
+    """detallesAdicionales/detAdicional: pares (nombre, valor) tomados de los atributos del XML."""
+    bloque = _hijo(detalle, "detallesAdicionales")
+    if bloque is None:
+        return ()
+    return tuple(
+        ((item.get("nombre") or "").strip(), (item.get("valor") or "").strip())
+        for item in _hijos(bloque, "detAdicional")
+    )
 
 
 def leer_ride(data: bytes) -> DatosComprobante:
