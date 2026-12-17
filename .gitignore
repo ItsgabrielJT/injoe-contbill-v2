@@ -16,3 +16,6 @@ dist/
 .idea/
 .vscode/
 importar_*
+# Worktrees locales de Claude y artefactos de build
+.claude/worktrees/
+frontend/tsconfig.tsbuildinfo
