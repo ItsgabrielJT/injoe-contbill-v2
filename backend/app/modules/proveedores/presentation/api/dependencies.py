@@ -18,6 +18,7 @@ from app.modules.proveedores.application.use_cases.proveedores import (
     CambiarEstadoProveedorUseCase,
     CrearProveedorUseCase,
     EliminarProveedorUseCase,
+    ExportarProveedoresUseCase,
     ListarProveedoresUseCase,
     ObtenerProveedorUseCase,
 )
@@ -94,6 +95,13 @@ async def get_listar_proveedores_use_case(
     grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
 ) -> ListarProveedoresUseCase:
     return ListarProveedoresUseCase(repository, grupos)
+
+
+async def get_exportar_proveedores_use_case(
+    repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
+    grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
+) -> ExportarProveedoresUseCase:
+    return ExportarProveedoresUseCase(repository, grupos)
 
 
 async def get_eliminar_proveedor_use_case(

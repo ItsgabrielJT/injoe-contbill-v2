@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
+from app.modules.acceso.presentation.api.dependencies import get_payload_autenticado
 from app.modules.proveedores.application.dto import ContextoTenant
 from app.modules.proveedores.application.use_cases.precios import (
     EliminarPrecioUseCase,
@@ -14,6 +15,7 @@ from app.modules.proveedores.application.use_cases.proveedores import (
     CambiarEstadoProveedorUseCase,
     CrearProveedorUseCase,
     EliminarProveedorUseCase,
+    ExportarProveedoresUseCase,
     ListarProveedoresUseCase,
     ObtenerProveedorUseCase,
 )
@@ -23,6 +25,7 @@ from app.modules.proveedores.presentation.api.dependencies import (
     get_crear_proveedor_use_case,
     get_eliminar_precio_use_case,
     get_eliminar_proveedor_use_case,
+    get_exportar_proveedores_use_case,
     get_listar_precios_producto_use_case,
     get_listar_precios_servicio_use_case,
     get_listar_proveedores_use_case,
@@ -30,6 +33,7 @@ from app.modules.proveedores.presentation.api.dependencies import (
     get_tenant,
     get_upsert_precio_use_case,
 )
+from app.modules.proveedores.presentation.api.exportacion import COLUMNAS_PROVEEDORES, resumen_filtros
 from app.modules.proveedores.presentation.api.schemas import (
     PrecioProveedorDataResponse,
     PrecioProveedorListResponse,
@@ -43,6 +47,8 @@ from app.modules.proveedores.presentation.api.schemas import (
     listar_proveedores_query,
 )
 
+from app.shared.application.exportacion import LIMITE_FILAS_EXPORTACION
+from app.shared.infrastructure.exportacion.respuesta import FormatoExportacionListado, respuesta_listado
 from app.shared.infrastructure.filtros.dependencias import parametro_filtros
 from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
@@ -71,6 +77,31 @@ async def listar_proveedores(
         page=page,
         size=size,
         pages=pages,
+    )
+
+
+@proveedores_router.get("/exportar", response_model=None)
+async def exportar_proveedores(
+    tenant: Annotated[ContextoTenant, Depends(get_tenant)],
+    payload: Annotated[dict, Depends(get_payload_autenticado)],
+    use_case: Annotated[ExportarProveedoresUseCase, Depends(get_exportar_proveedores_use_case)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
+    formato: FormatoExportacionListado = Query("xlsx", alias="format"),
+    columns: str | None = Query(None, max_length=500),
+    search: str | None = Query(None),
+    activo: bool | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
+) -> Response:
+    query = listar_proveedores_query(1, LIMITE_FILAS_EXPORTACION, search, activo, condiciones, sort)
+    datos = await use_case.execute(query, tenant, int(payload["sub"]))
+    return respuesta_listado(
+        titulo="PROVEEDORES",
+        nombre_archivo="proveedores",
+        formato=formato,
+        datos=datos,
+        disponibles=COLUMNAS_PROVEEDORES,
+        columnas=columns,
+        filtros=resumen_filtros(search, activo, condiciones),
     )
 
 

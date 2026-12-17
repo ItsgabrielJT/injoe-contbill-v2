@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from app.modules.proveedores.application.dto import (
     ActualizarProveedorCommand,
     ContextoTenant,
@@ -6,6 +8,11 @@ from app.modules.proveedores.application.dto import (
 )
 from app.modules.proveedores.application.ports.repositorios import GrupoProveedorReader, ProveedorRepository
 from app.modules.proveedores.domain.entities import Proveedor, identificacion_valida, nombre_valido
+from app.shared.application.exportacion import (
+    LIMITE_FILAS_EXPORTACION,
+    DatosListadoExportacion,
+    ExportacionDemasiadasFilas,
+)
 from app.modules.proveedores.domain.exceptions import (
     GrupoProveedorInvalido,
     IdentificacionDuplicada,
@@ -158,6 +165,42 @@ class ListarProveedoresUseCase:
         proveedores, total = await self.repository.listar(tenant.empresa_id, tenant.punto_emision_id, query)
         await _completar_nombres_grupo(self.grupos, proveedores, tenant)
         return proveedores, total
+
+
+def fila_proveedor(proveedor: Proveedor) -> dict:
+    return {
+        "identificacion": proveedor.identificacion,
+        "nombres": proveedor.nombres,
+        "tipo_persona": getattr(proveedor.tipo_persona, "value", proveedor.tipo_persona),
+        "razon_social": proveedor.razon_social,
+        "correo": proveedor.correo,
+        "telefono": proveedor.telefono,
+        "direccion": proveedor.direccion,
+        "grupo": proveedor.grupo_proveedor_nombre,
+        "activo": proveedor.activo,
+        "creado_en": proveedor.creado_en,
+    }
+
+
+class ExportarProveedoresUseCase:
+    """Mismas condiciones, orden y alcance de tenant que el listado; sin paginar, con tope de filas."""
+
+    def __init__(self, repository: ProveedorRepository, grupos: GrupoProveedorReader | None = None) -> None:
+        self.repository = repository
+        self.grupos = grupos
+
+    async def execute(
+        self, query: ListarProveedoresQuery, tenant: ContextoTenant, usuario_id: int | None
+    ) -> DatosListadoExportacion:
+        pagina = replace(query, page=1, size=LIMITE_FILAS_EXPORTACION + 1)
+        proveedores, total = await self.repository.listar(tenant.empresa_id, tenant.punto_emision_id, pagina)
+        if total > LIMITE_FILAS_EXPORTACION:
+            raise ExportacionDemasiadasFilas(total)
+        await _completar_nombres_grupo(self.grupos, proveedores, tenant)
+        empresa, ruc, usuario = await self.repository.datos_encabezado(tenant.empresa_id, usuario_id)
+        return DatosListadoExportacion(
+            filas=[fila_proveedor(proveedor) for proveedor in proveedores], empresa=empresa, ruc=ruc, usuario=usuario
+        )
 
 
 class EliminarProveedorUseCase:
