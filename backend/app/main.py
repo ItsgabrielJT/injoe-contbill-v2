@@ -22,6 +22,7 @@ from app.modules.catalogos.domain.exceptions import (
     RegistroNoEncontrado,
 )
 from app.modules.catalogos.infrastructure.persistence import models as catalogos_models  # noqa: F401
+from app.modules.catalogos.presentation.api.geo_router import geo_router
 from app.modules.catalogos.presentation.api.router import (
     bancos_router,
     cuentas_bancarias_router,
@@ -436,6 +437,7 @@ app.include_router(grupos_proveedor_router, prefix=settings.API_V1_STR)
 app.include_router(bancos_router, prefix=settings.API_V1_STR)
 app.include_router(cuentas_bancarias_router, prefix=settings.API_V1_STR)
 app.include_router(tipos_retencion_router, prefix=settings.API_V1_STR)
+app.include_router(geo_router, prefix=settings.API_V1_STR)
 app.include_router(sustentos_router, prefix=settings.API_V1_STR)
 app.include_router(configuracion_router, prefix=settings.API_V1_STR)
 app.include_router(compras_router, prefix=settings.API_V1_STR)

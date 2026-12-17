@@ -24,3 +24,8 @@ class DatosInvalidos(ErrorDeDominio):
 class ReferenciaInvalida(ErrorDeDominio):
     def __init__(self, mensaje: str = "La referencia no existe en este punto de emisión") -> None:
         super().__init__(mensaje)
+
+
+class GeoFiltroInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str = "El código geográfico no es válido o no existe") -> None:
+        super().__init__(mensaje)

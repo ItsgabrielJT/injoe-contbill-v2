@@ -1,0 +1,6535 @@
+{
+  "source": "INEC - División Político Administrativa del Ecuador",
+  "provinces": [
+    {
+      "code": "01",
+      "name": "AZUAY",
+      "cantons": [
+        {
+          "code": "0101",
+          "name": "CUENCA",
+          "parishes": [
+            {
+              "code": "010101",
+              "name": "BELLAVISTA"
+            },
+            {
+              "code": "010102",
+              "name": "CAÑARIBAMBA"
+            },
+            {
+              "code": "010103",
+              "name": "EL BATAN"
+            },
+            {
+              "code": "010104",
+              "name": "EL SAGRARIO"
+            },
+            {
+              "code": "010105",
+              "name": "EL VECINO"
+            },
+            {
+              "code": "010106",
+              "name": "GIL RAMIREZ DAVALOS"
+            },
+            {
+              "code": "010107",
+              "name": "HUAYNA CAPAC"
+            },
+            {
+              "code": "010108",
+              "name": "MACHANGARA"
+            },
+            {
+              "code": "010109",
+              "name": "MONAY"
+            },
+            {
+              "code": "010110",
+              "name": "SAN BLAS"
+            },
+            {
+              "code": "010111",
+              "name": "SAN SEBASTIAN"
+            },
+            {
+              "code": "010112",
+              "name": "SUCRE"
+            },
+            {
+              "code": "010113",
+              "name": "TOTORACOCHA"
+            },
+            {
+              "code": "010114",
+              "name": "YANUNCAY"
+            },
+            {
+              "code": "010115",
+              "name": "HERMANO MIGUEL"
+            },
+            {
+              "code": "010151",
+              "name": "BAÑOS"
+            },
+            {
+              "code": "010152",
+              "name": "CUMBE"
+            },
+            {
+              "code": "010153",
+              "name": "CHAUCHA"
+            },
+            {
+              "code": "010154",
+              "name": "CHECA (JIDCAY)"
+            },
+            {
+              "code": "010155",
+              "name": "CHIQUINTAD"
+            },
+            {
+              "code": "010156",
+              "name": "LLACAO"
+            },
+            {
+              "code": "010157",
+              "name": "MOLLETURO"
+            },
+            {
+              "code": "010158",
+              "name": "NULTI"
+            },
+            {
+              "code": "010159",
+              "name": "OCTAVIO CORDERO PALACIOS (STA. ROSA)"
+            },
+            {
+              "code": "010160",
+              "name": "PACCHA"
+            },
+            {
+              "code": "010161",
+              "name": "QUINGEO"
+            },
+            {
+              "code": "010162",
+              "name": "RICAURTE"
+            },
+            {
+              "code": "010163",
+              "name": "SAN JOAQUÍN"
+            },
+            {
+              "code": "010164",
+              "name": "SANTA ANA"
+            },
+            {
+              "code": "010165",
+              "name": "SAYAUSÍ"
+            },
+            {
+              "code": "010166",
+              "name": "SIDCAY"
+            },
+            {
+              "code": "010167",
+              "name": "SININCAY"
+            },
+            {
+              "code": "010168",
+              "name": "TARQUI"
+            },
+            {
+              "code": "010169",
+              "name": "TURI"
+            },
+            {
+              "code": "010170",
+              "name": "VALLE"
+            },
+            {
+              "code": "010171",
+              "name": "VICTORIA DEL PORTETE (IRQUIS)"
+            }
+          ]
+        },
+        {
+          "code": "0102",
+          "name": "GIRÓN",
+          "parishes": [
+            {
+              "code": "010250",
+              "name": "GIRÓN"
+            },
+            {
+              "code": "010251",
+              "name": "LA ASUNCIÓN"
+            },
+            {
+              "code": "010252",
+              "name": "SAN GERARDO"
+            }
+          ]
+        },
+        {
+          "code": "0103",
+          "name": "GUALACEO",
+          "parishes": [
+            {
+              "code": "010350",
+              "name": "GUALACEO"
+            },
+            {
+              "code": "010352",
+              "name": "DANIEL CORDOVA TORAL (EL ORIENTE)"
+            },
+            {
+              "code": "010353",
+              "name": "JADÁN"
+            },
+            {
+              "code": "010354",
+              "name": "MARIANO MORENO"
+            },
+            {
+              "code": "010356",
+              "name": "REMIGIO CRESPO TORAL (GULAG)"
+            },
+            {
+              "code": "010357",
+              "name": "SAN JUAN"
+            },
+            {
+              "code": "010358",
+              "name": "ZHIDMAD"
+            },
+            {
+              "code": "010359",
+              "name": "LUIS CORDERO VEGA"
+            },
+            {
+              "code": "010360",
+              "name": "SIMON BOLIVAR (CAB. EN GAÑANZOL)"
+            }
+          ]
+        },
+        {
+          "code": "0104",
+          "name": "NABÓN",
+          "parishes": [
+            {
+              "code": "010450",
+              "name": "NABÓN"
+            },
+            {
+              "code": "010451",
+              "name": "COCHAPATA"
+            },
+            {
+              "code": "010452",
+              "name": "EL PROGRESO (CAB. EN ZHOTA)"
+            },
+            {
+              "code": "010453",
+              "name": "LAS NIEVES (CHAYA)"
+            }
+          ]
+        },
+        {
+          "code": "0105",
+          "name": "PAUTE",
+          "parishes": [
+            {
+              "code": "010550",
+              "name": "PAUTE"
+            },
+            {
+              "code": "010552",
+              "name": "BULAN (JOSE VICTOR IZQUIERDO)"
+            },
+            {
+              "code": "010553",
+              "name": "CHICAN (GUILLERMO ORTEGA)"
+            },
+            {
+              "code": "010554",
+              "name": "EL CABO"
+            },
+            {
+              "code": "010556",
+              "name": "GUARAINAG"
+            },
+            {
+              "code": "010559",
+              "name": "SAN CRISTOBAL (CARLOS ORDOÑEZ LAZO)"
+            },
+            {
+              "code": "010561",
+              "name": "TOMEBAMBA"
+            },
+            {
+              "code": "010562",
+              "name": "DUG DUG"
+            }
+          ]
+        },
+        {
+          "code": "0106",
+          "name": "PUCARÁ",
+          "parishes": [
+            {
+              "code": "010650",
+              "name": "PUCARÁ"
+            },
+            {
+              "code": "010652",
+              "name": "SAN RAFAEL DE SHARUG"
+            }
+          ]
+        },
+        {
+          "code": "0107",
+          "name": "SAN FERNANDO",
+          "parishes": [
+            {
+              "code": "010750",
+              "name": "SAN FERNANDO"
+            },
+            {
+              "code": "010751",
+              "name": "CHUMBLÍN"
+            }
+          ]
+        },
+        {
+          "code": "0108",
+          "name": "SANTA ISABEL",
+          "parishes": [
+            {
+              "code": "010850",
+              "name": "SANTA ISABEL (CHAGUARURCO)"
+            },
+            {
+              "code": "010851",
+              "name": "ABDON CALDERON (LA UNION)"
+            },
+            {
+              "code": "010852",
+              "name": "EL CARMEN DE PIJILÍ"
+            },
+            {
+              "code": "010853",
+              "name": "ZHAGLLI (SHAGLLI )"
+            },
+            {
+              "code": "010854",
+              "name": "SAN SALVADOR DE CAÑARIBAMBA"
+            }
+          ]
+        },
+        {
+          "code": "0109",
+          "name": "SÍGSIG",
+          "parishes": [
+            {
+              "code": "010950",
+              "name": "SÍGSIG"
+            },
+            {
+              "code": "010951",
+              "name": "CUCHIL"
+            },
+            {
+              "code": "010952",
+              "name": "GIMA"
+            },
+            {
+              "code": "010953",
+              "name": "GÜEL"
+            },
+            {
+              "code": "010954",
+              "name": "LUDO"
+            },
+            {
+              "code": "010955",
+              "name": "SAN BARTOLOMÉ"
+            },
+            {
+              "code": "010956",
+              "name": "SAN JOSÉ DE RARANGA"
+            }
+          ]
+        },
+        {
+          "code": "0110",
+          "name": "OÑA",
+          "parishes": [
+            {
+              "code": "011050",
+              "name": "SAN FELIPE DE OÑA"
+            },
+            {
+              "code": "011051",
+              "name": "SUSUDEL"
+            }
+          ]
+        },
+        {
+          "code": "0111",
+          "name": "CHORDELEG",
+          "parishes": [
+            {
+              "code": "011150",
+              "name": "CHORDELEG"
+            },
+            {
+              "code": "011151",
+              "name": "PRINCIPAL"
+            },
+            {
+              "code": "011152",
+              "name": "LA UNIÓN"
+            },
+            {
+              "code": "011153",
+              "name": "LUIS GALARZA ORELLANA (CAB. EN DELEGSOL)"
+            },
+            {
+              "code": "011154",
+              "name": "SAN MARTÍN DE PUZHIO"
+            }
+          ]
+        },
+        {
+          "code": "0112",
+          "name": "EL PAN",
+          "parishes": [
+            {
+              "code": "011250",
+              "name": "EL PAN"
+            },
+            {
+              "code": "011253",
+              "name": "SAN VICENTE"
+            }
+          ]
+        },
+        {
+          "code": "0113",
+          "name": "SEVILLA DE ORO",
+          "parishes": [
+            {
+              "code": "011350",
+              "name": "SEVILLA DE ORO"
+            },
+            {
+              "code": "011351",
+              "name": "AMALUZA"
+            },
+            {
+              "code": "011352",
+              "name": "PALMAS"
+            }
+          ]
+        },
+        {
+          "code": "0114",
+          "name": "GUACHAPALA",
+          "parishes": [
+            {
+              "code": "011450",
+              "name": "GUACHAPALA"
+            }
+          ]
+        },
+        {
+          "code": "0115",
+          "name": "CAMILO PONCE ENRÍQUEZ",
+          "parishes": [
+            {
+              "code": "011550",
+              "name": "CAMILO PONCE ENRÍQUEZ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "02",
+      "name": "BOLÍVAR",
+      "cantons": [
+        {
+          "code": "0201",
+          "name": "GUARANDA",
+          "parishes": [
+            {
+              "code": "020150",
+              "name": "GUARANDA"
+            },
+            {
+              "code": "020151",
+              "name": "FACUNDO VELA"
+            },
+            {
+              "code": "020153",
+              "name": "JULIO E. MORENO (CATANAHUAN GRANDE)"
+            },
+            {
+              "code": "020155",
+              "name": "SALINAS"
+            },
+            {
+              "code": "020156",
+              "name": "SAN LORENZO"
+            },
+            {
+              "code": "020157",
+              "name": "SAN SIMON (YACOTO)"
+            },
+            {
+              "code": "020158",
+              "name": "SANTA FE (SANTA FE)"
+            },
+            {
+              "code": "020159",
+              "name": "SIMIÁTUG"
+            },
+            {
+              "code": "020160",
+              "name": "SAN LUIS DE PAMBIL"
+            }
+          ]
+        },
+        {
+          "code": "0202",
+          "name": "CHILLANES",
+          "parishes": [
+            {
+              "code": "020250",
+              "name": "CHILLANES"
+            },
+            {
+              "code": "020251",
+              "name": "SAN JOSE DEL TAMBO (TAMBOPAMBA)"
+            }
+          ]
+        },
+        {
+          "code": "0203",
+          "name": "CHIMBO",
+          "parishes": [
+            {
+              "code": "020350",
+              "name": "SAN JOSÉ DE CHIMBO"
+            },
+            {
+              "code": "020351",
+              "name": "ASUNCION (ASANCOTO)"
+            },
+            {
+              "code": "020353",
+              "name": "LA MAGDALENA (CHAPACOTO)"
+            },
+            {
+              "code": "020354",
+              "name": "SAN SEBASTIÁN"
+            },
+            {
+              "code": "020355",
+              "name": "TELIMBELA"
+            }
+          ]
+        },
+        {
+          "code": "0204",
+          "name": "ECHEANDÍA",
+          "parishes": [
+            {
+              "code": "020450",
+              "name": "ECHEANDÍA"
+            }
+          ]
+        },
+        {
+          "code": "0205",
+          "name": "SAN MIGUEL",
+          "parishes": [
+            {
+              "code": "020550",
+              "name": "SAN MIGUEL"
+            },
+            {
+              "code": "020551",
+              "name": "BALSAPAMBA"
+            },
+            {
+              "code": "020552",
+              "name": "BILOVÁN"
+            },
+            {
+              "code": "020553",
+              "name": "RÉGULO DE MORA"
+            },
+            {
+              "code": "020554",
+              "name": "SAN PABLO (SAN PABLO DE ATENAS)"
+            },
+            {
+              "code": "020555",
+              "name": "SANTIAGO"
+            },
+            {
+              "code": "020556",
+              "name": "SAN VICENTE"
+            }
+          ]
+        },
+        {
+          "code": "0206",
+          "name": "CALUMA",
+          "parishes": [
+            {
+              "code": "020650",
+              "name": "CALUMA"
+            }
+          ]
+        },
+        {
+          "code": "0207",
+          "name": "LAS NAVES",
+          "parishes": [
+            {
+              "code": "020702",
+              "name": "LAS NAVES"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "03",
+      "name": "CAÑAR",
+      "cantons": [
+        {
+          "code": "0301",
+          "name": "AZOGUES",
+          "parishes": [
+            {
+              "code": "030102",
+              "name": "AZOGUES"
+            },
+            {
+              "code": "030151",
+              "name": "COJITAMBO"
+            },
+            {
+              "code": "030153",
+              "name": "GUAPÁN"
+            },
+            {
+              "code": "030154",
+              "name": "JAVIER LOYOLA (CHUQUIPATA)"
+            },
+            {
+              "code": "030155",
+              "name": "LUIS CORDERO"
+            },
+            {
+              "code": "030156",
+              "name": "PINDILIG"
+            },
+            {
+              "code": "030157",
+              "name": "RIVERA"
+            },
+            {
+              "code": "030158",
+              "name": "SAN MIGUEL"
+            },
+            {
+              "code": "030160",
+              "name": "TADAY"
+            }
+          ]
+        },
+        {
+          "code": "0302",
+          "name": "BIBLIÁN",
+          "parishes": [
+            {
+              "code": "030250",
+              "name": "BIBLIÁN"
+            },
+            {
+              "code": "030251",
+              "name": "NAZON (CAB. EN PAMPA DE DOMINGUEZ)"
+            },
+            {
+              "code": "030252",
+              "name": "SAN FRANCISCO DE SAGEO"
+            },
+            {
+              "code": "030253",
+              "name": "TURUPAMBA"
+            },
+            {
+              "code": "030254",
+              "name": "JERUSALÉN"
+            }
+          ]
+        },
+        {
+          "code": "0303",
+          "name": "CAÑAR",
+          "parishes": [
+            {
+              "code": "030350",
+              "name": "CAÑAR"
+            },
+            {
+              "code": "030351",
+              "name": "CHONTAMARCA"
+            },
+            {
+              "code": "030352",
+              "name": "CHOROCOPTE"
+            },
+            {
+              "code": "030353",
+              "name": "GENERAL MORALES (SOCARTE)"
+            },
+            {
+              "code": "030354",
+              "name": "GUALLETURO"
+            },
+            {
+              "code": "030355",
+              "name": "HONORATO VASQUEZ (TAMBO VIEJO)"
+            },
+            {
+              "code": "030356",
+              "name": "INGAPIRCA"
+            },
+            {
+              "code": "030357",
+              "name": "JUNCAL"
+            },
+            {
+              "code": "030358",
+              "name": "SAN ANTONIO"
+            },
+            {
+              "code": "030361",
+              "name": "ZHUD"
+            },
+            {
+              "code": "030362",
+              "name": "VENTURA"
+            },
+            {
+              "code": "030363",
+              "name": "DUCUR"
+            }
+          ]
+        },
+        {
+          "code": "0304",
+          "name": "LA TRONCAL",
+          "parishes": [
+            {
+              "code": "030450",
+              "name": "LA TRONCAL"
+            },
+            {
+              "code": "030451",
+              "name": "MANUEL J. CALLE"
+            },
+            {
+              "code": "030452",
+              "name": "PANCHO NEGRO"
+            }
+          ]
+        },
+        {
+          "code": "0305",
+          "name": "EL TAMBO",
+          "parishes": [
+            {
+              "code": "030550",
+              "name": "EL TAMBO"
+            }
+          ]
+        },
+        {
+          "code": "0306",
+          "name": "DÉLEG",
+          "parishes": [
+            {
+              "code": "030650",
+              "name": "DÉLEG"
+            },
+            {
+              "code": "030651",
+              "name": "SOLANO"
+            }
+          ]
+        },
+        {
+          "code": "0307",
+          "name": "SUSCAL",
+          "parishes": [
+            {
+              "code": "030750",
+              "name": "SUSCAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "04",
+      "name": "CARCHI",
+      "cantons": [
+        {
+          "code": "0401",
+          "name": "TULCÁN",
+          "parishes": [
+            {
+              "code": "040101",
+              "name": "GONZALEZ SUAREZ"
+            },
+            {
+              "code": "040102",
+              "name": "TULCÁN"
+            },
+            {
+              "code": "040151",
+              "name": "EL CARMELO (EL PUN)"
+            },
+            {
+              "code": "040153",
+              "name": "JULIO ANDRADE (OREJUELA)"
+            },
+            {
+              "code": "040154",
+              "name": "MALDONADO"
+            },
+            {
+              "code": "040155",
+              "name": "PIOTER"
+            },
+            {
+              "code": "040156",
+              "name": "TOBAR DONOSO (LA BOCANA DE CAMUMBI)"
+            },
+            {
+              "code": "040157",
+              "name": "TUFIÑO"
+            },
+            {
+              "code": "040158",
+              "name": "URBINA (TAYA)"
+            },
+            {
+              "code": "040159",
+              "name": "EL CHICAL"
+            },
+            {
+              "code": "040161",
+              "name": "SANTA MARTHA DE CUBA"
+            }
+          ]
+        },
+        {
+          "code": "0402",
+          "name": "BOLÍVAR",
+          "parishes": [
+            {
+              "code": "040250",
+              "name": "BOLÍVAR"
+            },
+            {
+              "code": "040251",
+              "name": "GARCÍA MORENO"
+            },
+            {
+              "code": "040252",
+              "name": "LOS ANDES"
+            },
+            {
+              "code": "040253",
+              "name": "MONTE OLIVO"
+            },
+            {
+              "code": "040254",
+              "name": "SAN VICENTE DE PUSIR"
+            },
+            {
+              "code": "040255",
+              "name": "SAN RAFAEL"
+            }
+          ]
+        },
+        {
+          "code": "0403",
+          "name": "ESPEJO",
+          "parishes": [
+            {
+              "code": "040301",
+              "name": "EL ÁNGEL"
+            },
+            {
+              "code": "040302",
+              "name": "27 DE SEPTIEMBRE"
+            },
+            {
+              "code": "040350",
+              "name": "EL ÁNGEL"
+            },
+            {
+              "code": "040351",
+              "name": "EL GOALTAL"
+            },
+            {
+              "code": "040352",
+              "name": "LA LIBERTAD (ALIZO)"
+            },
+            {
+              "code": "040353",
+              "name": "SAN ISIDRO"
+            }
+          ]
+        },
+        {
+          "code": "0404",
+          "name": "MIRA",
+          "parishes": [
+            {
+              "code": "040450",
+              "name": "MIRA (CHONTAHUASI)"
+            },
+            {
+              "code": "040451",
+              "name": "CONCEPCIÓN"
+            },
+            {
+              "code": "040452",
+              "name": "JIJON Y CAAMAÑO (CAB. EN RIO BLANCO)"
+            },
+            {
+              "code": "040453",
+              "name": "JUAN MONTALVO (SAN IGNACIO DE QUIL)"
+            }
+          ]
+        },
+        {
+          "code": "0405",
+          "name": "MONTÚFAR",
+          "parishes": [
+            {
+              "code": "040501",
+              "name": "GONZALEZ SUAREZ"
+            },
+            {
+              "code": "040502",
+              "name": "SAN JOSE"
+            },
+            {
+              "code": "040551",
+              "name": "CRISTÓBAL COLÓN"
+            },
+            {
+              "code": "040552",
+              "name": "CHITÁN DE NAVARRETE"
+            },
+            {
+              "code": "040553",
+              "name": "FERNÁNDEZ SALVADOR"
+            },
+            {
+              "code": "040554",
+              "name": "LA PAZ"
+            },
+            {
+              "code": "040555",
+              "name": "PIARTAL"
+            }
+          ]
+        },
+        {
+          "code": "0406",
+          "name": "SAN PEDRO DE HUACA",
+          "parishes": [
+            {
+              "code": "040650",
+              "name": "HUACA"
+            },
+            {
+              "code": "040651",
+              "name": "MARISCAL SUCRE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "05",
+      "name": "COTOPAXI",
+      "cantons": [
+        {
+          "code": "0501",
+          "name": "LATACUNGA",
+          "parishes": [
+            {
+              "code": "050101",
+              "name": "ELOY ALFARO (SAN FELIPE)"
+            },
+            {
+              "code": "050102",
+              "name": "IGNACIO FLORES"
+            },
+            {
+              "code": "050103",
+              "name": "JUAN MONTALVO"
+            },
+            {
+              "code": "050104",
+              "name": "LA MATRIZ"
+            },
+            {
+              "code": "050105",
+              "name": "SAN BUENAVENTURA"
+            },
+            {
+              "code": "050151",
+              "name": "ALAQUEZ (ALAQUES)"
+            },
+            {
+              "code": "050152",
+              "name": "BELISARIO QUEVEDO (GUANAILIN)"
+            },
+            {
+              "code": "050153",
+              "name": "GUAYTACAMA (GUAITACAMA)"
+            },
+            {
+              "code": "050154",
+              "name": "JOSEGUANGO BAJO"
+            },
+            {
+              "code": "050156",
+              "name": "MULALÓ"
+            },
+            {
+              "code": "050157",
+              "name": "11 DE NOVIEMBRE (ILINCHISI)"
+            },
+            {
+              "code": "050158",
+              "name": "POALÓ"
+            },
+            {
+              "code": "050159",
+              "name": "SAN JUAN DE PASTOCALLE"
+            },
+            {
+              "code": "050161",
+              "name": "TANICUCHÍ"
+            },
+            {
+              "code": "050162",
+              "name": "TOACASO"
+            }
+          ]
+        },
+        {
+          "code": "0502",
+          "name": "LA MANÁ",
+          "parishes": [
+            {
+              "code": "050201",
+              "name": "EL CARMEN"
+            },
+            {
+              "code": "050202",
+              "name": "LA MANÁ"
+            },
+            {
+              "code": "050203",
+              "name": "EL TRIUNFO"
+            },
+            {
+              "code": "050250",
+              "name": "LA MANÁ"
+            },
+            {
+              "code": "050251",
+              "name": "GUASAGANDA (CAB. EN GUASAGANDA CENTRO)"
+            },
+            {
+              "code": "050252",
+              "name": "PUCAYACU"
+            }
+          ]
+        },
+        {
+          "code": "0503",
+          "name": "PANGUA",
+          "parishes": [
+            {
+              "code": "050350",
+              "name": "EL CORAZÓN"
+            },
+            {
+              "code": "050351",
+              "name": "MORASPUNGO"
+            },
+            {
+              "code": "050352",
+              "name": "PINLLOPATA"
+            },
+            {
+              "code": "050353",
+              "name": "RAMÓN CAMPAÑA"
+            }
+          ]
+        },
+        {
+          "code": "0504",
+          "name": "PUJILÍ",
+          "parishes": [
+            {
+              "code": "050450",
+              "name": "PUJILÍ"
+            },
+            {
+              "code": "050451",
+              "name": "ANGAMARCA"
+            },
+            {
+              "code": "050453",
+              "name": "GUANGAJE"
+            },
+            {
+              "code": "050455",
+              "name": "LA VICTORIA"
+            },
+            {
+              "code": "050456",
+              "name": "PILALÓ"
+            },
+            {
+              "code": "050457",
+              "name": "TINGO"
+            },
+            {
+              "code": "050458",
+              "name": "ZUMBAHUA"
+            }
+          ]
+        },
+        {
+          "code": "0505",
+          "name": "SALCEDO",
+          "parishes": [
+            {
+              "code": "050550",
+              "name": "SAN MIGUEL"
+            },
+            {
+              "code": "050551",
+              "name": "ANTONIO JOSE HOLGUIN (SANTA LUCIA)"
+            },
+            {
+              "code": "050552",
+              "name": "CUSUBAMBA"
+            },
+            {
+              "code": "050553",
+              "name": "MULALILLO"
+            },
+            {
+              "code": "050554",
+              "name": "MULLIQUINDIL (SANTA ANA)"
+            },
+            {
+              "code": "050555",
+              "name": "PANSALEO"
+            }
+          ]
+        },
+        {
+          "code": "0506",
+          "name": "SAQUISILÍ",
+          "parishes": [
+            {
+              "code": "050650",
+              "name": "SAQUISILÍ"
+            },
+            {
+              "code": "050651",
+              "name": "CANCHAGUA"
+            },
+            {
+              "code": "050652",
+              "name": "CHANTILÍN"
+            },
+            {
+              "code": "050653",
+              "name": "COCHAPAMBA"
+            }
+          ]
+        },
+        {
+          "code": "0507",
+          "name": "SIGCHOS",
+          "parishes": [
+            {
+              "code": "050750",
+              "name": "SIGCHOS"
+            },
+            {
+              "code": "050751",
+              "name": "CHUGCHILLÁN"
+            },
+            {
+              "code": "050752",
+              "name": "ISINLIVI"
+            },
+            {
+              "code": "050753",
+              "name": "LAS PAMPAS"
+            },
+            {
+              "code": "050754",
+              "name": "PALO QUEMADO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "06",
+      "name": "CHIMBORAZO",
+      "cantons": [
+        {
+          "code": "0601",
+          "name": "RIOBAMBA",
+          "parishes": [
+            {
+              "code": "060101",
+              "name": "LIZARZABURU"
+            },
+            {
+              "code": "060102",
+              "name": "MALDONADO"
+            },
+            {
+              "code": "060103",
+              "name": "VELASCO"
+            },
+            {
+              "code": "060104",
+              "name": "VELOZ"
+            },
+            {
+              "code": "060105",
+              "name": "YARUQUIES"
+            },
+            {
+              "code": "060150",
+              "name": "RIOBAMBA"
+            },
+            {
+              "code": "060151",
+              "name": "CACHA (CAB. EN MACHANGARA)"
+            },
+            {
+              "code": "060152",
+              "name": "CALPI"
+            },
+            {
+              "code": "060153",
+              "name": "CUBIJÍES"
+            },
+            {
+              "code": "060154",
+              "name": "FLORES"
+            },
+            {
+              "code": "060155",
+              "name": "LICÁN"
+            },
+            {
+              "code": "060156",
+              "name": "LICTO"
+            },
+            {
+              "code": "060157",
+              "name": "PUNGALÁ"
+            },
+            {
+              "code": "060158",
+              "name": "PUNÍN"
+            },
+            {
+              "code": "060159",
+              "name": "QUIMIAG"
+            },
+            {
+              "code": "060160",
+              "name": "SAN JUAN"
+            },
+            {
+              "code": "060161",
+              "name": "SAN LUIS"
+            }
+          ]
+        },
+        {
+          "code": "0602",
+          "name": "ALAUSÍ",
+          "parishes": [
+            {
+              "code": "060250",
+              "name": "ALAUSÍ"
+            },
+            {
+              "code": "060251",
+              "name": "ACHUPALLAS"
+            },
+            {
+              "code": "060253",
+              "name": "GUASUNTOS"
+            },
+            {
+              "code": "060254",
+              "name": "HUIGRA"
+            },
+            {
+              "code": "060255",
+              "name": "MULTITUD"
+            },
+            {
+              "code": "060256",
+              "name": "PISTISHI (NARIZ DEL DIABLO)"
+            },
+            {
+              "code": "060257",
+              "name": "PUMALLACTA"
+            },
+            {
+              "code": "060258",
+              "name": "SEVILLA"
+            },
+            {
+              "code": "060259",
+              "name": "SIBAMBE"
+            },
+            {
+              "code": "060260",
+              "name": "TIXÁN"
+            }
+          ]
+        },
+        {
+          "code": "0603",
+          "name": "COLTA",
+          "parishes": [
+            {
+              "code": "060301",
+              "name": "CAJABAMBA"
+            },
+            {
+              "code": "060302",
+              "name": "SICALPA"
+            },
+            {
+              "code": "060351",
+              "name": "CAÑI"
+            },
+            {
+              "code": "060352",
+              "name": "COLUMBE"
+            },
+            {
+              "code": "060353",
+              "name": "JUAN DE VELASCO (PANGOR)"
+            },
+            {
+              "code": "060354",
+              "name": "SANTIAGO DE QUITO (CAB. EN SAN ANTONIO DE QUITO)"
+            }
+          ]
+        },
+        {
+          "code": "0604",
+          "name": "CHAMBO",
+          "parishes": [
+            {
+              "code": "060450",
+              "name": "CHAMBO"
+            }
+          ]
+        },
+        {
+          "code": "0605",
+          "name": "CHUNCHI",
+          "parishes": [
+            {
+              "code": "060550",
+              "name": "CHUNCHI"
+            },
+            {
+              "code": "060551",
+              "name": "CAPZOL"
+            },
+            {
+              "code": "060552",
+              "name": "COMPUD"
+            },
+            {
+              "code": "060553",
+              "name": "GONZOL"
+            },
+            {
+              "code": "060554",
+              "name": "LLAGOS"
+            }
+          ]
+        },
+        {
+          "code": "0606",
+          "name": "GUAMOTE",
+          "parishes": [
+            {
+              "code": "060650",
+              "name": "GUAMOTE"
+            },
+            {
+              "code": "060651",
+              "name": "CEBADAS"
+            },
+            {
+              "code": "060652",
+              "name": "PALMIRA"
+            }
+          ]
+        },
+        {
+          "code": "0607",
+          "name": "GUANO",
+          "parishes": [
+            {
+              "code": "060701",
+              "name": "EL ROSARIO"
+            },
+            {
+              "code": "060702",
+              "name": "LA MATRIZ"
+            },
+            {
+              "code": "060751",
+              "name": "GUANANDO"
+            },
+            {
+              "code": "060752",
+              "name": "ILAPO"
+            },
+            {
+              "code": "060753",
+              "name": "LA PROVIDENCIA"
+            },
+            {
+              "code": "060754",
+              "name": "SAN ANDRÉS"
+            },
+            {
+              "code": "060755",
+              "name": "SAN GERARDO DE PACAICAGUAN"
+            },
+            {
+              "code": "060756",
+              "name": "SAN ISIDRO DE PATULÚ"
+            },
+            {
+              "code": "060757",
+              "name": "SAN JOSÉ DEL CHAZO"
+            },
+            {
+              "code": "060758",
+              "name": "SANTA FÉ DE GALÁN"
+            },
+            {
+              "code": "060759",
+              "name": "VALPARAISO"
+            }
+          ]
+        },
+        {
+          "code": "0608",
+          "name": "PALLATANGA",
+          "parishes": [
+            {
+              "code": "060850",
+              "name": "PALLATANGA"
+            }
+          ]
+        },
+        {
+          "code": "0609",
+          "name": "PENIPE",
+          "parishes": [
+            {
+              "code": "060950",
+              "name": "PENIPE"
+            },
+            {
+              "code": "060951",
+              "name": "EL ALTAR"
+            },
+            {
+              "code": "060952",
+              "name": "MATUS"
+            },
+            {
+              "code": "060953",
+              "name": "PUELA"
+            },
+            {
+              "code": "060954",
+              "name": "SAN ANTONIO DE BAYUSHIG"
+            },
+            {
+              "code": "060955",
+              "name": "LA CANDELARIA"
+            },
+            {
+              "code": "060956",
+              "name": "BILBAO (CAB. EN QUILLUYACU)"
+            }
+          ]
+        },
+        {
+          "code": "0610",
+          "name": "CUMANDÁ",
+          "parishes": [
+            {
+              "code": "061050",
+              "name": "CUMANDÁ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "07",
+      "name": "EL ORO",
+      "cantons": [
+        {
+          "code": "0701",
+          "name": "MACHALA",
+          "parishes": [
+            {
+              "code": "070150",
+              "name": "MACHALA"
+            },
+            {
+              "code": "070152",
+              "name": "EL RETIRO"
+            }
+          ]
+        },
+        {
+          "code": "0702",
+          "name": "ARENILLAS",
+          "parishes": [
+            {
+              "code": "070250",
+              "name": "ARENILLAS"
+            },
+            {
+              "code": "070251",
+              "name": "CHACRAS"
+            },
+            {
+              "code": "070254",
+              "name": "PALMALES"
+            },
+            {
+              "code": "070255",
+              "name": "CARCABÓN"
+            },
+            {
+              "code": "070256",
+              "name": "LA CUCA"
+            }
+          ]
+        },
+        {
+          "code": "0703",
+          "name": "ATAHUALPA",
+          "parishes": [
+            {
+              "code": "070350",
+              "name": "PACCHA"
+            },
+            {
+              "code": "070351",
+              "name": "AYAPAMBA"
+            },
+            {
+              "code": "070352",
+              "name": "CORDONCILLO"
+            },
+            {
+              "code": "070353",
+              "name": "MILAGRO"
+            },
+            {
+              "code": "070354",
+              "name": "SAN JOSÉ"
+            },
+            {
+              "code": "070355",
+              "name": "SAN JUAN DE CERRO AZUL"
+            }
+          ]
+        },
+        {
+          "code": "0704",
+          "name": "BALSAS",
+          "parishes": [
+            {
+              "code": "070450",
+              "name": "BALSAS"
+            },
+            {
+              "code": "070451",
+              "name": "BELLAMARÍA"
+            }
+          ]
+        },
+        {
+          "code": "0705",
+          "name": "CHILLA",
+          "parishes": [
+            {
+              "code": "070550",
+              "name": "CHILLA"
+            }
+          ]
+        },
+        {
+          "code": "0706",
+          "name": "EL GUABO",
+          "parishes": [
+            {
+              "code": "070650",
+              "name": "EL GUABO"
+            },
+            {
+              "code": "070651",
+              "name": "BARBONES (SUCRE)"
+            },
+            {
+              "code": "070652",
+              "name": "LA IBERIA"
+            },
+            {
+              "code": "070653",
+              "name": "TENDALES (CAB. EN PUERTO TENDALES)"
+            },
+            {
+              "code": "070654",
+              "name": "RÍO BONITO"
+            }
+          ]
+        },
+        {
+          "code": "0707",
+          "name": "HUAQUILLAS",
+          "parishes": [
+            {
+              "code": "070701",
+              "name": "ECUADOR"
+            },
+            {
+              "code": "070702",
+              "name": "EL PARAISO"
+            },
+            {
+              "code": "070703",
+              "name": "HUALTACO"
+            },
+            {
+              "code": "070704",
+              "name": "MILTON REYES"
+            },
+            {
+              "code": "070705",
+              "name": "UNION LOJANA"
+            },
+            {
+              "code": "070750",
+              "name": "HUAQUILLAS"
+            }
+          ]
+        },
+        {
+          "code": "0708",
+          "name": "MARCABELÍ",
+          "parishes": [
+            {
+              "code": "070850",
+              "name": "MARCABELÍ"
+            },
+            {
+              "code": "070851",
+              "name": "EL INGENIO"
+            }
+          ]
+        },
+        {
+          "code": "0709",
+          "name": "PASAJE",
+          "parishes": [
+            {
+              "code": "070901",
+              "name": "BOLIVAR"
+            },
+            {
+              "code": "070902",
+              "name": "LOMA DE FRANCO"
+            },
+            {
+              "code": "070903",
+              "name": "OCHOA LEON (MATRIZ)"
+            },
+            {
+              "code": "070904",
+              "name": "LOS TRES CERRITOS"
+            },
+            {
+              "code": "070950",
+              "name": "PASAJE"
+            },
+            {
+              "code": "070951",
+              "name": "BUENAVISTA"
+            },
+            {
+              "code": "070952",
+              "name": "CASACAY"
+            },
+            {
+              "code": "070953",
+              "name": "LA PEAÑA"
+            },
+            {
+              "code": "070954",
+              "name": "PROGRESO"
+            },
+            {
+              "code": "070955",
+              "name": "UZHCURRUMI"
+            },
+            {
+              "code": "070956",
+              "name": "CAÑAQUEMADA"
+            }
+          ]
+        },
+        {
+          "code": "0710",
+          "name": "PIÑAS",
+          "parishes": [
+            {
+              "code": "071001",
+              "name": "LA MATRIZ"
+            },
+            {
+              "code": "071002",
+              "name": "LA SUSAYA"
+            },
+            {
+              "code": "071003",
+              "name": "PIÑAS GRANDE"
+            },
+            {
+              "code": "071050",
+              "name": "PIÑAS"
+            },
+            {
+              "code": "071051",
+              "name": "CAPIRO (CAB. EN LA CAPILLA DE CAPIRO)"
+            },
+            {
+              "code": "071052",
+              "name": "LA BOCANA"
+            },
+            {
+              "code": "071053",
+              "name": "MOROMORO (CAB. EN EL VADO)"
+            },
+            {
+              "code": "071054",
+              "name": "PIEDRAS"
+            },
+            {
+              "code": "071055",
+              "name": "SAN ROQUE (AMBROSIO MALDONADO)"
+            },
+            {
+              "code": "071056",
+              "name": "SARACAY"
+            }
+          ]
+        },
+        {
+          "code": "0711",
+          "name": "PORTOVELO",
+          "parishes": [
+            {
+              "code": "071150",
+              "name": "PORTOVELO"
+            },
+            {
+              "code": "071151",
+              "name": "CURTINCAPA"
+            },
+            {
+              "code": "071152",
+              "name": "MORALES"
+            },
+            {
+              "code": "071153",
+              "name": "SALATÍ"
+            }
+          ]
+        },
+        {
+          "code": "0712",
+          "name": "SANTA ROSA",
+          "parishes": [
+            {
+              "code": "071201",
+              "name": "SANTA ROSA (URBANO)"
+            },
+            {
+              "code": "071202",
+              "name": "PUERTO JELI"
+            },
+            {
+              "code": "071203",
+              "name": "BALNEARIO JAMBELI (SATELITE)"
+            },
+            {
+              "code": "071204",
+              "name": "JUMON (SATELITE)"
+            },
+            {
+              "code": "071205",
+              "name": "NUEVO SANTA ROSA"
+            },
+            {
+              "code": "071250",
+              "name": "SANTA ROSA"
+            },
+            {
+              "code": "071251",
+              "name": "BELLAVISTA"
+            },
+            {
+              "code": "071252",
+              "name": "JAMBELÍ"
+            },
+            {
+              "code": "071253",
+              "name": "LA AVANZADA"
+            },
+            {
+              "code": "071254",
+              "name": "SAN ANTONIO"
+            },
+            {
+              "code": "071255",
+              "name": "TORATA"
+            },
+            {
+              "code": "071256",
+              "name": "VICTORIA"
+            },
+            {
+              "code": "071257",
+              "name": "BELLAMARÍA"
+            }
+          ]
+        },
+        {
+          "code": "0713",
+          "name": "ZARUMA",
+          "parishes": [
+            {
+              "code": "071350",
+              "name": "ZARUMA"
+            },
+            {
+              "code": "071351",
+              "name": "ABAÑÍN"
+            },
+            {
+              "code": "071352",
+              "name": "ARCAPAMBA"
+            },
+            {
+              "code": "071353",
+              "name": "GUANAZÁN"
+            },
+            {
+              "code": "071354",
+              "name": "GUIZHAGUIÑA"
+            },
+            {
+              "code": "071355",
+              "name": "HUERTAS"
+            },
+            {
+              "code": "071356",
+              "name": "MALVAS"
+            },
+            {
+              "code": "071357",
+              "name": "MULUNCAY GRANDE"
+            },
+            {
+              "code": "071358",
+              "name": "SINSAO"
+            },
+            {
+              "code": "071359",
+              "name": "SALVIAS"
+            }
+          ]
+        },
+        {
+          "code": "0714",
+          "name": "LAS LAJAS",
+          "parishes": [
+            {
+              "code": "071401",
+              "name": "LA VICTORIA"
+            },
+            {
+              "code": "071402",
+              "name": "PLATANILLOS"
+            },
+            {
+              "code": "071403",
+              "name": "VALLE HERMOSO"
+            },
+            {
+              "code": "071450",
+              "name": "LA VICTORIA"
+            },
+            {
+              "code": "071451",
+              "name": "LA LIBERTAD"
+            },
+            {
+              "code": "071452",
+              "name": "EL PARAÍSO"
+            },
+            {
+              "code": "071453",
+              "name": "SAN ISIDRO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "08",
+      "name": "ESMERALDAS",
+      "cantons": [
+        {
+          "code": "0801",
+          "name": "ESMERALDAS",
+          "parishes": [
+            {
+              "code": "080101",
+              "name": "BARTOLOME RUIZ (CESAR FRANCO CARRION)"
+            },
+            {
+              "code": "080102",
+              "name": "5 DE AGOSTO"
+            },
+            {
+              "code": "080103",
+              "name": "ESMERALDAS"
+            },
+            {
+              "code": "080104",
+              "name": "LUIS TELLO (LAS PALMAS)"
+            },
+            {
+              "code": "080105",
+              "name": "SIMON PLATA TORRES"
+            },
+            {
+              "code": "080152",
+              "name": "CAMARONES (CAB. EN SAN VICENTE)"
+            },
+            {
+              "code": "080153",
+              "name": "CORONEL CARLOS CONCHA TORRES (CAB. EN HUELE)"
+            },
+            {
+              "code": "080154",
+              "name": "CHINCA"
+            },
+            {
+              "code": "080159",
+              "name": "MAJUA"
+            },
+            {
+              "code": "080163",
+              "name": "SAN MATEO"
+            },
+            {
+              "code": "080165",
+              "name": "TABIAZO"
+            },
+            {
+              "code": "080166",
+              "name": "TACHINA"
+            },
+            {
+              "code": "080168",
+              "name": "VUELTA LARGA"
+            }
+          ]
+        },
+        {
+          "code": "0802",
+          "name": "ELOY ALFARO",
+          "parishes": [
+            {
+              "code": "080250",
+              "name": "VALDEZ (LIMONES)"
+            },
+            {
+              "code": "080254",
+              "name": "LA TOLA"
+            },
+            {
+              "code": "080257",
+              "name": "PAMPANAL DE BOLÍVAR"
+            },
+            {
+              "code": "080265",
+              "name": "SANTA LUCÍA DE LAS PEÑAS"
+            }
+          ]
+        },
+        {
+          "code": "0803",
+          "name": "MUISNE",
+          "parishes": [
+            {
+              "code": "080350",
+              "name": "MUISNE"
+            },
+            {
+              "code": "080351",
+              "name": "BOLÍVAR"
+            },
+            {
+              "code": "080352",
+              "name": "DAULE"
+            },
+            {
+              "code": "080353",
+              "name": "GALERA"
+            },
+            {
+              "code": "080354",
+              "name": "QUINGUE (OLMEDO PERDOMO FRANCO)"
+            },
+            {
+              "code": "080355",
+              "name": "SÁLIMA"
+            },
+            {
+              "code": "080356",
+              "name": "SAN FRANCISCO"
+            },
+            {
+              "code": "080357",
+              "name": "SAN GREGORIO"
+            },
+            {
+              "code": "080358",
+              "name": "SAN JOSÉ DE CHAMANGA"
+            }
+          ]
+        },
+        {
+          "code": "0804",
+          "name": "QUININDÉ",
+          "parishes": [
+            {
+              "code": "080450",
+              "name": "ROSA ZARATE (QUININDE)"
+            },
+            {
+              "code": "080451",
+              "name": "CUBE"
+            },
+            {
+              "code": "080452",
+              "name": "CHURA (CHANCAMA) (CAB. EN EL YERBERO)"
+            },
+            {
+              "code": "080453",
+              "name": "MALIMPIA"
+            },
+            {
+              "code": "080454",
+              "name": "VICHE"
+            },
+            {
+              "code": "080455",
+              "name": "LA UNIÓN"
+            }
+          ]
+        },
+        {
+          "code": "0805",
+          "name": "SAN LORENZO",
+          "parishes": [
+            {
+              "code": "080550",
+              "name": "SAN LORENZO"
+            },
+            {
+              "code": "080551",
+              "name": "ALTO TAMBO (CAB EN GUADUAL)"
+            },
+            {
+              "code": "080552",
+              "name": "ANCON (PICHANGAL) (CAB. EN PALMA REAL)"
+            },
+            {
+              "code": "080553",
+              "name": "CALDERÓN"
+            },
+            {
+              "code": "080554",
+              "name": "CARONDELET"
+            },
+            {
+              "code": "080555",
+              "name": "5 DE JUNIO (CAB. EN UIMBI)"
+            },
+            {
+              "code": "080556",
+              "name": "CONCEPCIÓN"
+            },
+            {
+              "code": "080557",
+              "name": "MATAJE (CAB. EN SANTANDER)"
+            },
+            {
+              "code": "080558",
+              "name": "SAN JAVIER DE CACHAVI (CAB. EN SAN JAVIER)"
+            },
+            {
+              "code": "080559",
+              "name": "SANTA RITA"
+            },
+            {
+              "code": "080560",
+              "name": "TAMBILLO"
+            },
+            {
+              "code": "080561",
+              "name": "TULULBI (CAB. EN RICAURTE)"
+            },
+            {
+              "code": "080562",
+              "name": "URBINA"
+            }
+          ]
+        },
+        {
+          "code": "0806",
+          "name": "ATACAMES",
+          "parishes": [
+            {
+              "code": "080650",
+              "name": "ATACAMES"
+            },
+            {
+              "code": "080651",
+              "name": "LA UNIÓN"
+            },
+            {
+              "code": "080652",
+              "name": "SUA (CAB. EN LA BOCANA)"
+            },
+            {
+              "code": "080653",
+              "name": "TONCHIGÜE"
+            },
+            {
+              "code": "080654",
+              "name": "TONSUPA"
+            }
+          ]
+        },
+        {
+          "code": "0807",
+          "name": "RIOVERDE",
+          "parishes": [
+            {
+              "code": "080750",
+              "name": "RIOVERDE"
+            },
+            {
+              "code": "080751",
+              "name": "CHONTADURO"
+            },
+            {
+              "code": "080752",
+              "name": "CHUMUNDÉ"
+            },
+            {
+              "code": "080753",
+              "name": "LAGARTO"
+            },
+            {
+              "code": "080754",
+              "name": "MONTALVO (CAB EN HORQUETA)"
+            },
+            {
+              "code": "080755",
+              "name": "ROCAFUERTE"
+            }
+          ]
+        },
+        {
+          "code": "0808",
+          "name": "BORBON",
+          "parishes": [
+            {
+              "code": "080801",
+              "name": "BORBON"
+            },
+            {
+              "code": "080802",
+              "name": "ANCHAYACU"
+            },
+            {
+              "code": "080803",
+              "name": "ATAHUALPA (CAB. EN CAMARONES)"
+            },
+            {
+              "code": "080804",
+              "name": "COLON ELOY DEL MARIA"
+            },
+            {
+              "code": "080805",
+              "name": "LUIS VARGAS TORRES (CAB. EN PLAYA DE ORO)"
+            },
+            {
+              "code": "080806",
+              "name": "MALDONADO"
+            },
+            {
+              "code": "080807",
+              "name": "SAN FRANCISCO DE ONZOLE"
+            },
+            {
+              "code": "080808",
+              "name": "SAN JOSE DE CAYAPAS"
+            },
+            {
+              "code": "080809",
+              "name": "SANTO DOMINGO DE ONZOLE"
+            },
+            {
+              "code": "080810",
+              "name": "SELVA ALEGRE"
+            },
+            {
+              "code": "080811",
+              "name": "TELEMBI"
+            },
+            {
+              "code": "080812",
+              "name": "TIMBIRE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "09",
+      "name": "GUAYAS",
+      "cantons": [
+        {
+          "code": "0901",
+          "name": "GUAYAQUIL",
+          "parishes": [
+            {
+              "code": "090101",
+              "name": "AYACUCHO"
+            },
+            {
+              "code": "090102",
+              "name": "BOLIVAR"
+            },
+            {
+              "code": "090103",
+              "name": "PEDRO CARBO"
+            },
+            {
+              "code": "090104",
+              "name": "FEBRES CORDERO"
+            },
+            {
+              "code": "090105",
+              "name": "GARCIA MORENO"
+            },
+            {
+              "code": "090106",
+              "name": "LETAMENDI"
+            },
+            {
+              "code": "090107",
+              "name": "NUEVE DE OCTUBRE"
+            },
+            {
+              "code": "090108",
+              "name": "OLMEDO"
+            },
+            {
+              "code": "090109",
+              "name": "ROCA"
+            },
+            {
+              "code": "090110",
+              "name": "ROCAFUERTE"
+            },
+            {
+              "code": "090111",
+              "name": "SUCRE"
+            },
+            {
+              "code": "090112",
+              "name": "TARQUI"
+            },
+            {
+              "code": "090113",
+              "name": "URDANETA"
+            },
+            {
+              "code": "090114",
+              "name": "XIMENA"
+            },
+            {
+              "code": "090115",
+              "name": "PASCUALES"
+            },
+            {
+              "code": "090150",
+              "name": "GUAYAQUIL"
+            },
+            {
+              "code": "090152",
+              "name": "JUAN GOMEZ RENDON (PROGRESO)"
+            },
+            {
+              "code": "090153",
+              "name": "MORRO"
+            },
+            {
+              "code": "090156",
+              "name": "POSORJA"
+            },
+            {
+              "code": "090157",
+              "name": "PUNÁ"
+            },
+            {
+              "code": "090158",
+              "name": "TENGUEL"
+            }
+          ]
+        },
+        {
+          "code": "0902",
+          "name": "ALFREDO BAQUERIZO MORENO",
+          "parishes": [
+            {
+              "code": "090250",
+              "name": "ALFREDO BAQUERIZO MORENO (JUJAN)"
+            }
+          ]
+        },
+        {
+          "code": "0903",
+          "name": "BALAO",
+          "parishes": [
+            {
+              "code": "090350",
+              "name": "BALAO"
+            }
+          ]
+        },
+        {
+          "code": "0904",
+          "name": "BALZAR",
+          "parishes": [
+            {
+              "code": "090450",
+              "name": "BALZAR"
+            }
+          ]
+        },
+        {
+          "code": "0905",
+          "name": "COLIMES",
+          "parishes": [
+            {
+              "code": "090550",
+              "name": "COLIMES"
+            },
+            {
+              "code": "090551",
+              "name": "SAN JACINTO"
+            }
+          ]
+        },
+        {
+          "code": "0906",
+          "name": "DAULE",
+          "parishes": [
+            {
+              "code": "090650",
+              "name": "DAULE"
+            },
+            {
+              "code": "090652",
+              "name": "JUAN BAUTISTA AGUIRRE (LOS TINTOS)"
+            },
+            {
+              "code": "090653",
+              "name": "LAUREL"
+            },
+            {
+              "code": "090654",
+              "name": "LIMONAL"
+            },
+            {
+              "code": "090656",
+              "name": "LOS LOJAS (ENRIQUE BAQUERIZO MORENO)"
+            }
+          ]
+        },
+        {
+          "code": "0907",
+          "name": "DURÁN",
+          "parishes": [
+            {
+              "code": "090701",
+              "name": "ELOY ALFARO (DURAN)"
+            },
+            {
+              "code": "090703",
+              "name": "DIVINO NIÑO"
+            }
+          ]
+        },
+        {
+          "code": "0908",
+          "name": "EL EMPALME",
+          "parishes": [
+            {
+              "code": "090850",
+              "name": "VELASCO IBARRA (CAB. EL EMPALME)"
+            },
+            {
+              "code": "090851",
+              "name": "GUAYAS (PUEBLO NUEVO)"
+            },
+            {
+              "code": "090852",
+              "name": "EL ROSARIO"
+            }
+          ]
+        },
+        {
+          "code": "0909",
+          "name": "EL TRIUNFO",
+          "parishes": [
+            {
+              "code": "090950",
+              "name": "EL TRIUNFO"
+            }
+          ]
+        },
+        {
+          "code": "0910",
+          "name": "MILAGRO",
+          "parishes": [
+            {
+              "code": "091001",
+              "name": "CAMILO ANDRADE"
+            },
+            {
+              "code": "091002",
+              "name": "ELOY ALFARO"
+            },
+            {
+              "code": "091003",
+              "name": "CHIRIJOS"
+            },
+            {
+              "code": "091004",
+              "name": "CORONEL ENRIQUE VALDEZ"
+            },
+            {
+              "code": "091005",
+              "name": "ROSA MARIA"
+            },
+            {
+              "code": "091006",
+              "name": "JOSE MARIA VELASCO IBARRA"
+            },
+            {
+              "code": "091007",
+              "name": "VICENTE ROCAFUERTE"
+            },
+            {
+              "code": "091008",
+              "name": "ERNESTO SEMINARIO"
+            },
+            {
+              "code": "091009",
+              "name": "LAS PIÑAS"
+            },
+            {
+              "code": "091050",
+              "name": "MILAGRO"
+            },
+            {
+              "code": "091051",
+              "name": "CHOBO"
+            },
+            {
+              "code": "091053",
+              "name": "MARISCAL SUCRE (HUAQUES)"
+            },
+            {
+              "code": "091054",
+              "name": "ROBERTO ASTUDILLO (CAB. EN CRUCE DE VENECIA)"
+            }
+          ]
+        },
+        {
+          "code": "0911",
+          "name": "NARANJAL",
+          "parishes": [
+            {
+              "code": "091150",
+              "name": "NARANJAL"
+            },
+            {
+              "code": "091151",
+              "name": "JESÚS MARÍA"
+            },
+            {
+              "code": "091152",
+              "name": "SAN CARLOS"
+            },
+            {
+              "code": "091153",
+              "name": "SANTA ROSA DE FLANDES"
+            },
+            {
+              "code": "091154",
+              "name": "TAURA"
+            }
+          ]
+        },
+        {
+          "code": "0912",
+          "name": "NARANJITO",
+          "parishes": [
+            {
+              "code": "091250",
+              "name": "NARANJITO"
+            }
+          ]
+        },
+        {
+          "code": "0913",
+          "name": "PALESTINA",
+          "parishes": [
+            {
+              "code": "091350",
+              "name": "PALESTINA"
+            }
+          ]
+        },
+        {
+          "code": "0914",
+          "name": "PEDRO CARBO",
+          "parishes": [
+            {
+              "code": "091450",
+              "name": "PEDRO CARBO"
+            },
+            {
+              "code": "091451",
+              "name": "VALLE DE LA VIRGEN"
+            },
+            {
+              "code": "091452",
+              "name": "SABANILLA"
+            }
+          ]
+        },
+        {
+          "code": "0916",
+          "name": "SAMBORONDÓN",
+          "parishes": [
+            {
+              "code": "091601",
+              "name": "SAMBORONDÓN"
+            },
+            {
+              "code": "091602",
+              "name": "LA PUNTILLA (SATELITE)"
+            },
+            {
+              "code": "091650",
+              "name": "SAMBORONDÓN"
+            },
+            {
+              "code": "091651",
+              "name": "TARIFA"
+            }
+          ]
+        },
+        {
+          "code": "0918",
+          "name": "SANTA LUCÍA",
+          "parishes": [
+            {
+              "code": "091850",
+              "name": "SANTA LUCÍA"
+            }
+          ]
+        },
+        {
+          "code": "0919",
+          "name": "SALITRE",
+          "parishes": [
+            {
+              "code": "091950",
+              "name": "EL SALITRE (LAS RAMAS)"
+            },
+            {
+              "code": "091951",
+              "name": "GENERAL VERNAZA (DOS ESTEROS)"
+            },
+            {
+              "code": "091952",
+              "name": "LA VICTORIA (ÑAUZA)"
+            },
+            {
+              "code": "091953",
+              "name": "JUNQUILLAL"
+            }
+          ]
+        },
+        {
+          "code": "0920",
+          "name": "SAN JACINTO DE YAGUACHI",
+          "parishes": [
+            {
+              "code": "092050",
+              "name": "SAN JACINTO DE YAGUACHI"
+            },
+            {
+              "code": "092053",
+              "name": "GENERAL PEDRO J. MONTERO (BOLICHE)"
+            },
+            {
+              "code": "092055",
+              "name": "YAGUACHI VIEJO (CONE)"
+            },
+            {
+              "code": "092056",
+              "name": "VIRGEN DE FÁTIMA"
+            }
+          ]
+        },
+        {
+          "code": "0921",
+          "name": "PLAYAS",
+          "parishes": [
+            {
+              "code": "092150",
+              "name": "GENERAL VILLAMIL (PLAYAS)"
+            }
+          ]
+        },
+        {
+          "code": "0922",
+          "name": "SIMÓN BOLÍVAR",
+          "parishes": [
+            {
+              "code": "092250",
+              "name": "SIMÓN BOLÍVAR"
+            },
+            {
+              "code": "092251",
+              "name": "CORONEL LORENZO DE GARAYCOA (PEDREGAL)"
+            }
+          ]
+        },
+        {
+          "code": "0923",
+          "name": "CORONEL MARCELINO MARIDUEÑA",
+          "parishes": [
+            {
+              "code": "092350",
+              "name": "CORONEL MARCELINO MARIDUEÑA (SAN CARLOS)"
+            }
+          ]
+        },
+        {
+          "code": "0924",
+          "name": "LOMAS DE SARGENTILLO",
+          "parishes": [
+            {
+              "code": "092450",
+              "name": "LOMAS DE SARGENTILLO"
+            }
+          ]
+        },
+        {
+          "code": "0925",
+          "name": "NOBOL",
+          "parishes": [
+            {
+              "code": "092550",
+              "name": "NARCISA DE JESÚS"
+            }
+          ]
+        },
+        {
+          "code": "0927",
+          "name": "GENERAL ANTONIO ELIZALDE",
+          "parishes": [
+            {
+              "code": "092750",
+              "name": "GENERAL ANTONIO ELIZALDE (BUCAY)"
+            }
+          ]
+        },
+        {
+          "code": "0928",
+          "name": "ISIDRO AYORA",
+          "parishes": [
+            {
+              "code": "092850",
+              "name": "ISIDRO AYORA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "10",
+      "name": "IMBABURA",
+      "cantons": [
+        {
+          "code": "1001",
+          "name": "IBARRA",
+          "parishes": [
+            {
+              "code": "100101",
+              "name": "CARANQUI"
+            },
+            {
+              "code": "100102",
+              "name": "GUAYAQUIL DE ALPACHACA"
+            },
+            {
+              "code": "100103",
+              "name": "EL SAGRARIO"
+            },
+            {
+              "code": "100104",
+              "name": "SAN FRANCISCO"
+            },
+            {
+              "code": "100105",
+              "name": "LA DOLOROSA DEL PRIORATO"
+            },
+            {
+              "code": "100150",
+              "name": "SAN MIGUEL DE IBARRA"
+            },
+            {
+              "code": "100151",
+              "name": "AMBUQUÍ"
+            },
+            {
+              "code": "100152",
+              "name": "ANGOCHAGUA"
+            },
+            {
+              "code": "100153",
+              "name": "CAROLINA"
+            },
+            {
+              "code": "100154",
+              "name": "LA ESPERANZA"
+            },
+            {
+              "code": "100155",
+              "name": "LITA"
+            },
+            {
+              "code": "100156",
+              "name": "SALINAS"
+            },
+            {
+              "code": "100157",
+              "name": "SAN ANTONIO"
+            }
+          ]
+        },
+        {
+          "code": "1002",
+          "name": "ANTONIO ANTE",
+          "parishes": [
+            {
+              "code": "100201",
+              "name": "ANDRADE MARIN (LOURDES)"
+            },
+            {
+              "code": "100202",
+              "name": "ATUNTAQUI"
+            },
+            {
+              "code": "100251",
+              "name": "IMBAYA (SAN LUIS DE COBUENDO)"
+            },
+            {
+              "code": "100252",
+              "name": "SAN FCO. DE NATABUELA"
+            },
+            {
+              "code": "100253",
+              "name": "SAN JOSÉ DE CHALTURA"
+            },
+            {
+              "code": "100254",
+              "name": "SAN ROQUE"
+            }
+          ]
+        },
+        {
+          "code": "1003",
+          "name": "COTACACHI",
+          "parishes": [
+            {
+              "code": "100301",
+              "name": "EL SAGRARIO"
+            },
+            {
+              "code": "100302",
+              "name": "SAN FRANCISCO"
+            },
+            {
+              "code": "100350",
+              "name": "COTACACHI"
+            },
+            {
+              "code": "100351",
+              "name": "APUELA"
+            },
+            {
+              "code": "100352",
+              "name": "GARCIA MORENO (LLURIMAGUA)"
+            },
+            {
+              "code": "100353",
+              "name": "IMANTAG"
+            },
+            {
+              "code": "100354",
+              "name": "PEÑAHERRERA"
+            },
+            {
+              "code": "100355",
+              "name": "PLAZA GUTIERREZ (CALVARIO)"
+            },
+            {
+              "code": "100356",
+              "name": "QUIROGA"
+            },
+            {
+              "code": "100357",
+              "name": "SEIS DE JULIO DE CUELLAJE (CAB. EN CUELLAJE)"
+            },
+            {
+              "code": "100358",
+              "name": "VACAS GALINDO (EL CHURO) (CAB. EN SAN MIGUEL ALTO)"
+            }
+          ]
+        },
+        {
+          "code": "1004",
+          "name": "OTAVALO",
+          "parishes": [
+            {
+              "code": "100401",
+              "name": "JORDAN"
+            },
+            {
+              "code": "100402",
+              "name": "SAN LUIS"
+            },
+            {
+              "code": "100451",
+              "name": "DOCTOR MIGUEL EGAS CABEZAS (PEGUCHE)"
+            },
+            {
+              "code": "100452",
+              "name": "EUGENIO ESPEJO (CALPAQUI)"
+            },
+            {
+              "code": "100453",
+              "name": "GONZÁLEZ SUÁREZ"
+            },
+            {
+              "code": "100454",
+              "name": "PATAQUÍ"
+            },
+            {
+              "code": "100455",
+              "name": "SAN JOSÉ DE QUICHINCHE"
+            },
+            {
+              "code": "100456",
+              "name": "SAN JUAN DE ILUMÁN"
+            },
+            {
+              "code": "100457",
+              "name": "SAN PABLO"
+            },
+            {
+              "code": "100458",
+              "name": "SAN RAFAEL"
+            },
+            {
+              "code": "100459",
+              "name": "SELVA ALEGRE (CAB. EN SAN MIGUEL DE PAMPLONA)"
+            }
+          ]
+        },
+        {
+          "code": "1005",
+          "name": "PIMAMPIRO",
+          "parishes": [
+            {
+              "code": "100550",
+              "name": "PIMAMPIRO"
+            },
+            {
+              "code": "100551",
+              "name": "CHUGÁ"
+            },
+            {
+              "code": "100552",
+              "name": "MARIANO ACOSTA"
+            },
+            {
+              "code": "100553",
+              "name": "SAN FCO. DE SIGSIPAMBA"
+            }
+          ]
+        },
+        {
+          "code": "1006",
+          "name": "SAN MIGUEL DE URCUQUÍ",
+          "parishes": [
+            {
+              "code": "100650",
+              "name": "URCUQUÍ"
+            },
+            {
+              "code": "100651",
+              "name": "CAHUASQUÍ"
+            },
+            {
+              "code": "100652",
+              "name": "LA MERCED DE BUENOS AIRES"
+            },
+            {
+              "code": "100653",
+              "name": "PABLO ARENAS"
+            },
+            {
+              "code": "100654",
+              "name": "SAN BLAS"
+            },
+            {
+              "code": "100655",
+              "name": "TUMBABIRO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "11",
+      "name": "LOJA",
+      "cantons": [
+        {
+          "code": "1101",
+          "name": "LOJA",
+          "parishes": [
+            {
+              "code": "110101",
+              "name": "EL SAGRARIO"
+            },
+            {
+              "code": "110102",
+              "name": "SAN SEBASTIAN"
+            },
+            {
+              "code": "110103",
+              "name": "SUCRE"
+            },
+            {
+              "code": "110104",
+              "name": "VALLE"
+            },
+            {
+              "code": "110105",
+              "name": "CARIGAN"
+            },
+            {
+              "code": "110106",
+              "name": "PUNZARA"
+            },
+            {
+              "code": "110150",
+              "name": "LOJA"
+            },
+            {
+              "code": "110151",
+              "name": "CHANTACO"
+            },
+            {
+              "code": "110152",
+              "name": "CHUQUIRIBAMBA"
+            },
+            {
+              "code": "110153",
+              "name": "EL CISNE"
+            },
+            {
+              "code": "110154",
+              "name": "GUALEL"
+            },
+            {
+              "code": "110155",
+              "name": "JIMBILLA"
+            },
+            {
+              "code": "110156",
+              "name": "MALACATOS (VALLADOLID)"
+            },
+            {
+              "code": "110157",
+              "name": "SAN LUCAS"
+            },
+            {
+              "code": "110158",
+              "name": "SAN PEDRO DE VILCABAMBA"
+            },
+            {
+              "code": "110159",
+              "name": "SANTIAGO"
+            },
+            {
+              "code": "110160",
+              "name": "TAQUIL (MIGUEL RIOFRIO)"
+            },
+            {
+              "code": "110161",
+              "name": "VILCABAMBA (VICTORIA)"
+            },
+            {
+              "code": "110162",
+              "name": "YANGANA (ARSENIO CASTILLO)"
+            },
+            {
+              "code": "110163",
+              "name": "QUINARA"
+            }
+          ]
+        },
+        {
+          "code": "1102",
+          "name": "CALVAS",
+          "parishes": [
+            {
+              "code": "110201",
+              "name": "CARIAMANGA"
+            },
+            {
+              "code": "110202",
+              "name": "CHILE"
+            },
+            {
+              "code": "110203",
+              "name": "SAN VICENTE"
+            },
+            {
+              "code": "110251",
+              "name": "COLAISACA"
+            },
+            {
+              "code": "110252",
+              "name": "EL LUCERO"
+            },
+            {
+              "code": "110253",
+              "name": "UTUANA"
+            },
+            {
+              "code": "110254",
+              "name": "SANGUILLÍN"
+            }
+          ]
+        },
+        {
+          "code": "1103",
+          "name": "CATAMAYO",
+          "parishes": [
+            {
+              "code": "110301",
+              "name": "CATAMAYO"
+            },
+            {
+              "code": "110302",
+              "name": "SAN JOSE"
+            },
+            {
+              "code": "110350",
+              "name": "CATAMAYO (LA TOMA)"
+            },
+            {
+              "code": "110351",
+              "name": "EL TAMBO"
+            },
+            {
+              "code": "110352",
+              "name": "GUAYQUICHUMA"
+            },
+            {
+              "code": "110353",
+              "name": "SAN PEDRO DE LA BENDITA"
+            },
+            {
+              "code": "110354",
+              "name": "ZAMBI"
+            }
+          ]
+        },
+        {
+          "code": "1104",
+          "name": "CELICA",
+          "parishes": [
+            {
+              "code": "110450",
+              "name": "CELICA"
+            },
+            {
+              "code": "110451",
+              "name": "CRUZPAMBA (CAB EN CARLOS BUSTAMANTE)"
+            },
+            {
+              "code": "110455",
+              "name": "POZUL (SAN JUAN DE POZUL)"
+            },
+            {
+              "code": "110456",
+              "name": "SABANILLA"
+            },
+            {
+              "code": "110457",
+              "name": "TENIENTE MAXIMILIANO RODRÍGUEZ LOAIZA"
+            }
+          ]
+        },
+        {
+          "code": "1105",
+          "name": "CHAGUARPAMBA",
+          "parishes": [
+            {
+              "code": "110550",
+              "name": "CHAGUARPAMBA"
+            },
+            {
+              "code": "110551",
+              "name": "BUENAVISTA"
+            },
+            {
+              "code": "110552",
+              "name": "EL ROSARIO"
+            },
+            {
+              "code": "110553",
+              "name": "SANTA RUFINA"
+            },
+            {
+              "code": "110554",
+              "name": "AMARILLOS"
+            }
+          ]
+        },
+        {
+          "code": "1106",
+          "name": "ESPÍNDOLA",
+          "parishes": [
+            {
+              "code": "110650",
+              "name": "AMALUZA"
+            },
+            {
+              "code": "110651",
+              "name": "BELLAVISTA"
+            },
+            {
+              "code": "110652",
+              "name": "JIMBURA"
+            },
+            {
+              "code": "110653",
+              "name": "SANTA TERESITA"
+            },
+            {
+              "code": "110654",
+              "name": "27 DE ABRIL (CAB. EN LA NARANJA)"
+            },
+            {
+              "code": "110655",
+              "name": "EL INGENIO"
+            },
+            {
+              "code": "110656",
+              "name": "EL AIRO"
+            }
+          ]
+        },
+        {
+          "code": "1107",
+          "name": "GONZANAMÁ",
+          "parishes": [
+            {
+              "code": "110750",
+              "name": "GONZANAMÁ"
+            },
+            {
+              "code": "110751",
+              "name": "CHANGAIMINA (LA LIBERTAD)"
+            },
+            {
+              "code": "110753",
+              "name": "NAMBACOLA"
+            },
+            {
+              "code": "110754",
+              "name": "PURUNUMA (EGUIGUREN)"
+            },
+            {
+              "code": "110756",
+              "name": "SACAPALCA"
+            }
+          ]
+        },
+        {
+          "code": "1108",
+          "name": "MACARÁ",
+          "parishes": [
+            {
+              "code": "110801",
+              "name": "GENERAL ELOY ALFARO (SAN SEBASTIAN)"
+            },
+            {
+              "code": "110802",
+              "name": "MACARA (MANUEL ENRIQUE RENGEL SUQUILANDA)"
+            },
+            {
+              "code": "110851",
+              "name": "LARAMA"
+            },
+            {
+              "code": "110852",
+              "name": "LA VICTORIA"
+            },
+            {
+              "code": "110853",
+              "name": "SABIANGO (LA CAPILLA)"
+            }
+          ]
+        },
+        {
+          "code": "1109",
+          "name": "PALTAS",
+          "parishes": [
+            {
+              "code": "110901",
+              "name": "CATACOCHA"
+            },
+            {
+              "code": "110902",
+              "name": "LOURDES"
+            },
+            {
+              "code": "110950",
+              "name": "CATACOCHA"
+            },
+            {
+              "code": "110951",
+              "name": "CANGONAMÁ"
+            },
+            {
+              "code": "110952",
+              "name": "GUACHANAMÁ"
+            },
+            {
+              "code": "110954",
+              "name": "LAURO GUERRERO"
+            },
+            {
+              "code": "110956",
+              "name": "ORIANGA"
+            },
+            {
+              "code": "110957",
+              "name": "SAN ANTONIO"
+            },
+            {
+              "code": "110958",
+              "name": "CASANGA"
+            },
+            {
+              "code": "110959",
+              "name": "YAMANA"
+            }
+          ]
+        },
+        {
+          "code": "1110",
+          "name": "PUYANGO",
+          "parishes": [
+            {
+              "code": "111050",
+              "name": "ALAMOR"
+            },
+            {
+              "code": "111051",
+              "name": "CIANO"
+            },
+            {
+              "code": "111052",
+              "name": "EL ARENAL"
+            },
+            {
+              "code": "111053",
+              "name": "EL LIMO (MARIANA DE JESUS)"
+            },
+            {
+              "code": "111054",
+              "name": "MERCADILLO"
+            },
+            {
+              "code": "111055",
+              "name": "VICENTINO"
+            }
+          ]
+        },
+        {
+          "code": "1111",
+          "name": "SARAGURO",
+          "parishes": [
+            {
+              "code": "111150",
+              "name": "SARAGURO"
+            },
+            {
+              "code": "111151",
+              "name": "EL PARAÍSO DE CELEN"
+            },
+            {
+              "code": "111152",
+              "name": "EL TABLÓN"
+            },
+            {
+              "code": "111153",
+              "name": "LLUZHAPA"
+            },
+            {
+              "code": "111154",
+              "name": "MANÚ"
+            },
+            {
+              "code": "111155",
+              "name": "SAN ANTONIO DE QUMBE (CUMBE)"
+            },
+            {
+              "code": "111156",
+              "name": "SAN PABLO DE TENTA"
+            },
+            {
+              "code": "111157",
+              "name": "SAN SEBASTIÁN DE YÚLUC"
+            },
+            {
+              "code": "111158",
+              "name": "SELVA ALEGRE"
+            },
+            {
+              "code": "111159",
+              "name": "URDANETA (PAQUISHAPA)"
+            },
+            {
+              "code": "111160",
+              "name": "SUMAYPAMBA"
+            }
+          ]
+        },
+        {
+          "code": "1112",
+          "name": "SOZORANGA",
+          "parishes": [
+            {
+              "code": "111250",
+              "name": "SOZORANGA"
+            },
+            {
+              "code": "111251",
+              "name": "NUEVA FÁTIMA"
+            },
+            {
+              "code": "111252",
+              "name": "TACAMOROS"
+            }
+          ]
+        },
+        {
+          "code": "1113",
+          "name": "ZAPOTILLO",
+          "parishes": [
+            {
+              "code": "111350",
+              "name": "ZAPOTILLO"
+            },
+            {
+              "code": "111351",
+              "name": "MANGAHURCO"
+            },
+            {
+              "code": "111352",
+              "name": "GARZAREAL"
+            },
+            {
+              "code": "111353",
+              "name": "LIMONES"
+            },
+            {
+              "code": "111354",
+              "name": "PALETILLAS"
+            },
+            {
+              "code": "111355",
+              "name": "BOLASPAMBA"
+            },
+            {
+              "code": "111356",
+              "name": "CAZADEROS"
+            }
+          ]
+        },
+        {
+          "code": "1114",
+          "name": "PINDAL",
+          "parishes": [
+            {
+              "code": "111450",
+              "name": "PINDAL"
+            },
+            {
+              "code": "111451",
+              "name": "CHAQUINAL"
+            },
+            {
+              "code": "111452",
+              "name": "12 DE DICIEMBRE (CAB. EN ACHIOTES)"
+            },
+            {
+              "code": "111453",
+              "name": "MILAGROS"
+            }
+          ]
+        },
+        {
+          "code": "1115",
+          "name": "QUILANGA",
+          "parishes": [
+            {
+              "code": "111550",
+              "name": "QUILANGA"
+            },
+            {
+              "code": "111551",
+              "name": "FUNDOCHAMBA"
+            },
+            {
+              "code": "111552",
+              "name": "SAN ANTONIO DE LAS ARADAS (CAB. EN LAS ARADAS)"
+            }
+          ]
+        },
+        {
+          "code": "1116",
+          "name": "OLMEDO",
+          "parishes": [
+            {
+              "code": "111650",
+              "name": "OLMEDO"
+            },
+            {
+              "code": "111651",
+              "name": "LA TINGUE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "12",
+      "name": "LOS RÍOS",
+      "cantons": [
+        {
+          "code": "1201",
+          "name": "BABAHOYO",
+          "parishes": [
+            {
+              "code": "120101",
+              "name": "CLEMENTE BAQUERIZO"
+            },
+            {
+              "code": "120102",
+              "name": "CAMILO PONCE"
+            },
+            {
+              "code": "120103",
+              "name": "BARREIRO"
+            },
+            {
+              "code": "120104",
+              "name": "EL SALTO"
+            },
+            {
+              "code": "120150",
+              "name": "BABAHOYO"
+            },
+            {
+              "code": "120152",
+              "name": "CARACOL"
+            },
+            {
+              "code": "120153",
+              "name": "FEBRES CORDERO (LAS JUNTAS)"
+            },
+            {
+              "code": "120154",
+              "name": "PIMOCHA"
+            },
+            {
+              "code": "120155",
+              "name": "LA UNIÓN"
+            }
+          ]
+        },
+        {
+          "code": "1202",
+          "name": "BABA",
+          "parishes": [
+            {
+              "code": "120250",
+              "name": "BABA"
+            },
+            {
+              "code": "120251",
+              "name": "GUARE"
+            },
+            {
+              "code": "120252",
+              "name": "ISLA DE BEJUCAL"
+            }
+          ]
+        },
+        {
+          "code": "1203",
+          "name": "MONTALVO",
+          "parishes": [
+            {
+              "code": "120350",
+              "name": "MONTALVO"
+            },
+            {
+              "code": "120351",
+              "name": "LA ESMERALDA"
+            }
+          ]
+        },
+        {
+          "code": "1204",
+          "name": "PUEBLOVIEJO",
+          "parishes": [
+            {
+              "code": "120450",
+              "name": "PUEBLOVIEJO"
+            },
+            {
+              "code": "120451",
+              "name": "PUERTO PECHICHE"
+            },
+            {
+              "code": "120452",
+              "name": "SAN JUAN"
+            }
+          ]
+        },
+        {
+          "code": "1205",
+          "name": "QUEVEDO",
+          "parishes": [
+            {
+              "code": "120501",
+              "name": "QUEVEDO"
+            },
+            {
+              "code": "120502",
+              "name": "SAN CAMILO"
+            },
+            {
+              "code": "120504",
+              "name": "EL GUAYACAN"
+            },
+            {
+              "code": "120505",
+              "name": "NICOLAS INFANTE DIAZ"
+            },
+            {
+              "code": "120506",
+              "name": "SAN CRISTOBAL"
+            },
+            {
+              "code": "120507",
+              "name": "7 DE OCTUBRE"
+            },
+            {
+              "code": "120508",
+              "name": "24 DE MAYO"
+            },
+            {
+              "code": "120509",
+              "name": "VENUS DEL RIO QUEVEDO"
+            },
+            {
+              "code": "120510",
+              "name": "VIVA ALFARO"
+            },
+            {
+              "code": "120550",
+              "name": "QUEVEDO"
+            },
+            {
+              "code": "120553",
+              "name": "SAN CARLOS"
+            },
+            {
+              "code": "120555",
+              "name": "LA ESPERANZA"
+            }
+          ]
+        },
+        {
+          "code": "1206",
+          "name": "URDANETA",
+          "parishes": [
+            {
+              "code": "120650",
+              "name": "CATARAMA"
+            },
+            {
+              "code": "120651",
+              "name": "RICAURTE"
+            }
+          ]
+        },
+        {
+          "code": "1207",
+          "name": "VENTANAS",
+          "parishes": [
+            {
+              "code": "120701",
+              "name": "10 DE NOVIEMBRE"
+            },
+            {
+              "code": "120702",
+              "name": "VENTANAS"
+            },
+            {
+              "code": "120750",
+              "name": "VENTANAS"
+            },
+            {
+              "code": "120752",
+              "name": "ZAPOTAL"
+            },
+            {
+              "code": "120753",
+              "name": "CHACARITA"
+            },
+            {
+              "code": "120754",
+              "name": "LOS ÁNGELES"
+            }
+          ]
+        },
+        {
+          "code": "1208",
+          "name": "VINCES",
+          "parishes": [
+            {
+              "code": "120801",
+              "name": "BALZAR DE VINCES"
+            },
+            {
+              "code": "120802",
+              "name": "VINCES CENTRAL"
+            },
+            {
+              "code": "120803",
+              "name": "SAN LORENZO DE VINCES"
+            },
+            {
+              "code": "120850",
+              "name": "VINCES"
+            },
+            {
+              "code": "120851",
+              "name": "ANTONIO SOTOMAYOR (CAB. EN PLAYAS DE VINCES)"
+            }
+          ]
+        },
+        {
+          "code": "1209",
+          "name": "PALENQUE",
+          "parishes": [
+            {
+              "code": "120950",
+              "name": "PALENQUE"
+            }
+          ]
+        },
+        {
+          "code": "1210",
+          "name": "BUENA FE",
+          "parishes": [
+            {
+              "code": "121001",
+              "name": "SAN JACINTO DE BUENA FE"
+            },
+            {
+              "code": "121002",
+              "name": "7 DE AGOSTO"
+            },
+            {
+              "code": "121003",
+              "name": "11 DE OCTUBRE"
+            },
+            {
+              "code": "121050",
+              "name": "SAN JACINTO DE BUENA FE"
+            },
+            {
+              "code": "121051",
+              "name": "PATRICIA PILAR"
+            }
+          ]
+        },
+        {
+          "code": "1211",
+          "name": "VALENCIA",
+          "parishes": [
+            {
+              "code": "121101",
+              "name": "VALENCIA"
+            },
+            {
+              "code": "121102",
+              "name": "LA UNION"
+            },
+            {
+              "code": "121103",
+              "name": "LA NUEVA UNION"
+            },
+            {
+              "code": "121150",
+              "name": "VALENCIA"
+            }
+          ]
+        },
+        {
+          "code": "1212",
+          "name": "MOCACHE",
+          "parishes": [
+            {
+              "code": "121250",
+              "name": "MOCACHE"
+            }
+          ]
+        },
+        {
+          "code": "1213",
+          "name": "QUINSALOMA",
+          "parishes": [
+            {
+              "code": "121350",
+              "name": "QUINSALOMA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "13",
+      "name": "MANABÍ",
+      "cantons": [
+        {
+          "code": "1301",
+          "name": "PORTOVIEJO",
+          "parishes": [
+            {
+              "code": "130101",
+              "name": "PORTOVIEJO"
+            },
+            {
+              "code": "130102",
+              "name": "12 DE MARZO"
+            },
+            {
+              "code": "130103",
+              "name": "COLON"
+            },
+            {
+              "code": "130104",
+              "name": "PICOAZA"
+            },
+            {
+              "code": "130105",
+              "name": "SAN PABLO"
+            },
+            {
+              "code": "130106",
+              "name": "ANDRES VERA"
+            },
+            {
+              "code": "130107",
+              "name": "FRANCISCO PACHECO"
+            },
+            {
+              "code": "130108",
+              "name": "18 DE OCTUBRE"
+            },
+            {
+              "code": "130109",
+              "name": "SIMON BOLIVAR"
+            },
+            {
+              "code": "130151",
+              "name": "ABDON CALDERON (SAN FRANCISCO)"
+            },
+            {
+              "code": "130152",
+              "name": "ALHAJUELA (BAJO GRANDE)"
+            },
+            {
+              "code": "130153",
+              "name": "CRUCITA"
+            },
+            {
+              "code": "130154",
+              "name": "PUEBLO NUEVO"
+            },
+            {
+              "code": "130155",
+              "name": "RIOCHICO (RIO CHICO)"
+            },
+            {
+              "code": "130156",
+              "name": "SAN PLÁCIDO"
+            },
+            {
+              "code": "130157",
+              "name": "CHIRIJOS"
+            }
+          ]
+        },
+        {
+          "code": "1302",
+          "name": "BOLÍVAR",
+          "parishes": [
+            {
+              "code": "130250",
+              "name": "CALCETA"
+            },
+            {
+              "code": "130251",
+              "name": "MEMBRILLO"
+            },
+            {
+              "code": "130252",
+              "name": "QUIROGA"
+            }
+          ]
+        },
+        {
+          "code": "1303",
+          "name": "CHONE",
+          "parishes": [
+            {
+              "code": "130301",
+              "name": "CHONE"
+            },
+            {
+              "code": "130302",
+              "name": "SANTA RITA"
+            },
+            {
+              "code": "130351",
+              "name": "BOYACÁ"
+            },
+            {
+              "code": "130352",
+              "name": "CANUTO"
+            },
+            {
+              "code": "130353",
+              "name": "CONVENTO"
+            },
+            {
+              "code": "130354",
+              "name": "CHIBUNGA"
+            },
+            {
+              "code": "130355",
+              "name": "ELOY ALFARO"
+            },
+            {
+              "code": "130356",
+              "name": "RICAURTE"
+            },
+            {
+              "code": "130357",
+              "name": "SAN ANTONIO"
+            }
+          ]
+        },
+        {
+          "code": "1304",
+          "name": "EL CARMEN",
+          "parishes": [
+            {
+              "code": "130401",
+              "name": "EL CARMEN"
+            },
+            {
+              "code": "130402",
+              "name": "4 DE DICIEMBRE"
+            },
+            {
+              "code": "130450",
+              "name": "EL CARMEN"
+            },
+            {
+              "code": "130451",
+              "name": "WILFRIDO LOOR MOREIRA (MAICITO)"
+            },
+            {
+              "code": "130452",
+              "name": "SAN PEDRO DE SUMA"
+            },
+            {
+              "code": "130453",
+              "name": "SANTA MARIA (CAB EN SANTA MARIA)"
+            },
+            {
+              "code": "130454",
+              "name": "EL PARAISO LA 14 (CAB EN EL PARAISO)"
+            }
+          ]
+        },
+        {
+          "code": "1305",
+          "name": "FLAVIO ALFARO",
+          "parishes": [
+            {
+              "code": "130550",
+              "name": "FLAVIO ALFARO"
+            },
+            {
+              "code": "130551",
+              "name": "SAN FRANCISCO DE NOVILLO (CAB. EN NOVILLO)"
+            },
+            {
+              "code": "130552",
+              "name": "ZAPALLO"
+            }
+          ]
+        },
+        {
+          "code": "1306",
+          "name": "JIPIJAPA",
+          "parishes": [
+            {
+              "code": "130601",
+              "name": "DR. MIGUEL MORAN LUCIO"
+            },
+            {
+              "code": "130602",
+              "name": "MANUEL INOCENCIO PARRALES Y GUALE"
+            },
+            {
+              "code": "130603",
+              "name": "SAN LORENZO DE JIPIJAPA"
+            },
+            {
+              "code": "130650",
+              "name": "JIPIJAPA"
+            },
+            {
+              "code": "130651",
+              "name": "AMÉRICA"
+            },
+            {
+              "code": "130652",
+              "name": "EL ANEGADO (CAB. EN ELOY ALFARO)"
+            },
+            {
+              "code": "130653",
+              "name": "JULCUY"
+            },
+            {
+              "code": "130654",
+              "name": "LA UNIÓN"
+            },
+            {
+              "code": "130656",
+              "name": "MEMBRILLAL"
+            },
+            {
+              "code": "130657",
+              "name": "PEDRO PABLO GÓMEZ"
+            },
+            {
+              "code": "130658",
+              "name": "PUERTO DE CAYO"
+            }
+          ]
+        },
+        {
+          "code": "1307",
+          "name": "JUNÍN",
+          "parishes": [
+            {
+              "code": "130750",
+              "name": "JUNÍN"
+            }
+          ]
+        },
+        {
+          "code": "1308",
+          "name": "MANTA",
+          "parishes": [
+            {
+              "code": "130801",
+              "name": "LOS ESTEROS"
+            },
+            {
+              "code": "130802",
+              "name": "MANTA"
+            },
+            {
+              "code": "130803",
+              "name": "SAN MATEO"
+            },
+            {
+              "code": "130804",
+              "name": "TARQUI"
+            },
+            {
+              "code": "130805",
+              "name": "ELOY ALFARO"
+            },
+            {
+              "code": "130850",
+              "name": "MANTA"
+            },
+            {
+              "code": "130851",
+              "name": "SAN LORENZO"
+            },
+            {
+              "code": "130852",
+              "name": "SANTA MARIANITA (BOCA DE PACOCHE)"
+            }
+          ]
+        },
+        {
+          "code": "1309",
+          "name": "MONTECRISTI",
+          "parishes": [
+            {
+              "code": "130901",
+              "name": "ANIBAL SAN ANDRES"
+            },
+            {
+              "code": "130902",
+              "name": "MONTECRISTI"
+            },
+            {
+              "code": "130903",
+              "name": "COLORADO"
+            },
+            {
+              "code": "130904",
+              "name": "LEONIDAS PROAÑO"
+            },
+            {
+              "code": "130905",
+              "name": "GENERAL ELOY ALFARO"
+            },
+            {
+              "code": "130950",
+              "name": "MONTECRISTI"
+            },
+            {
+              "code": "130952",
+              "name": "LA PILA"
+            }
+          ]
+        },
+        {
+          "code": "1310",
+          "name": "PAJÁN",
+          "parishes": [
+            {
+              "code": "131050",
+              "name": "PAJÁN"
+            },
+            {
+              "code": "131051",
+              "name": "CAMPOZANO (LA PALMA DE PAJAN)"
+            },
+            {
+              "code": "131052",
+              "name": "CASCOL"
+            },
+            {
+              "code": "131053",
+              "name": "GUALE"
+            },
+            {
+              "code": "131054",
+              "name": "LASCANO"
+            }
+          ]
+        },
+        {
+          "code": "1311",
+          "name": "PICHINCHA",
+          "parishes": [
+            {
+              "code": "131150",
+              "name": "PICHINCHA"
+            },
+            {
+              "code": "131151",
+              "name": "BARRAGANETE"
+            },
+            {
+              "code": "131152",
+              "name": "SAN SEBASTIÁN"
+            }
+          ]
+        },
+        {
+          "code": "1312",
+          "name": "ROCAFUERTE",
+          "parishes": [
+            {
+              "code": "131250",
+              "name": "ROCAFUERTE"
+            }
+          ]
+        },
+        {
+          "code": "1313",
+          "name": "SANTA ANA",
+          "parishes": [
+            {
+              "code": "131301",
+              "name": "SANTA ANA"
+            },
+            {
+              "code": "131302",
+              "name": "LODANA"
+            },
+            {
+              "code": "131350",
+              "name": "SANTA ANA DE VUELTA LARGA"
+            },
+            {
+              "code": "131351",
+              "name": "AYACUCHO"
+            },
+            {
+              "code": "131352",
+              "name": "HONORATO VASQUEZ (CAB EN VASQUEZ)"
+            },
+            {
+              "code": "131353",
+              "name": "LA UNIÓN"
+            },
+            {
+              "code": "131355",
+              "name": "SAN PABLO (CAB EN PUEBLO NUEVO)"
+            }
+          ]
+        },
+        {
+          "code": "1314",
+          "name": "SUCRE",
+          "parishes": [
+            {
+              "code": "131401",
+              "name": "BAHÍA DE CARÁQUEZ"
+            },
+            {
+              "code": "131402",
+              "name": "LEONIDAS PLAZA GUTIERREZ"
+            },
+            {
+              "code": "131450",
+              "name": "BAHÍA DE CARÁQUEZ"
+            },
+            {
+              "code": "131453",
+              "name": "CHARAPOTÓ"
+            },
+            {
+              "code": "131457",
+              "name": "SAN ISIDRO"
+            }
+          ]
+        },
+        {
+          "code": "1315",
+          "name": "TOSAGUA",
+          "parishes": [
+            {
+              "code": "131550",
+              "name": "TOSAGUA"
+            },
+            {
+              "code": "131551",
+              "name": "BACHILLERO"
+            },
+            {
+              "code": "131552",
+              "name": "ANGEL PEDRO GILER (LA ESTANCILLA)"
+            }
+          ]
+        },
+        {
+          "code": "1316",
+          "name": "24 DE MAYO",
+          "parishes": [
+            {
+              "code": "131650",
+              "name": "SUCRE"
+            },
+            {
+              "code": "131651",
+              "name": "BELLAVISTA"
+            },
+            {
+              "code": "131652",
+              "name": "NOBOA"
+            },
+            {
+              "code": "131653",
+              "name": "ARQUITECTO SIXTO DURÁN BALLÉN"
+            }
+          ]
+        },
+        {
+          "code": "1317",
+          "name": "PEDERNALES",
+          "parishes": [
+            {
+              "code": "131750",
+              "name": "PEDERNALES"
+            },
+            {
+              "code": "131751",
+              "name": "COJIMÍES"
+            },
+            {
+              "code": "131752",
+              "name": "DIEZ DE AGOSTO"
+            },
+            {
+              "code": "131753",
+              "name": "ATAHUALPA"
+            }
+          ]
+        },
+        {
+          "code": "1318",
+          "name": "OLMEDO",
+          "parishes": [
+            {
+              "code": "131850",
+              "name": "OLMEDO"
+            }
+          ]
+        },
+        {
+          "code": "1319",
+          "name": "PUERTO LÓPEZ",
+          "parishes": [
+            {
+              "code": "131950",
+              "name": "PUERTO LÓPEZ"
+            },
+            {
+              "code": "131951",
+              "name": "MACHALILLA"
+            },
+            {
+              "code": "131952",
+              "name": "SALANGO"
+            }
+          ]
+        },
+        {
+          "code": "1320",
+          "name": "JAMA",
+          "parishes": [
+            {
+              "code": "132050",
+              "name": "JAMA"
+            }
+          ]
+        },
+        {
+          "code": "1321",
+          "name": "JARAMIJÓ",
+          "parishes": [
+            {
+              "code": "132150",
+              "name": "JARAMIJÓ"
+            }
+          ]
+        },
+        {
+          "code": "1322",
+          "name": "SAN VICENTE",
+          "parishes": [
+            {
+              "code": "132250",
+              "name": "SAN VICENTE"
+            },
+            {
+              "code": "132251",
+              "name": "CANOA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "14",
+      "name": "MORONA SANTIAGO",
+      "cantons": [
+        {
+          "code": "1401",
+          "name": "MORONA",
+          "parishes": [
+            {
+              "code": "140150",
+              "name": "MACAS"
+            },
+            {
+              "code": "140151",
+              "name": "ALSHI (CAB EN 9 DE OCTUBRE)"
+            },
+            {
+              "code": "140153",
+              "name": "GENERAL PROAÑO"
+            },
+            {
+              "code": "140156",
+              "name": "SAN ISIDRO"
+            },
+            {
+              "code": "140158",
+              "name": "SINAÍ"
+            },
+            {
+              "code": "140160",
+              "name": "ZUÑA (ZUÑAC)"
+            },
+            {
+              "code": "140162",
+              "name": "CUCHAENTZA"
+            },
+            {
+              "code": "140164",
+              "name": "RÍO BLANCO"
+            }
+          ]
+        },
+        {
+          "code": "1402",
+          "name": "GUALAQUIZA",
+          "parishes": [
+            {
+              "code": "140201",
+              "name": "GUALAQUIZA"
+            },
+            {
+              "code": "140202",
+              "name": "MERCEDES MOLINA"
+            },
+            {
+              "code": "140250",
+              "name": "GUALAQUIZA"
+            },
+            {
+              "code": "140251",
+              "name": "AMAZONAS (ROSARIO DE CUYES)"
+            },
+            {
+              "code": "140252",
+              "name": "BERMEJOS"
+            },
+            {
+              "code": "140253",
+              "name": "BOMBOÍZA"
+            },
+            {
+              "code": "140254",
+              "name": "CHIGÜINDA"
+            },
+            {
+              "code": "140255",
+              "name": "EL ROSARIO"
+            },
+            {
+              "code": "140256",
+              "name": "NUEVA TARQUI"
+            },
+            {
+              "code": "140257",
+              "name": "SAN MIGUEL DE CUYES"
+            },
+            {
+              "code": "140258",
+              "name": "EL IDEAL"
+            }
+          ]
+        },
+        {
+          "code": "1403",
+          "name": "LIMÓN INDANZA",
+          "parishes": [
+            {
+              "code": "140350",
+              "name": "GRAL. LEONIDAS PLAZA GUTIERREZ"
+            },
+            {
+              "code": "140351",
+              "name": "INDANZA"
+            },
+            {
+              "code": "140353",
+              "name": "SAN ANTONIO (CAB EN SAN ANTONIO CENTRO)"
+            },
+            {
+              "code": "140356",
+              "name": "SAN MIGUEL DE CONCHAY"
+            },
+            {
+              "code": "140357",
+              "name": "STA SUSANA DE CHIVIAZA (CAB EN CHIVIAZA)"
+            },
+            {
+              "code": "140358",
+              "name": "YUNGANZA (CAB EN EL ROSARIO)"
+            }
+          ]
+        },
+        {
+          "code": "1404",
+          "name": "PALORA",
+          "parishes": [
+            {
+              "code": "140450",
+              "name": "PALORA (METZERA)"
+            },
+            {
+              "code": "140451",
+              "name": "ARAPICOS"
+            },
+            {
+              "code": "140452",
+              "name": "CUMANDA (CAB EN COLONIA AGRICOLA SEVILLA DEL ORO)"
+            },
+            {
+              "code": "140454",
+              "name": "SANGAY (CAB EN NAYAMANACA)"
+            },
+            {
+              "code": "140455",
+              "name": "16 DE AGOSTO"
+            }
+          ]
+        },
+        {
+          "code": "1405",
+          "name": "SANTIAGO",
+          "parishes": [
+            {
+              "code": "140550",
+              "name": "SANTIAGO DE MÉNDEZ"
+            },
+            {
+              "code": "140551",
+              "name": "COPAL"
+            },
+            {
+              "code": "140552",
+              "name": "CHUPIANZA"
+            },
+            {
+              "code": "140553",
+              "name": "PATUCA"
+            },
+            {
+              "code": "140554",
+              "name": "SAN LUIS DE EL ACHO (CAB EN EL ACHO)"
+            },
+            {
+              "code": "140556",
+              "name": "TAYUZA"
+            },
+            {
+              "code": "140557",
+              "name": "SAN FRANCISCO DE CHINIMBIMI"
+            }
+          ]
+        },
+        {
+          "code": "1406",
+          "name": "SUCÚA",
+          "parishes": [
+            {
+              "code": "140650",
+              "name": "SUCÚA"
+            },
+            {
+              "code": "140651",
+              "name": "ASUNCIÓN"
+            },
+            {
+              "code": "140652",
+              "name": "HUAMBI"
+            },
+            {
+              "code": "140655",
+              "name": "SANTA MARIANITA DE JESÚS"
+            }
+          ]
+        },
+        {
+          "code": "1407",
+          "name": "HUAMBOYA",
+          "parishes": [
+            {
+              "code": "140750",
+              "name": "HUAMBOYA"
+            },
+            {
+              "code": "140751",
+              "name": "CHIGUAZA"
+            }
+          ]
+        },
+        {
+          "code": "1408",
+          "name": "SAN JUAN BOSCO",
+          "parishes": [
+            {
+              "code": "140850",
+              "name": "SAN JUAN BOSCO"
+            },
+            {
+              "code": "140851",
+              "name": "PAN DE AZÚCAR"
+            },
+            {
+              "code": "140852",
+              "name": "SAN CARLOS DE LIMÓN"
+            },
+            {
+              "code": "140853",
+              "name": "SAN JACINTO DE WAKAMBEIS"
+            },
+            {
+              "code": "140854",
+              "name": "SANTIAGO DE PANANZA"
+            }
+          ]
+        },
+        {
+          "code": "1409",
+          "name": "TAISHA",
+          "parishes": [
+            {
+              "code": "140950",
+              "name": "TAISHA"
+            },
+            {
+              "code": "140951",
+              "name": "HUASAGA (CAB EN WAMPUIK)"
+            },
+            {
+              "code": "140952",
+              "name": "MACUMA"
+            },
+            {
+              "code": "140953",
+              "name": "TUUTINENTZA"
+            },
+            {
+              "code": "140954",
+              "name": "PUMPUENTSA"
+            }
+          ]
+        },
+        {
+          "code": "1410",
+          "name": "LOGROÑO",
+          "parishes": [
+            {
+              "code": "141050",
+              "name": "LOGROÑO"
+            },
+            {
+              "code": "141051",
+              "name": "YAUPI"
+            },
+            {
+              "code": "141052",
+              "name": "SHIMPIS"
+            }
+          ]
+        },
+        {
+          "code": "1411",
+          "name": "PABLO SEXTO",
+          "parishes": [
+            {
+              "code": "141150",
+              "name": "PABLO SEXTO"
+            }
+          ]
+        },
+        {
+          "code": "1412",
+          "name": "TIWINTZA",
+          "parishes": [
+            {
+              "code": "141250",
+              "name": "SANTIAGO"
+            },
+            {
+              "code": "141251",
+              "name": "SAN JOSÉ DE MORONA"
+            }
+          ]
+        },
+        {
+          "code": "1413",
+          "name": "SEVILLA DON BOSCO",
+          "parishes": [
+            {
+              "code": "141301",
+              "name": "SEVILLA DON BOSCO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "15",
+      "name": "NAPO",
+      "cantons": [
+        {
+          "code": "1501",
+          "name": "TENA",
+          "parishes": [
+            {
+              "code": "150150",
+              "name": "TENA"
+            },
+            {
+              "code": "150151",
+              "name": "AHUANO"
+            },
+            {
+              "code": "150153",
+              "name": "CHONTAPUNTA"
+            },
+            {
+              "code": "150154",
+              "name": "PANO"
+            },
+            {
+              "code": "150155",
+              "name": "PUERTO MISAHUALLÍ"
+            },
+            {
+              "code": "150156",
+              "name": "PUERTO NAPO"
+            },
+            {
+              "code": "150157",
+              "name": "TÁLAG"
+            },
+            {
+              "code": "150158",
+              "name": "SAN JUAN DE MUYUNA"
+            }
+          ]
+        },
+        {
+          "code": "1503",
+          "name": "ARCHIDONA",
+          "parishes": [
+            {
+              "code": "150350",
+              "name": "ARCHIDONA"
+            },
+            {
+              "code": "150352",
+              "name": "COTUNDO"
+            },
+            {
+              "code": "150354",
+              "name": "SAN PABLO DE USHPAYACU"
+            },
+            {
+              "code": "150356",
+              "name": "HATUN SUMAKU"
+            }
+          ]
+        },
+        {
+          "code": "1504",
+          "name": "EL CHACO",
+          "parishes": [
+            {
+              "code": "150450",
+              "name": "EL CHACO"
+            },
+            {
+              "code": "150451",
+              "name": "GONZALO DIAZ DE PINEDA (EL BOMBON)"
+            },
+            {
+              "code": "150452",
+              "name": "LINARES"
+            },
+            {
+              "code": "150453",
+              "name": "OYACACHI"
+            },
+            {
+              "code": "150454",
+              "name": "SANTA ROSA"
+            },
+            {
+              "code": "150455",
+              "name": "SARDINAS"
+            }
+          ]
+        },
+        {
+          "code": "1507",
+          "name": "QUIJOS",
+          "parishes": [
+            {
+              "code": "150750",
+              "name": "BAEZA"
+            },
+            {
+              "code": "150751",
+              "name": "COSANGA"
+            },
+            {
+              "code": "150752",
+              "name": "CUYUJA"
+            },
+            {
+              "code": "150753",
+              "name": "PAPALLACTA"
+            },
+            {
+              "code": "150754",
+              "name": "SAN FRANCISCO DE BORJA (VIRGILIO DAVILA)"
+            },
+            {
+              "code": "150756",
+              "name": "SUMACO"
+            }
+          ]
+        },
+        {
+          "code": "1509",
+          "name": "CARLOS JULIO AROSEMENA TOLA",
+          "parishes": [
+            {
+              "code": "150950",
+              "name": "CARLOS JULIO AROSEMENA TOLA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "16",
+      "name": "PASTAZA",
+      "cantons": [
+        {
+          "code": "1601",
+          "name": "PASTAZA",
+          "parishes": [
+            {
+              "code": "160150",
+              "name": "PUYO"
+            },
+            {
+              "code": "160152",
+              "name": "CANELOS"
+            },
+            {
+              "code": "160154",
+              "name": "DIEZ DE AGOSTO"
+            },
+            {
+              "code": "160155",
+              "name": "FÁTIMA"
+            },
+            {
+              "code": "160156",
+              "name": "MONTALVO (ANDOAS)"
+            },
+            {
+              "code": "160157",
+              "name": "POMONA"
+            },
+            {
+              "code": "160158",
+              "name": "RÍO CORRIENTES"
+            },
+            {
+              "code": "160159",
+              "name": "RÍO TIGRE"
+            },
+            {
+              "code": "160161",
+              "name": "SARAYACU"
+            },
+            {
+              "code": "160162",
+              "name": "SIMON BOLIVAR (CAB. EN MUSHULLACTA)"
+            },
+            {
+              "code": "160163",
+              "name": "TARQUI"
+            },
+            {
+              "code": "160164",
+              "name": "TENIENTE HUGO ORTIZ"
+            },
+            {
+              "code": "160165",
+              "name": "VERACRUZ (INDILLAMA) (CAB. EN INDILLAMA)"
+            },
+            {
+              "code": "160166",
+              "name": "EL TRIUNFO"
+            }
+          ]
+        },
+        {
+          "code": "1602",
+          "name": "MERA",
+          "parishes": [
+            {
+              "code": "160250",
+              "name": "MERA"
+            },
+            {
+              "code": "160251",
+              "name": "MADRE TIERRA"
+            },
+            {
+              "code": "160252",
+              "name": "SHELL"
+            }
+          ]
+        },
+        {
+          "code": "1603",
+          "name": "SANTA CLARA",
+          "parishes": [
+            {
+              "code": "160350",
+              "name": "SANTA CLARA"
+            },
+            {
+              "code": "160351",
+              "name": "SAN JOSÉ"
+            }
+          ]
+        },
+        {
+          "code": "1604",
+          "name": "ARAJUNO",
+          "parishes": [
+            {
+              "code": "160450",
+              "name": "ARAJUNO"
+            },
+            {
+              "code": "160451",
+              "name": "CURARAY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "17",
+      "name": "PICHINCHA",
+      "cantons": [
+        {
+          "code": "1701",
+          "name": "QUITO",
+          "parishes": [
+            {
+              "code": "170101",
+              "name": "BELISARIO QUEVEDO"
+            },
+            {
+              "code": "170102",
+              "name": "CARCELEN"
+            },
+            {
+              "code": "170103",
+              "name": "CENTRO HISTORICO"
+            },
+            {
+              "code": "170104",
+              "name": "COCHAPAMBA"
+            },
+            {
+              "code": "170105",
+              "name": "COMITE DEL PUEBLO"
+            },
+            {
+              "code": "170106",
+              "name": "COTOCOLLAO"
+            },
+            {
+              "code": "170107",
+              "name": "CHILIBULO"
+            },
+            {
+              "code": "170108",
+              "name": "CHILLOGALLO"
+            },
+            {
+              "code": "170109",
+              "name": "CHIMBACALLE"
+            },
+            {
+              "code": "170110",
+              "name": "EL CONDADO"
+            },
+            {
+              "code": "170111",
+              "name": "GUAMANI"
+            },
+            {
+              "code": "170112",
+              "name": "IÑAQUITO"
+            },
+            {
+              "code": "170113",
+              "name": "ITCHIMBIA"
+            },
+            {
+              "code": "170114",
+              "name": "JIPIJAPA"
+            },
+            {
+              "code": "170115",
+              "name": "KENNEDY"
+            },
+            {
+              "code": "170116",
+              "name": "LA ARGELIA"
+            },
+            {
+              "code": "170117",
+              "name": "LA CONCEPCION"
+            },
+            {
+              "code": "170118",
+              "name": "LA ECUATORIANA"
+            },
+            {
+              "code": "170119",
+              "name": "LA FERROVIARIA"
+            },
+            {
+              "code": "170120",
+              "name": "LA LIBERTAD"
+            },
+            {
+              "code": "170121",
+              "name": "LA MAGDALENA"
+            },
+            {
+              "code": "170122",
+              "name": "LA MENA"
+            },
+            {
+              "code": "170123",
+              "name": "MARISCAL SUCRE"
+            },
+            {
+              "code": "170124",
+              "name": "PONCEANO"
+            },
+            {
+              "code": "170125",
+              "name": "PUENGASI"
+            },
+            {
+              "code": "170126",
+              "name": "QUITUMBE"
+            },
+            {
+              "code": "170127",
+              "name": "RUMIPAMBA"
+            },
+            {
+              "code": "170128",
+              "name": "SAN BARTOLO"
+            },
+            {
+              "code": "170129",
+              "name": "SAN ISIDRO DEL INCA"
+            },
+            {
+              "code": "170130",
+              "name": "SAN JUAN"
+            },
+            {
+              "code": "170131",
+              "name": "SOLANDA"
+            },
+            {
+              "code": "170132",
+              "name": "TURUBAMBA"
+            },
+            {
+              "code": "170151",
+              "name": "ALANGASÍ"
+            },
+            {
+              "code": "170152",
+              "name": "AMAGUAÑA"
+            },
+            {
+              "code": "170153",
+              "name": "ATAHUALPA (HABASPAMBA)"
+            },
+            {
+              "code": "170154",
+              "name": "CALACALÍ"
+            },
+            {
+              "code": "170155",
+              "name": "CALDERON (CARAPUNGO)"
+            },
+            {
+              "code": "170156",
+              "name": "CONOCOTO"
+            },
+            {
+              "code": "170157",
+              "name": "CUMBAYÁ"
+            },
+            {
+              "code": "170158",
+              "name": "CHAVEZPAMBA"
+            },
+            {
+              "code": "170159",
+              "name": "CHECA (CHILPA)"
+            },
+            {
+              "code": "170160",
+              "name": "EL QUINCHE"
+            },
+            {
+              "code": "170161",
+              "name": "GUALEA"
+            },
+            {
+              "code": "170162",
+              "name": "GUANGOPOLO"
+            },
+            {
+              "code": "170163",
+              "name": "GUAYLLABAMBA"
+            },
+            {
+              "code": "170164",
+              "name": "LA MERCED"
+            },
+            {
+              "code": "170165",
+              "name": "LLANO CHICO"
+            },
+            {
+              "code": "170166",
+              "name": "LLOA"
+            },
+            {
+              "code": "170168",
+              "name": "NANEGAL"
+            },
+            {
+              "code": "170169",
+              "name": "NANEGALITO"
+            },
+            {
+              "code": "170170",
+              "name": "NAYÓN"
+            },
+            {
+              "code": "170171",
+              "name": "NONO"
+            },
+            {
+              "code": "170172",
+              "name": "PACTO"
+            },
+            {
+              "code": "170174",
+              "name": "PERUCHO"
+            },
+            {
+              "code": "170175",
+              "name": "PIFO"
+            },
+            {
+              "code": "170176",
+              "name": "PÍNTAG"
+            },
+            {
+              "code": "170177",
+              "name": "POMASQUI"
+            },
+            {
+              "code": "170178",
+              "name": "PUÉLLARO"
+            },
+            {
+              "code": "170179",
+              "name": "PUEMBO"
+            },
+            {
+              "code": "170180",
+              "name": "SAN ANTONIO"
+            },
+            {
+              "code": "170181",
+              "name": "SAN JOSÉ DE MINAS"
+            },
+            {
+              "code": "170183",
+              "name": "TABABELA"
+            },
+            {
+              "code": "170184",
+              "name": "TUMBACO"
+            },
+            {
+              "code": "170185",
+              "name": "YARUQUÍ"
+            },
+            {
+              "code": "170186",
+              "name": "ZÁMBIZA"
+            }
+          ]
+        },
+        {
+          "code": "1702",
+          "name": "CAYAMBE",
+          "parishes": [
+            {
+              "code": "170202",
+              "name": "CAYAMBE"
+            },
+            {
+              "code": "170203",
+              "name": "JUAN MONTALVO"
+            },
+            {
+              "code": "170250",
+              "name": "CAYAMBE"
+            },
+            {
+              "code": "170251",
+              "name": "ASCÁZUBI"
+            },
+            {
+              "code": "170252",
+              "name": "CANGAHUA"
+            },
+            {
+              "code": "170253",
+              "name": "OLMEDO (PESILLO)"
+            },
+            {
+              "code": "170254",
+              "name": "OTÓN"
+            },
+            {
+              "code": "170255",
+              "name": "SANTA ROSA DE CUZUBAMBA"
+            },
+            {
+              "code": "170256",
+              "name": "SAN JOSÉ DE AYORA"
+            }
+          ]
+        },
+        {
+          "code": "1703",
+          "name": "MEJÍA",
+          "parishes": [
+            {
+              "code": "170350",
+              "name": "MACHACHI"
+            },
+            {
+              "code": "170351",
+              "name": "ALOAG"
+            },
+            {
+              "code": "170352",
+              "name": "ALOASÍ"
+            },
+            {
+              "code": "170353",
+              "name": "CUTUGLAHUA"
+            },
+            {
+              "code": "170354",
+              "name": "EL CHAUPI"
+            },
+            {
+              "code": "170355",
+              "name": "MANUEL CORNEJO ASTORGA (TANDAPI)"
+            },
+            {
+              "code": "170356",
+              "name": "TAMBILLO"
+            },
+            {
+              "code": "170357",
+              "name": "UYUMBICHO"
+            }
+          ]
+        },
+        {
+          "code": "1704",
+          "name": "PEDRO MONCAYO",
+          "parishes": [
+            {
+              "code": "170450",
+              "name": "TABACUNDO"
+            },
+            {
+              "code": "170451",
+              "name": "LA ESPERANZA"
+            },
+            {
+              "code": "170452",
+              "name": "MALCHINGUÍ"
+            },
+            {
+              "code": "170453",
+              "name": "TOCACHI"
+            },
+            {
+              "code": "170454",
+              "name": "TUPIGACHI"
+            }
+          ]
+        },
+        {
+          "code": "1705",
+          "name": "RUMIÑAHUI",
+          "parishes": [
+            {
+              "code": "170501",
+              "name": "SANGOLQUÍ"
+            },
+            {
+              "code": "170502",
+              "name": "SAN PEDRO DE TABOADA"
+            },
+            {
+              "code": "170503",
+              "name": "SAN RAFAEL"
+            },
+            {
+              "code": "170504",
+              "name": "FAJARDO"
+            },
+            {
+              "code": "170550",
+              "name": "SANGOLQUÍ"
+            },
+            {
+              "code": "170551",
+              "name": "COTOGCHOA"
+            },
+            {
+              "code": "170552",
+              "name": "RUMIPAMBA"
+            }
+          ]
+        },
+        {
+          "code": "1707",
+          "name": "SAN MIGUEL DE LOS BANCOS",
+          "parishes": [
+            {
+              "code": "170750",
+              "name": "SAN MIGUEL DE LOS BANCOS"
+            },
+            {
+              "code": "170751",
+              "name": "MINDO"
+            }
+          ]
+        },
+        {
+          "code": "1708",
+          "name": "PEDRO VICENTE MALDONADO",
+          "parishes": [
+            {
+              "code": "170850",
+              "name": "PEDRO VICENTE MALDONADO"
+            }
+          ]
+        },
+        {
+          "code": "1709",
+          "name": "PUERTO QUITO",
+          "parishes": [
+            {
+              "code": "170950",
+              "name": "PUERTO QUITO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "18",
+      "name": "TUNGURAHUA",
+      "cantons": [
+        {
+          "code": "1801",
+          "name": "AMBATO",
+          "parishes": [
+            {
+              "code": "180101",
+              "name": "ATOCHA - FICOA"
+            },
+            {
+              "code": "180102",
+              "name": "CELIANO MONGE"
+            },
+            {
+              "code": "180103",
+              "name": "HUACHI CHICO"
+            },
+            {
+              "code": "180104",
+              "name": "HUACHI LORETO"
+            },
+            {
+              "code": "180105",
+              "name": "LA MERCED"
+            },
+            {
+              "code": "180106",
+              "name": "LA PENINSULA"
+            },
+            {
+              "code": "180107",
+              "name": "LA MATRIZ"
+            },
+            {
+              "code": "180108",
+              "name": "PISHILATA"
+            },
+            {
+              "code": "180109",
+              "name": "SAN FRANCISCO"
+            },
+            {
+              "code": "180151",
+              "name": "AMBATILLO"
+            },
+            {
+              "code": "180152",
+              "name": "ATAHUALPA (CHISALATA)"
+            },
+            {
+              "code": "180153",
+              "name": "AUGUSTO N. MARTINEZ (MUNDUGLEO)"
+            },
+            {
+              "code": "180154",
+              "name": "CONSTANTINO FERNANDEZ (CAB. EN CULLITAHUA)"
+            },
+            {
+              "code": "180155",
+              "name": "HUACHI GRANDE"
+            },
+            {
+              "code": "180156",
+              "name": "IZAMBA"
+            },
+            {
+              "code": "180157",
+              "name": "JUAN BENIGNO VELA"
+            },
+            {
+              "code": "180158",
+              "name": "MONTALVO"
+            },
+            {
+              "code": "180159",
+              "name": "PASA"
+            },
+            {
+              "code": "180160",
+              "name": "PICAIGUA"
+            },
+            {
+              "code": "180161",
+              "name": "PILAGUIN (PILAHUIN)"
+            },
+            {
+              "code": "180162",
+              "name": "QUISAPINCHA (QUIZAPINCHA)"
+            },
+            {
+              "code": "180163",
+              "name": "SAN BARTOLOME DE PINLLOG"
+            },
+            {
+              "code": "180164",
+              "name": "SAN FERNANDO (PASA SAN FERNANDO)"
+            },
+            {
+              "code": "180165",
+              "name": "SANTA ROSA"
+            },
+            {
+              "code": "180166",
+              "name": "TOTORAS"
+            },
+            {
+              "code": "180167",
+              "name": "CUNCHIBAMBA"
+            },
+            {
+              "code": "180168",
+              "name": "UNAMUNCHO"
+            }
+          ]
+        },
+        {
+          "code": "1802",
+          "name": "BAÑOS DE AGUA SANTA",
+          "parishes": [
+            {
+              "code": "180250",
+              "name": "BAÑOS DE AGUA SANTA"
+            },
+            {
+              "code": "180251",
+              "name": "LLIGUA"
+            },
+            {
+              "code": "180252",
+              "name": "RÍO NEGRO"
+            },
+            {
+              "code": "180253",
+              "name": "RÍO VERDE"
+            },
+            {
+              "code": "180254",
+              "name": "ULBA"
+            }
+          ]
+        },
+        {
+          "code": "1803",
+          "name": "CEVALLOS",
+          "parishes": [
+            {
+              "code": "180350",
+              "name": "CEVALLOS"
+            }
+          ]
+        },
+        {
+          "code": "1804",
+          "name": "MOCHA",
+          "parishes": [
+            {
+              "code": "180450",
+              "name": "MOCHA"
+            },
+            {
+              "code": "180451",
+              "name": "PINGUILÍ"
+            }
+          ]
+        },
+        {
+          "code": "1805",
+          "name": "PATATE",
+          "parishes": [
+            {
+              "code": "180550",
+              "name": "PATATE"
+            },
+            {
+              "code": "180551",
+              "name": "EL TRIUNFO"
+            },
+            {
+              "code": "180552",
+              "name": "LOS ANDES (CAB. EN POATUG)"
+            },
+            {
+              "code": "180553",
+              "name": "SUCRE (CAB. EN SUCRE-PATATE URCU)"
+            }
+          ]
+        },
+        {
+          "code": "1806",
+          "name": "QUERO",
+          "parishes": [
+            {
+              "code": "180650",
+              "name": "QUERO"
+            },
+            {
+              "code": "180651",
+              "name": "RUMIPAMBA"
+            },
+            {
+              "code": "180652",
+              "name": "YANAYACU - MOCHAPATA (CAB. EN YANAYACU)"
+            }
+          ]
+        },
+        {
+          "code": "1807",
+          "name": "SAN PEDRO DE PELILEO",
+          "parishes": [
+            {
+              "code": "180701",
+              "name": "PELILEO"
+            },
+            {
+              "code": "180702",
+              "name": "PELIELO GRANDE"
+            },
+            {
+              "code": "180750",
+              "name": "PELILEO"
+            },
+            {
+              "code": "180751",
+              "name": "BENITEZ (PACHANLICA)"
+            },
+            {
+              "code": "180752",
+              "name": "BOLÍVAR"
+            },
+            {
+              "code": "180753",
+              "name": "COTALÓ"
+            },
+            {
+              "code": "180754",
+              "name": "CHIQUICHA (CAB. EN CHIQUICHA GRANDE)"
+            },
+            {
+              "code": "180755",
+              "name": "EL ROSARIO (RUMICHACA)"
+            },
+            {
+              "code": "180756",
+              "name": "GARCIA MORENO (CHUMAQUI)"
+            },
+            {
+              "code": "180757",
+              "name": "GUAMBALO (HUAMBALO)"
+            },
+            {
+              "code": "180758",
+              "name": "SALASACA"
+            }
+          ]
+        },
+        {
+          "code": "1808",
+          "name": "SANTIAGO DE PÍLLARO",
+          "parishes": [
+            {
+              "code": "180801",
+              "name": "CIUDAD NUEVA"
+            },
+            {
+              "code": "180802",
+              "name": "PÍLLARO"
+            },
+            {
+              "code": "180851",
+              "name": "BAQUERIZO MORENO"
+            },
+            {
+              "code": "180852",
+              "name": "EMILIO MARIA TERAN (RUMIPAMBA)"
+            },
+            {
+              "code": "180853",
+              "name": "MARCOS ESPINEL (CHACATA)"
+            },
+            {
+              "code": "180854",
+              "name": "PRESIDENTE URBINA (CHAGRAPAMBA -PATZUCUL)"
+            },
+            {
+              "code": "180855",
+              "name": "SAN ANDRÉS"
+            },
+            {
+              "code": "180856",
+              "name": "SAN JOSÉ DE POALÓ"
+            },
+            {
+              "code": "180857",
+              "name": "SAN MIGUELITO"
+            }
+          ]
+        },
+        {
+          "code": "1809",
+          "name": "TISALEO",
+          "parishes": [
+            {
+              "code": "180950",
+              "name": "TISALEO"
+            },
+            {
+              "code": "180951",
+              "name": "QUINCHICOTO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "19",
+      "name": "ZAMORA CHINCHIPE",
+      "cantons": [
+        {
+          "code": "1901",
+          "name": "ZAMORA",
+          "parishes": [
+            {
+              "code": "190102",
+              "name": "ZAMORA"
+            },
+            {
+              "code": "190151",
+              "name": "CUMBARATZA"
+            },
+            {
+              "code": "190152",
+              "name": "GUADALUPE"
+            },
+            {
+              "code": "190153",
+              "name": "IMBANA (LA VICTORIA DE IMBANA)"
+            },
+            {
+              "code": "190155",
+              "name": "SABANILLA"
+            },
+            {
+              "code": "190156",
+              "name": "TIMBARA"
+            },
+            {
+              "code": "190158",
+              "name": "SAN CARLOS DE LAS MINAS"
+            }
+          ]
+        },
+        {
+          "code": "1902",
+          "name": "CHINCHIPE",
+          "parishes": [
+            {
+              "code": "190250",
+              "name": "ZUMBA"
+            },
+            {
+              "code": "190251",
+              "name": "CHITO"
+            },
+            {
+              "code": "190252",
+              "name": "EL CHORRO"
+            },
+            {
+              "code": "190254",
+              "name": "LA CHONTA"
+            },
+            {
+              "code": "190256",
+              "name": "PUCAPAMBA"
+            },
+            {
+              "code": "190259",
+              "name": "SAN ANDRÉS"
+            }
+          ]
+        },
+        {
+          "code": "1903",
+          "name": "NANGARITZA",
+          "parishes": [
+            {
+              "code": "190350",
+              "name": "GUAYZIMI"
+            },
+            {
+              "code": "190351",
+              "name": "ZURMI"
+            },
+            {
+              "code": "190352",
+              "name": "NUEVO PARAÍSO"
+            },
+            {
+              "code": "190353",
+              "name": "NANKAIS"
+            }
+          ]
+        },
+        {
+          "code": "1904",
+          "name": "YACUAMBI",
+          "parishes": [
+            {
+              "code": "190450",
+              "name": "28 DE MAYO (SAN JOSE DE YACUAMBI)"
+            },
+            {
+              "code": "190451",
+              "name": "LA PAZ"
+            },
+            {
+              "code": "190452",
+              "name": "TUTUPALI"
+            }
+          ]
+        },
+        {
+          "code": "1905",
+          "name": "YANTZAZA",
+          "parishes": [
+            {
+              "code": "190550",
+              "name": "YANTZAZA (YANZATZA)"
+            },
+            {
+              "code": "190551",
+              "name": "CHICAÑA"
+            },
+            {
+              "code": "190553",
+              "name": "LOS ENCUENTROS"
+            }
+          ]
+        },
+        {
+          "code": "1906",
+          "name": "EL PANGUI",
+          "parishes": [
+            {
+              "code": "190650",
+              "name": "EL PANGUI"
+            },
+            {
+              "code": "190651",
+              "name": "EL GUISME"
+            },
+            {
+              "code": "190652",
+              "name": "PACHICUTZA"
+            },
+            {
+              "code": "190653",
+              "name": "TUNDAYME"
+            }
+          ]
+        },
+        {
+          "code": "1907",
+          "name": "CENTINELA DEL CÓNDOR",
+          "parishes": [
+            {
+              "code": "190750",
+              "name": "ZUMBI"
+            },
+            {
+              "code": "190752",
+              "name": "TRIUNFO-DORADO"
+            },
+            {
+              "code": "190753",
+              "name": "PANGUINTZA"
+            }
+          ]
+        },
+        {
+          "code": "1908",
+          "name": "PALANDA",
+          "parishes": [
+            {
+              "code": "190850",
+              "name": "PALANDA"
+            },
+            {
+              "code": "190851",
+              "name": "EL PORVENIR DEL CARMEN"
+            },
+            {
+              "code": "190852",
+              "name": "SAN FRANCISCO DEL VERGEL"
+            },
+            {
+              "code": "190853",
+              "name": "VALLADOLID"
+            },
+            {
+              "code": "190854",
+              "name": "LA CANELA"
+            }
+          ]
+        },
+        {
+          "code": "1909",
+          "name": "PAQUISHA",
+          "parishes": [
+            {
+              "code": "190950",
+              "name": "PAQUISHA"
+            },
+            {
+              "code": "190951",
+              "name": "BELLAVISTA"
+            },
+            {
+              "code": "190952",
+              "name": "NUEVO QUITO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "20",
+      "name": "GALÁPAGOS",
+      "cantons": [
+        {
+          "code": "2001",
+          "name": "SAN CRISTÓBAL",
+          "parishes": [
+            {
+              "code": "200150",
+              "name": "PUERTO BAQUERIZO MORENO"
+            },
+            {
+              "code": "200151",
+              "name": "EL PROGRESO"
+            },
+            {
+              "code": "200152",
+              "name": "ISLA SANTA MARÍA (FLOREANA) (CAB. EN PTO. VELASCO IBARRA)"
+            }
+          ]
+        },
+        {
+          "code": "2002",
+          "name": "ISABELA",
+          "parishes": [
+            {
+              "code": "200250",
+              "name": "PUERTO VILLAMIL"
+            },
+            {
+              "code": "200251",
+              "name": "TOMAS DE BERLANGA (SANTO TOMAS)"
+            }
+          ]
+        },
+        {
+          "code": "2003",
+          "name": "SANTA CRUZ",
+          "parishes": [
+            {
+              "code": "200352",
+              "name": "SANTA ROSA"
+            },
+            {
+              "code": "200353",
+              "name": "BELLA VISTA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "21",
+      "name": "SUCUMBÍOS",
+      "cantons": [
+        {
+          "code": "2101",
+          "name": "LAGO AGRIO",
+          "parishes": [
+            {
+              "code": "210150",
+              "name": "NUEVA LOJA"
+            },
+            {
+              "code": "210152",
+              "name": "DURENO"
+            },
+            {
+              "code": "210153",
+              "name": "GENERAL FARFÁN"
+            },
+            {
+              "code": "210155",
+              "name": "EL ENO"
+            },
+            {
+              "code": "210156",
+              "name": "PACAYACU"
+            },
+            {
+              "code": "210157",
+              "name": "JAMBELÍ"
+            },
+            {
+              "code": "210158",
+              "name": "SANTA CECILIA"
+            },
+            {
+              "code": "210160",
+              "name": "10 DE AGOSTO"
+            }
+          ]
+        },
+        {
+          "code": "2102",
+          "name": "GONZALO PIZARRO",
+          "parishes": [
+            {
+              "code": "210250",
+              "name": "LUMBAQUÍ"
+            },
+            {
+              "code": "210251",
+              "name": "EL REVENTADOR"
+            },
+            {
+              "code": "210252",
+              "name": "GONZALO PIZARRO"
+            },
+            {
+              "code": "210254",
+              "name": "PUERTO LIBRE"
+            }
+          ]
+        },
+        {
+          "code": "2103",
+          "name": "PUTUMAYO",
+          "parishes": [
+            {
+              "code": "210350",
+              "name": "PUERTO EL CARMEN DEL PUTUMAYO"
+            },
+            {
+              "code": "210351",
+              "name": "PALMA ROJA"
+            },
+            {
+              "code": "210352",
+              "name": "PUERTO BOLIVAR (PUERTO MONTUFAR)"
+            },
+            {
+              "code": "210353",
+              "name": "PUERTO RODRÍGUEZ"
+            },
+            {
+              "code": "210354",
+              "name": "SANTA ELENA"
+            },
+            {
+              "code": "210355",
+              "name": "SANSAHUARI (CAB. EN SANSAHUARI)"
+            }
+          ]
+        },
+        {
+          "code": "2104",
+          "name": "SHUSHUFINDI",
+          "parishes": [
+            {
+              "code": "210450",
+              "name": "SHUSHUFINDI"
+            },
+            {
+              "code": "210451",
+              "name": "LIMONCOCHA"
+            },
+            {
+              "code": "210452",
+              "name": "PAÑACOCHA"
+            },
+            {
+              "code": "210453",
+              "name": "SAN ROQUE (CAB. EN SAN VICENTE)"
+            },
+            {
+              "code": "210454",
+              "name": "SAN PEDRO DE LOS COFÁNES"
+            },
+            {
+              "code": "210455",
+              "name": "SIETE DE JULIO"
+            }
+          ]
+        },
+        {
+          "code": "2105",
+          "name": "SUCUMBÍOS",
+          "parishes": [
+            {
+              "code": "210550",
+              "name": "LA BONITA"
+            },
+            {
+              "code": "210551",
+              "name": "EL PLAYÓN DE SAN FRANCISCO"
+            },
+            {
+              "code": "210552",
+              "name": "LA SOFÍA"
+            },
+            {
+              "code": "210553",
+              "name": "ROSA FLORIDA"
+            },
+            {
+              "code": "210554",
+              "name": "SANTA BÁRBARA"
+            }
+          ]
+        },
+        {
+          "code": "2106",
+          "name": "CASCALES",
+          "parishes": [
+            {
+              "code": "210650",
+              "name": "EL DORADO DE CASCALES"
+            },
+            {
+              "code": "210651",
+              "name": "SANTA ROSA DE SUCUMBÍOS"
+            },
+            {
+              "code": "210652",
+              "name": "SEVILLA"
+            },
+            {
+              "code": "210653",
+              "name": "NUEVA TRONCAL"
+            }
+          ]
+        },
+        {
+          "code": "2107",
+          "name": "CUYABENO",
+          "parishes": [
+            {
+              "code": "210750",
+              "name": "TARAPOA"
+            },
+            {
+              "code": "210751",
+              "name": "CUYABENO"
+            },
+            {
+              "code": "210752",
+              "name": "AGUAS NEGRAS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "22",
+      "name": "ORELLANA",
+      "cantons": [
+        {
+          "code": "2201",
+          "name": "ORELLANA",
+          "parishes": [
+            {
+              "code": "220150",
+              "name": "PUERTO FRANCISCO DE ORELLANA (EL COCA)"
+            },
+            {
+              "code": "220151",
+              "name": "DAYUMA"
+            },
+            {
+              "code": "220152",
+              "name": "TARACOA (NUEVA ESPERANZA: YUCA)"
+            },
+            {
+              "code": "220153",
+              "name": "ALEJANDRO LABAKA"
+            },
+            {
+              "code": "220154",
+              "name": "EL DORADO"
+            },
+            {
+              "code": "220155",
+              "name": "EL EDEN"
+            },
+            {
+              "code": "220156",
+              "name": "GARCIA MORENO"
+            },
+            {
+              "code": "220157",
+              "name": "INES ARANGO (CAB. EN WESTERN)"
+            },
+            {
+              "code": "220158",
+              "name": "LA BELLEZA"
+            },
+            {
+              "code": "220159",
+              "name": "NUEVO PARAISO (CAB. EN UNION )"
+            },
+            {
+              "code": "220160",
+              "name": "SAN JOSE DE GUAYUSA"
+            },
+            {
+              "code": "220161",
+              "name": "SAN LUIS DE ARMENIA"
+            }
+          ]
+        },
+        {
+          "code": "2202",
+          "name": "AGUARICO",
+          "parishes": [
+            {
+              "code": "220250",
+              "name": "NUEVO ROCAFUERTE"
+            },
+            {
+              "code": "220251",
+              "name": "CAPITÁN AUGUSTO RIVADENEYRA"
+            },
+            {
+              "code": "220252",
+              "name": "CONONACO"
+            },
+            {
+              "code": "220253",
+              "name": "SANTA MARÍA DE HUIRIRIMA"
+            },
+            {
+              "code": "220254",
+              "name": "TIPUTINI"
+            },
+            {
+              "code": "220255",
+              "name": "YASUNÍ"
+            }
+          ]
+        },
+        {
+          "code": "2203",
+          "name": "LA JOYA DE LOS SACHAS",
+          "parishes": [
+            {
+              "code": "220350",
+              "name": "LA JOYA DE LOS SACHAS"
+            },
+            {
+              "code": "220351",
+              "name": "ENOKANQUI"
+            },
+            {
+              "code": "220352",
+              "name": "POMPEYA"
+            },
+            {
+              "code": "220353",
+              "name": "SAN CARLOS"
+            },
+            {
+              "code": "220354",
+              "name": "SAN SEBASTIÁN DEL COCA"
+            },
+            {
+              "code": "220355",
+              "name": "LAGO SAN PEDRO"
+            },
+            {
+              "code": "220356",
+              "name": "RUMIPAMBA"
+            },
+            {
+              "code": "220357",
+              "name": "TRES DE NOVIEMBRE"
+            },
+            {
+              "code": "220358",
+              "name": "UNIÓN MILAGREÑA"
+            }
+          ]
+        },
+        {
+          "code": "2204",
+          "name": "LORETO",
+          "parishes": [
+            {
+              "code": "220450",
+              "name": "LORETO"
+            },
+            {
+              "code": "220451",
+              "name": "AVILA (CAB. EN HUIRUNO)"
+            },
+            {
+              "code": "220452",
+              "name": "PUERTO MURIALDO"
+            },
+            {
+              "code": "220453",
+              "name": "SAN JOSÉ DE PAYAMINO"
+            },
+            {
+              "code": "220454",
+              "name": "SAN JOSÉ DE DAHUANO"
+            },
+            {
+              "code": "220455",
+              "name": "SAN VICENTE DE HUATICOCHA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "23",
+      "name": "SANTO DOMINGO DE LOS TSÁCHILAS",
+      "cantons": [
+        {
+          "code": "2301",
+          "name": "SANTO DOMINGO",
+          "parishes": [
+            {
+              "code": "230101",
+              "name": "ABRAHAM CALAZACON"
+            },
+            {
+              "code": "230102",
+              "name": "BOMBOLI"
+            },
+            {
+              "code": "230103",
+              "name": "CHIGULPE"
+            },
+            {
+              "code": "230104",
+              "name": "RIO TOACHI"
+            },
+            {
+              "code": "230105",
+              "name": "RIO VERDE"
+            },
+            {
+              "code": "230106",
+              "name": "SANTO DOMINGO DE LOS COLORADOS"
+            },
+            {
+              "code": "230107",
+              "name": "ZARACAY"
+            },
+            {
+              "code": "230150",
+              "name": "SANTO DOMINGO DE LOS COLORADOS"
+            },
+            {
+              "code": "230151",
+              "name": "ALLURIQUÍN"
+            },
+            {
+              "code": "230152",
+              "name": "PUERTO LIMÓN"
+            },
+            {
+              "code": "230153",
+              "name": "LUZ DE AMÉRICA"
+            },
+            {
+              "code": "230154",
+              "name": "SAN JACINTO DEL BÚA"
+            },
+            {
+              "code": "230155",
+              "name": "VALLE HERMOSO"
+            },
+            {
+              "code": "230156",
+              "name": "EL ESFUERZO"
+            },
+            {
+              "code": "230157",
+              "name": "SANTA MARÍA DEL TOACHI"
+            }
+          ]
+        },
+        {
+          "code": "2302",
+          "name": "LA CONCORDIA",
+          "parishes": [
+            {
+              "code": "230250",
+              "name": "LA CONCORDIA"
+            },
+            {
+              "code": "230251",
+              "name": "MONTERREY"
+            },
+            {
+              "code": "230252",
+              "name": "LA VILLEGAS"
+            },
+            {
+              "code": "230253",
+              "name": "PLAN PILOTO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "24",
+      "name": "SANTA ELENA",
+      "cantons": [
+        {
+          "code": "2401",
+          "name": "SANTA ELENA",
+          "parishes": [
+            {
+              "code": "240101",
+              "name": "BALLENITA"
+            },
+            {
+              "code": "240102",
+              "name": "SANTA ELENA"
+            },
+            {
+              "code": "240150",
+              "name": "SANTA ELENA"
+            },
+            {
+              "code": "240151",
+              "name": "ATAHUALPA"
+            },
+            {
+              "code": "240152",
+              "name": "COLONCHE"
+            },
+            {
+              "code": "240153",
+              "name": "CHANDUY"
+            },
+            {
+              "code": "240154",
+              "name": "MANGLARALTO"
+            },
+            {
+              "code": "240155",
+              "name": "SIMON BOLIVAR (JULIO MORENO)"
+            },
+            {
+              "code": "240156",
+              "name": "SAN JOSÉ DE ANCÓN"
+            }
+          ]
+        },
+        {
+          "code": "2402",
+          "name": "LA LIBERTAD",
+          "parishes": [
+            {
+              "code": "240250",
+              "name": "LA LIBERTAD"
+            }
+          ]
+        },
+        {
+          "code": "2403",
+          "name": "SALINAS",
+          "parishes": [
+            {
+              "code": "240301",
+              "name": "CARLOS ESPINOZA LARREA"
+            },
+            {
+              "code": "240302",
+              "name": "GENERAL ALBERTO ENRIQUEZ GALLO"
+            },
+            {
+              "code": "240303",
+              "name": "VICENTE ROCAFUERTE"
+            },
+            {
+              "code": "240304",
+              "name": "SANTA ROSA"
+            },
+            {
+              "code": "240350",
+              "name": "SALINAS"
+            },
+            {
+              "code": "240351",
+              "name": "ANCONCITO"
+            },
+            {
+              "code": "240352",
+              "name": "JOSE LUIS TAMAYO (MUEY)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
