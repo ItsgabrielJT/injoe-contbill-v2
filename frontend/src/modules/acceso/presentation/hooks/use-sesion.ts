@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { Empresa, PuntoEmision, Sesion } from "@/modules/acceso/domain/entities";
 import {
   cambiarPunto as cambiarPuntoApi,
@@ -106,12 +107,18 @@ export function useSesion() {
       }
       setCargando(true);
       try {
-        return persistir(await cambiarPuntoApi(puntoEmisionId, actual.accessToken));
+        const resultado = persistir(await cambiarPuntoApi(puntoEmisionId, actual.accessToken));
+        router.refresh();
+        toast.success("Punto de emisión cambiado");
+        return resultado;
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "No se pudo cambiar el punto de emisión");
+        throw error;
       } finally {
         setCargando(false);
       }
     },
-    [persistir],
+    [persistir, router],
   );
 
   const cerrar = useCallback(() => {
