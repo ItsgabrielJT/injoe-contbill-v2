@@ -14,8 +14,8 @@ export interface LimitesDecimal {
   max?: number;
 }
 
-export const LIMITE_CANTIDAD: LimitesDecimal = { enteros: 9, decimales: 4 };
-export const LIMITE_PRECIO: LimitesDecimal = { enteros: 10, decimales: 2 };
+export const LIMITE_CANTIDAD: LimitesDecimal = { enteros: 12, decimales: 6 };
+export const LIMITE_PRECIO: LimitesDecimal = { enteros: 12, decimales: 6 };
 export const LIMITE_DESCUENTO: LimitesDecimal = { enteros: 3, decimales: 2, max: 100 };
 export const TIPOS_IMPUESTO = ["0", "5", "15", "no_objeto", "exento_iva"] as const;
 export const NUMERO_DOCUMENTO_MAX = 40;

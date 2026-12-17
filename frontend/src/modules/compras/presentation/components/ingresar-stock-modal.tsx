@@ -6,10 +6,10 @@ import { AppButton } from "@/shared/components/app-button";
 import { AppModal } from "@/shared/components/app-modal";
 import { InfoPanel } from "@/shared/components/info-panel";
 import { SimpleSelect } from "@/shared/components/simple-select";
-import { formatearNumero } from "@/shared/lib/formato";
 import type { DetalleCompra, LineaIngresoCompra } from "../../domain/entities";
 import { COMPRAS_KEY } from "../../domain/query-keys";
 import { comprasApi } from "../../infrastructure/compras-api";
+import { formatearCantidad } from "../format";
 
 interface IngresarStockModalProps {
   abierto: boolean;
@@ -87,7 +87,7 @@ export function IngresarStockModal({ abierto, onCerrar, detalle, guardando, onCo
               {pendientes.map((item) => (
                 <tr key={item.id ?? item.descripcion} className="border-b border-border/60">
                   <td className="px-2 py-2">{item.descripcion}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">{formatearNumero(item.cantidad)}</td>
+                  <td className="px-2 py-2 text-right tabular-nums">{formatearCantidad(item.cantidad)}</td>
                   <td className="px-2 py-2 min-w-48">
                     <SimpleSelect
                       id={`ingreso-bodega-${item.id}`}

@@ -15,6 +15,7 @@ import { isApiError } from "@/shared/infrastructure/http/http-error";
 import type { DetalleCompra } from "../../domain/entities";
 import { estadoCompraInfo, estadoCuotaInfo, tipoImpuestoLabel } from "../../domain/status";
 import { comprasApi } from "../../infrastructure/compras-api";
+import { formatearCantidad, formatearPrecioUnitario } from "../format";
 import { aFormatoOracion } from "@/shared/lib/formato";
 
 const TEXTO_VACIO = "—";
@@ -235,11 +236,11 @@ export function CompraDetalleDrawer({
                       <tr key={item.id ?? `${item.descripcion}-${item.cantidad}`} className="border-b border-border/60">
                         <td className="px-2 py-2 whitespace-nowrap">{item.codigo ?? TEXTO_VACIO}</td>
                         <td className="px-2 py-2">{item.descripcion}</td>
-                        <td className="px-2 py-2 text-right tabular-nums">{formatearNumero(item.cantidad)}</td>
+                        <td className="px-2 py-2 text-right tabular-nums">{formatearCantidad(item.cantidad)}</td>
                         {mostrarDevuelto ? (
-                          <td className="px-2 py-2 text-right tabular-nums">{formatearNumero(item.cantidadDevuelta ?? 0)}</td>
+                          <td className="px-2 py-2 text-right tabular-nums">{formatearCantidad(item.cantidadDevuelta ?? 0)}</td>
                         ) : null}
-                        <td className="px-2 py-2 text-right tabular-nums">{formatearDinero(item.precioUnitario)}</td>
+                        <td className="px-2 py-2 text-right tabular-nums">{formatearPrecioUnitario(item.precioUnitario)}</td>
                         <td className="px-2 py-2 whitespace-nowrap">{tipoImpuestoLabel(item.tipoImpuesto)}</td>
                         <td className="px-2 py-2 text-right tabular-nums">{formatearDinero(item.total)}</td>
                         <td className="px-2 py-2 whitespace-nowrap">

@@ -229,11 +229,11 @@ export function RevisarImportacionCompra({ previa, borrador, onCambiar }: Revisa
                         onChange={(e) => cambiarLinea(linea.clave, { descripcion: e.target.value.toUpperCase() })} />
                     </td>
                     <td className="px-2 py-2">
-                      <MoneyInput className="h-9 w-24" value={linea.cantidad}
+                      <MoneyInput className="h-9 w-24" value={linea.cantidad} decimales={6}
                         onChange={(valor) => cambiarLinea(linea.clave, { cantidad: valor })} />
                     </td>
                     <td className="px-2 py-2">
-                      <MoneyInput className="h-9 w-28" value={linea.precioUnitario}
+                      <MoneyInput className="h-9 w-28" value={linea.precioUnitario} decimales={6}
                         onChange={(valor) => cambiarLinea(linea.clave, { precioUnitario: valor })} />
                     </td>
                     <td className="px-2 py-2">

@@ -67,7 +67,7 @@ export function CompraItemAddRow({ proveedorId, bodegaId, onAgregar }: Readonly<
       return;
     }
     if (!decimalDentroDeLimites(cantidad, LIMITE_CANTIDAD)) {
-      setError("La cantidad admite hasta 9 enteros y 4 decimales");
+      setError("La cantidad admite hasta 12 enteros y 6 decimales");
       return;
     }
     const precioNumero = numeroDeTexto(precio);
@@ -76,7 +76,7 @@ export function CompraItemAddRow({ proveedorId, bodegaId, onAgregar }: Readonly<
       return;
     }
     if (!decimalDentroDeLimites(precio, LIMITE_PRECIO)) {
-      setError("El precio admite hasta 10 enteros y 2 decimales");
+      setError("El precio admite hasta 12 enteros y 6 decimales");
       return;
     }
     const descuentoNumero = numeroDeTexto(descuento);
