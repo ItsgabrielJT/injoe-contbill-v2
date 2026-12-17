@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import io
 from decimal import Decimal
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, unescape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A3, A4, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
@@ -54,13 +55,69 @@ class _LienzoNumerado(canvas.Canvas):
         super().save()
 
 
-def _anchos(columnas: list[ColumnaExportacion], disponible: float) -> list[float]:
-    """Reparte el ancho útil entre columnas: proporcional a `ancho_pdf` (o 72 pt) para llenar la hoja sin recortes."""
+def _anchos(
+    columnas: list[ColumnaExportacion],
+    disponible: float,
+    filas: list[dict] | None = None,
+    totales: dict | None = None,
+) -> list[float]:
+    """Reparte el ancho útil entre columnas: proporcional a `ancho_pdf` (o 72 pt) para llenar la hoja sin recortes.
+    Cada columna recibe al menos el ancho de su palabra más larga (título, valores y totales) más padding.
+    Si la suma de mínimos no cabe, se aplica un tope común T a los mínimos (el mayor T que cabe): solo se
+    recortan las columnas con tokens más anchos que T; el resto conserva su mínimo."""
     if all(columna.ancho_pdf is None for columna in columnas):
-        return [disponible / len(columnas)] * len(columnas)
-    pesos = [columna.ancho_pdf or ANCHO_POR_DEFECTO_PT for columna in columnas]
-    factor = disponible / sum(pesos)
-    return [peso * factor for peso in pesos]
+        pesos = [disponible / len(columnas)] * len(columnas)
+    else:
+        pesos = [columna.ancho_pdf or ANCHO_POR_DEFECTO_PT for columna in columnas]
+    minimos = _minimos(columnas, filas or [], totales)
+    if sum(minimos) > disponible:
+        minimos = _con_tope(minimos, disponible)
+    sobrante = disponible - sum(minimos)
+    factor = sobrante / sum(pesos)
+    return [minimo + peso * factor for minimo, peso in zip(minimos, pesos)]
+
+
+def _con_tope(minimos: list[float], disponible: float) -> list[float]:
+    """Aplica min(minimo, T) con el mayor T tal que la suma resultante quepa en `disponible` (bisección)."""
+    inferior, superior = 0.0, max(minimos)
+    for _ in range(64):
+        medio = (inferior + superior) / 2
+        if sum(min(minimo, medio) for minimo in minimos) <= disponible:
+            inferior = medio
+        else:
+            superior = medio
+    return [min(minimo, inferior) for minimo in minimos]
+
+
+def _minimos(columnas: list[ColumnaExportacion], filas: list[dict], totales: dict | None) -> list[float]:
+    """Ancho mínimo por columna: palabra más larga en su fuente/tamaño + padding de celda (6 pt a cada lado) + 1 pt."""
+    textos: list[list[tuple[str, str]]] = [[(columna.titulo.upper(), FUENTE_NEGRITA)] for columna in columnas]
+    for fila in filas:
+        for indice, columna in enumerate(columnas):
+            textos[indice].append((_texto_plano(columna, fila.get(columna.clave)), FUENTE))
+    if totales is not None:
+        indice_etiqueta = _indice_etiqueta(columnas, totales)
+        for indice, columna in enumerate(columnas):
+            if indice == indice_etiqueta:
+                textos[indice].append(("TOTALES", FUENTE_NEGRITA))
+            elif columna.clave in totales:
+                textos[indice].append((_texto_plano(columna, totales[columna.clave]), FUENTE_NEGRITA))
+    padding = 2 * 6 + 1
+    return [
+        max(stringWidth(palabra, fuente, TAMANO_CELDA)
+            for texto, fuente in celdas
+            for palabra in (texto.split() or [""]))
+        + padding
+        for celdas in textos
+    ]
+
+
+def _texto_plano(columna: ColumnaExportacion, valor: object) -> str:
+    return unescape(_texto_celda(columna, valor))
+
+
+def _indice_etiqueta(columnas: list[ColumnaExportacion], totales: dict) -> int:
+    return next((i for i, c in enumerate(columnas) if c.clave not in totales), 0)
 
 
 def _texto_celda(columna: ColumnaExportacion, valor: object) -> str:
@@ -127,7 +184,7 @@ def construir_pdf(
             for columna in columnas
         ])
     if totales is not None:
-        indice_etiqueta = next((i for i, c in enumerate(columnas) if c.clave not in totales), 0)
+        indice_etiqueta = _indice_etiqueta(columnas, totales)
         linea = []
         for indice, columna in enumerate(columnas):
             if indice == indice_etiqueta:
@@ -139,7 +196,7 @@ def construir_pdf(
                 linea.append(Paragraph("", estilo_total))
         datos.append(linea)
 
-    tabla = Table(datos, colWidths=_anchos(columnas, disponible), repeatRows=1)
+    tabla = Table(datos, colWidths=_anchos(columnas, disponible, filas, totales), repeatRows=1)
     estilos = [
         ("BACKGROUND", (0, 0), (-1, 0), COLOR_PRIMARIO),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
