@@ -69,6 +69,74 @@
         "3010"
       ],
       "port": 3010
+    },
+    {
+      "name": "contbill-backend",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "CORS_ORIGINS=http://localhost:3013",
+        "/Users/gabrieltates/Desktop/injoe-contbill-v2/.venv/bin/python",
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--port",
+        "8013",
+        "--reload",
+        "--app-dir",
+        "/Users/gabrieltates/Desktop/injoe-contbill-v2/backend"
+      ],
+      "cwd": "/Users/gabrieltates/Desktop/injoe-contbill-v2/backend",
+      "port": 8013
+    },
+    {
+      "name": "contbill-frontend",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "NEXT_PUBLIC_API_URL=http://localhost:8013/api/v1",
+        "npx",
+        "--prefix",
+        "/Users/gabrieltates/Desktop/injoe-contbill-v2/frontend",
+        "next",
+        "dev",
+        "/Users/gabrieltates/Desktop/injoe-contbill-v2/frontend",
+        "-p",
+        "3013"
+      ],
+      "port": 3013
+    },
+    {
+      "name": "contbill-backend-qa",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "CORS_ORIGINS=http://localhost:3015",
+        "/Users/gabrieltates/Desktop/injoe-contbill-v2/.venv/bin/python",
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--port",
+        "8015",
+        "--reload",
+        "--app-dir",
+        "/Users/gabrieltates/Desktop/injoe-contbill-v2/backend"
+      ],
+      "cwd": "/Users/gabrieltates/Desktop/injoe-contbill-v2/backend",
+      "port": 8015,
+      "autoPort": false
+    },
+    {
+      "name": "contbill-frontend-qa",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "NEXT_PUBLIC_API_URL=http://localhost:8015/api/v1",
+        "npx",
+        "next",
+        "dev",
+        "-p",
+        "3015"
+      ],
+      "port": 3015,
+      "autoPort": false,
+      "cwd": "/Users/gabrieltates/Desktop/injoe-contbill-v2/frontend"
     }
   ]
 }
