@@ -36,6 +36,7 @@ from app.modules.inventario.application.use_cases.productos import (
     ActualizarProductoUseCase,
     CrearProductoUseCase,
     EliminarProductoUseCase,
+    ExportarProductosUseCase,
     ListarProductosUseCase,
     ObtenerProductoUseCase,
 )
@@ -177,6 +178,12 @@ async def get_listar_productos_use_case(
     producto_repository: Annotated[SqlAlchemyProductoRepository, Depends(get_producto_repository)],
 ) -> ListarProductosUseCase:
     return ListarProductosUseCase(producto_repository)
+
+
+async def get_exportar_productos_use_case(
+    producto_repository: Annotated[SqlAlchemyProductoRepository, Depends(get_producto_repository)],
+) -> ExportarProductosUseCase:
+    return ExportarProductosUseCase(producto_repository)
 
 
 async def get_listar_alertas_use_case(

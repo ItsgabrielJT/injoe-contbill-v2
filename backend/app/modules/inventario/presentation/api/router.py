@@ -3,6 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
+from app.modules.acceso.presentation.api.dependencies import get_payload_autenticado
 from app.modules.inventario.application.dto import ContextoTenant
 from app.modules.inventario.application.use_cases.bodegas import (
     ActualizarBodegaUseCase,
@@ -34,6 +35,7 @@ from app.modules.inventario.application.use_cases.productos import (
     ActualizarProductoUseCase,
     CrearProductoUseCase,
     EliminarProductoUseCase,
+    ExportarProductosUseCase,
     ListarProductosUseCase,
     ObtenerProductoUseCase,
 )
@@ -48,6 +50,7 @@ from app.modules.inventario.presentation.api.dependencies import (
     get_eliminar_bodega_use_case,
     get_eliminar_categoria_use_case,
     get_eliminar_producto_use_case,
+    get_exportar_productos_use_case,
     get_listar_alertas_use_case,
     get_listar_bodegas_use_case,
     get_listar_categorias_use_case,
@@ -97,6 +100,9 @@ from app.modules.inventario.presentation.api.schemas import (
     paginas,
 )
 
+from app.modules.inventario.presentation.api.exportacion import COLUMNAS_PRODUCTOS, resumen_filtros
+from app.shared.application.exportacion import LIMITE_FILAS_EXPORTACION
+from app.shared.infrastructure.exportacion.respuesta import FormatoExportacionListado, respuesta_listado
 from app.shared.infrastructure.filtros.dependencias import parametro_filtros
 from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
@@ -297,6 +303,35 @@ async def reporte_productos(
         "pages": paginas(total, size),
         "message": "Reporte de productos obtenido",
     }
+
+
+@productos_router.get("/exportar", response_model=None)
+async def exportar_productos(
+    tenant: Annotated[ContextoTenant, Depends(get_tenant)],
+    payload: Annotated[dict, Depends(get_payload_autenticado)],
+    use_case: Annotated[ExportarProductosUseCase, Depends(get_exportar_productos_use_case)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
+    formato: FormatoExportacionListado = Query("xlsx", alias="format"),
+    columns: str | None = Query(None, max_length=500),
+    search: str | None = Query(None),
+    categoria_id: int | None = Query(None),
+    activo: bool | None = Query(None),
+    aplica_inventario: bool | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
+) -> Response:
+    query = listar_productos_query(
+        1, LIMITE_FILAS_EXPORTACION, search, categoria_id, activo, aplica_inventario, condiciones, sort
+    )
+    datos = await use_case.execute(query, tenant, int(payload["sub"]))
+    return respuesta_listado(
+        titulo="PRODUCTOS",
+        nombre_archivo="productos",
+        formato=formato,
+        datos=datos,
+        disponibles=COLUMNAS_PRODUCTOS,
+        columnas=columns,
+        filtros=resumen_filtros(search, categoria_id, activo, aplica_inventario, condiciones),
+    )
 
 
 @productos_router.get("/{producto_id}", response_model=ProductoDataResponse)

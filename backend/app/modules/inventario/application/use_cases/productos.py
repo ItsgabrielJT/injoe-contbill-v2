@@ -1,3 +1,4 @@
+from dataclasses import replace
 from decimal import Decimal
 
 from app.modules.inventario.application.dto import (
@@ -27,6 +28,11 @@ from app.modules.inventario.domain.entities import (
     nombre_valido,
     precio_valido,
     stock_minimo_valido,
+)
+from app.shared.application.exportacion import (
+    LIMITE_FILAS_EXPORTACION,
+    DatosListadoExportacion,
+    ExportacionDemasiadasFilas,
 )
 from app.modules.inventario.domain.exceptions import (
     BodegaInactiva,
@@ -276,6 +282,45 @@ class ObtenerProductoUseCase:
         if producto is None:
             raise ProductoNoEncontrado()
         return producto
+
+
+def fila_producto(producto: Producto) -> dict:
+    return {
+        "codigo": producto.codigo,
+        "codigo_barras": producto.codigo_barras,
+        "nombre": producto.nombre,
+        "descripcion": producto.descripcion,
+        "categoria": producto.categoria_nombre,
+        "precio_venta": producto.precio_venta,
+        "tipo_impuesto": getattr(producto.tipo_impuesto, "value", producto.tipo_impuesto),
+        "aplica_iva": producto.aplica_iva,
+        "aplica_inventario": producto.aplica_inventario,
+        "stock_minimo": producto.stock_minimo,
+        "stock_total": producto.stock_total,
+        "unidad_medida": producto.unidad_medida,
+        "peso": producto.peso,
+        "activo": producto.activo,
+        "creado_en": producto.creado_en,
+    }
+
+
+class ExportarProductosUseCase:
+    """Mismas condiciones, orden y alcance de tenant que el listado; sin paginar, con tope de filas."""
+
+    def __init__(self, producto_repository: ProductoRepository) -> None:
+        self.producto_repository = producto_repository
+
+    async def execute(
+        self, query: ListarProductosQuery, tenant: ContextoTenant, usuario_id: int | None
+    ) -> DatosListadoExportacion:
+        pagina = replace(query, page=1, size=LIMITE_FILAS_EXPORTACION + 1)
+        productos, total = await self.producto_repository.listar(tenant.empresa_id, tenant.punto_emision_id, pagina)
+        if total > LIMITE_FILAS_EXPORTACION:
+            raise ExportacionDemasiadasFilas(total)
+        empresa, ruc, usuario = await self.producto_repository.datos_encabezado(tenant.empresa_id, usuario_id)
+        return DatosListadoExportacion(
+            filas=[fila_producto(producto) for producto in productos], empresa=empresa, ruc=ruc, usuario=usuario
+        )
 
 
 class ListarProductosUseCase:

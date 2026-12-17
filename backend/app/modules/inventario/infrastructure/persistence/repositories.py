@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.modules.identidad.infrastructure.persistence.models import EmpresaModel, UsuarioModel
 from app.modules.inventario.application.dto import (
     ListarCatalogoQuery,
     ListarMovimientosQuery,
@@ -384,6 +385,17 @@ class SqlAlchemyProductoRepository:
         models = list((await self.session.execute(stmt)).scalars().all())
         stocks = await self._stock_map([model.id for model in models])
         return [_producto(model, stocks.get(model.id, Decimal("0"))) for model in models], total
+
+    async def datos_encabezado(self, empresa_id: int, usuario_id: int | None) -> tuple[str, str | None, str | None]:
+        empresa = (
+            await self.session.execute(select(EmpresaModel.nombre, EmpresaModel.ruc).where(EmpresaModel.id == empresa_id))
+        ).first()
+        usuario = None
+        if usuario_id is not None:
+            usuario = (
+                await self.session.execute(select(UsuarioModel.nombre_completo).where(UsuarioModel.id == usuario_id))
+            ).scalar_one_or_none()
+        return (empresa[0] if empresa else "", empresa[1] if empresa else None, usuario)
 
     async def totales(
         self, empresa_id: int, punto_emision_id: int, query: ListarProductosQuery
