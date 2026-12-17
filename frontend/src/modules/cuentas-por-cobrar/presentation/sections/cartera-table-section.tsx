@@ -1,0 +1,367 @@
+"use client";
+
+import { useCallback } from "react";
+import {
+  DataTable,
+  type AsyncSelectFilterDef,
+  type DataTableColumn,
+  type DataTableQueryParams,
+  type FilterDef,
+  type PageResult,
+} from "@/shared/components/data-table";
+import type { AdvancedFilterField } from "@/shared/components/data-table/advanced-filter/types";
+import { DocumentStatusChip } from "@/shared/components/document-status-chip";
+import { formatearDinero, formatearFecha } from "@/shared/lib/formato";
+import type {
+  CarteraCxc,
+  ClienteCxc,
+  ConsultaCarteraCxc,
+  CuotaCxc,
+  DocumentoRefCxc,
+  EstadoCxc,
+} from "../../domain/entities";
+import { CARTERA_OPCIONES, ESTADO_OPCIONES, TIPO_DOCUMENTO_OPCIONES, carteraInfo, estadoInfo } from "../../domain/status";
+import { CXC_KEY } from "../../domain/query-keys";
+import { CXC_EXPORTAR_ENDPOINT, cuentasPorCobrarApi } from "../../infrastructure/cuentas-por-cobrar-api";
+
+const TEXTO_VACIO = "—";
+
+const clienteFilter: AsyncSelectFilterDef<ClienteCxc> = {
+  type: "async-select",
+  key: "cliente_id",
+  label: "CLIENTE",
+  fetcher: (search) => cuentasPorCobrarApi.buscarClientes(search),
+  getValue: (cliente) => cliente.id,
+  getLabel: (cliente) => `${cliente.identificacion} · ${cliente.nombre}`,
+  queryKey: [CXC_KEY, "filtro-clientes"],
+  placeholder: "BUSCAR CLIENTE (3+ CARACTERES)…",
+};
+
+const FILTROS: FilterDef[] = [
+  { type: "select", key: "estado", label: "ESTADO", options: ESTADO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { type: "select", key: "cartera", label: "CARTERA", options: CARTERA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  clienteFilter,
+  { type: "date", key: "emision_desde", label: "EMISIÓN DESDE" },
+  { type: "date", key: "emision_hasta", label: "EMISIÓN HASTA" },
+  { type: "date", key: "vence_desde", label: "VENCE DESDE" },
+  { type: "date", key: "vence_hasta", label: "VENCE HASTA" },
+  { type: "boolean", key: "solo_vencidas", label: "SOLO VENCIDAS", trueLabel: "SÍ", falseLabel: "NO" },
+];
+
+/** Campos del filtro avanzado: claves = lista blanca del backend (cuentas_por_cobrar). */
+const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
+  { key: "nombre", label: "NOMBRE", type: "text" },
+  { key: "identificacion", label: "IDENTIFICACIÓN", type: "text" },
+  { key: "numero_documento", label: "NÚMERO", type: "text" },
+  { key: "tipo_documento", label: "TIPO DCTO.", type: "enum", options: TIPO_DOCUMENTO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "estado", label: "ESTADO", type: "enum", options: ESTADO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "cartera", label: "CARTERA", type: "enum", options: CARTERA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "numero_cuota", label: "# CUOTA", type: "number" },
+  { key: "fecha_emision", label: "FECHA EMISIÓN", type: "date" },
+  { key: "fecha_vencimiento", label: "FECHA VENCE", type: "date" },
+  { key: "dias", label: "DÍAS", type: "number" },
+  { key: "monto", label: "$ CUOTA", type: "number" },
+  { key: "pagado", label: "$ PAGADO", type: "number" },
+  { key: "saldo", label: "$ SALDO", type: "number" },
+  { key: "pendiente", label: "$ PENDIENTE", type: "number" },
+  { key: "total_documento", label: "TOTAL DOCTO", type: "number" },
+  { key: "cliente_id", label: "CÓD.", type: "number" },
+];
+
+function textoOpcional(valor: string | null | undefined): string {
+  return valor ? valor : TEXTO_VACIO;
+}
+
+function textoFecha(valor: string | null | undefined): string {
+  return formatearFecha(valor) || TEXTO_VACIO;
+}
+
+function parseTexto(valor: string | number | undefined): string | undefined {
+  return typeof valor === "string" && valor !== "" ? valor : undefined;
+}
+
+function parseEntero(valor: string | number | undefined): number | undefined {
+  if (typeof valor !== "string" || valor === "") return undefined;
+  const numero = Number(valor);
+  return Number.isInteger(numero) && numero > 0 ? numero : undefined;
+}
+
+function parseOpcion<T extends string>(valor: string | number | undefined, opciones: readonly { value: T }[]): T | undefined {
+  return opciones.find((opcion) => opcion.value === valor)?.value;
+}
+
+/** Convierte los parámetros de la tabla (URL) en la consulta tipada del API. */
+function aConsulta(params: DataTableQueryParams): ConsultaCarteraCxc {
+  return {
+    page: params.page,
+    size: params.size,
+    search: params.search,
+    sort: params.sort,
+    filters: parseTexto(params.filters),
+    clienteId: parseEntero(params.cliente_id),
+    cartera: parseOpcion<CarteraCxc>(params.cartera, CARTERA_OPCIONES),
+    estado: parseOpcion<EstadoCxc>(params.estado, ESTADO_OPCIONES),
+    emisionDesde: parseTexto(params.emision_desde),
+    emisionHasta: parseTexto(params.emision_hasta),
+    venceDesde: parseTexto(params.vence_desde),
+    venceHasta: parseTexto(params.vence_hasta),
+    soloVencidas: params.solo_vencidas === "true" ? true : undefined,
+  };
+}
+
+/** Monto de pie: lee el total del conjunto filtrado (no de la página). */
+function pieMonto(valor: number | undefined) {
+  return <span className="block text-right font-semibold tabular-nums whitespace-nowrap">{formatearDinero(valor ?? 0)}</span>;
+}
+
+function celdaMonto(valor: number | null) {
+  const texto = valor === null ? TEXTO_VACIO : formatearDinero(valor);
+  return <span className="block text-right tabular-nums whitespace-nowrap">{texto}</span>;
+}
+
+function celdaTexto(valor: string | null | undefined) {
+  return <span className="whitespace-nowrap">{textoOpcional(valor)}</span>;
+}
+
+interface CarteraTableSectionProps {
+  onAbrirDocumento: (ref: DocumentoRefCxc) => void;
+}
+
+/** Columnas de CARTERA en el orden de la spec. El detalle se abre con la fila o con NÚMERO. */
+function columnasCartera(onAbrirDocumento: (ref: DocumentoRefCxc) => void): DataTableColumn<CuotaCxc>[] {
+  return [
+    {
+      id: "nombre",
+      accessorFn: (row) => row.nombre,
+      header: "NOMBRE",
+      meta: {
+        label: "NOMBRE",
+        exportKey: "nombre",
+        hideable: false,
+        footer: () => <span className="font-semibold whitespace-nowrap">TOTALES</span>,
+      },
+      cell: ({ row }) => <span className="whitespace-nowrap uppercase">{row.original.nombre}</span>,
+    },
+    {
+      id: "telefono",
+      accessorFn: (row) => row.telefono ?? "",
+      header: "TELÉFONO",
+      enableSorting: false,
+      meta: { label: "TELÉFONO", exportKey: "telefono" },
+      cell: ({ row }) => celdaTexto(row.original.telefono),
+    },
+    {
+      id: "correo",
+      accessorFn: (row) => row.correo ?? "",
+      header: "E-MAIL",
+      enableSorting: false,
+      meta: { label: "E-MAIL", exportKey: "correo" },
+      cell: ({ row }) => celdaTexto(row.original.correo),
+    },
+    {
+      id: "tipo_identificacion",
+      accessorFn: (row) => row.tipoIdentificacion,
+      header: "TIPO ID.",
+      enableSorting: false,
+      meta: { label: "TIPO ID.", exportKey: "tipo_identificacion" },
+      cell: ({ row }) => celdaTexto(row.original.tipoIdentificacion),
+    },
+    {
+      id: "identificacion",
+      accessorFn: (row) => row.identificacion,
+      header: "IDENTIFICACIÓN",
+      meta: { label: "IDENTIFICACIÓN", exportKey: "identificacion" },
+      cell: ({ row }) => celdaTexto(row.original.identificacion),
+    },
+    {
+      id: "tipo_documento",
+      accessorFn: (row) => row.tipoDocumento,
+      header: "TIPO DCTO.",
+      meta: { label: "TIPO DCTO.", exportKey: "tipo_documento" },
+      cell: ({ row }) => celdaTexto(row.original.tipoDocumento),
+    },
+    {
+      id: "numero_documento",
+      accessorFn: (row) => row.numeroDocumento ?? "",
+      header: "NÚMERO",
+      meta: { label: "NÚMERO", exportKey: "numero_documento", hideable: false },
+      cell: ({ row }) => (
+        <button
+          type="button"
+          className="doc-link whitespace-nowrap"
+          onClick={(event) => {
+            event.stopPropagation();
+            onAbrirDocumento({ tipo: row.original.tipoDocumento, id: row.original.documentoId });
+          }}
+        >
+          {textoOpcional(row.original.numeroDocumento)}
+        </button>
+      ),
+    },
+    {
+      id: "fecha_emision",
+      accessorFn: (row) => row.fechaEmision,
+      header: "FECHA EMISIÓN",
+      meta: { label: "FECHA EMISIÓN", exportKey: "fecha_emision" },
+      cell: ({ row }) => <span className="whitespace-nowrap">{textoFecha(row.original.fechaEmision)}</span>,
+    },
+    {
+      id: "numero_cuota",
+      accessorFn: (row) => row.numeroCuota,
+      header: "# CUOTA",
+      meta: { label: "# CUOTA", exportKey: "numero_cuota" },
+      cell: ({ row }) => <span className="tabular-nums">{row.original.numeroCuota}</span>,
+    },
+    {
+      id: "fecha_vencimiento",
+      accessorFn: (row) => row.fechaVencimiento,
+      header: "FECHA VENCE",
+      meta: { label: "FECHA VENCE", exportKey: "fecha_vencimiento" },
+      cell: ({ row }) => <span className="whitespace-nowrap">{textoFecha(row.original.fechaVencimiento)}</span>,
+    },
+    {
+      id: "dias",
+      accessorFn: (row) => row.dias ?? -1,
+      header: "DÍAS",
+      meta: { label: "DÍAS", exportKey: "dias" },
+      cell: ({ row }) => <span className="tabular-nums">{row.original.dias ?? TEXTO_VACIO}</span>,
+    },
+    {
+      id: "cartera",
+      accessorFn: (row) => row.cartera,
+      header: "CARTERA",
+      meta: { label: "CARTERA", exportKey: "cartera" },
+      cell: ({ row }) => {
+        const info = carteraInfo(row.original.cartera);
+        return <DocumentStatusChip tone={info.tone} label={info.label} />;
+      },
+    },
+    {
+      id: "monto",
+      accessorFn: (row) => row.monto,
+      header: "$ CUOTA",
+      meta: {
+        label: "$ CUOTA",
+        exportKey: "monto",
+        footer: (summary) => pieMonto(summary?.cuota),
+      },
+      cell: ({ row }) => celdaMonto(row.original.monto),
+    },
+    {
+      id: "pagado",
+      accessorFn: (row) => row.pagado,
+      header: "$ PAGADO",
+      meta: {
+        label: "$ PAGADO",
+        exportKey: "pagado",
+        footer: (summary) => pieMonto(summary?.pagado),
+      },
+      cell: ({ row }) => celdaMonto(row.original.pagado),
+    },
+    {
+      id: "retencion",
+      accessorFn: (row) => row.retencion,
+      header: "$ RETENCIÓN",
+      enableSorting: false,
+      meta: {
+        label: "$ RETENCIÓN",
+        exportKey: "retencion",
+        footer: (summary) => pieMonto(summary?.retencion),
+      },
+      cell: ({ row }) => celdaMonto(row.original.retencion),
+    },
+    {
+      id: "saldo",
+      accessorFn: (row) => row.saldo,
+      header: "$ SALDO",
+      meta: {
+        label: "$ SALDO",
+        exportKey: "saldo",
+        footer: (summary) => pieMonto(summary?.saldo),
+      },
+      cell: ({ row }) => celdaMonto(row.original.saldo),
+    },
+    {
+      id: "pendiente",
+      accessorFn: (row) => row.pendiente,
+      header: "$ PENDIENTE",
+      meta: {
+        label: "$ PENDIENTE",
+        exportKey: "pendiente",
+        footer: (summary) => pieMonto(summary?.pendiente),
+      },
+      cell: ({ row }) => celdaMonto(row.original.pendiente),
+    },
+    {
+      id: "cliente_id",
+      accessorFn: (row) => row.clienteId,
+      header: "CÓD.",
+      meta: { label: "CÓD.", exportKey: "cliente_id" },
+      cell: ({ row }) => <span className="tabular-nums">{row.original.clienteId}</span>,
+    },
+    {
+      id: "total_documento",
+      accessorFn: (row) => row.totalDocumento ?? 0,
+      header: "TOTAL DOCTO",
+      meta: { label: "TOTAL DOCTO", exportKey: "total_documento" },
+      cell: ({ row }) => celdaMonto(row.original.totalDocumento),
+    },
+    {
+      id: "estado",
+      accessorFn: (row) => row.estado,
+      header: "ESTADO",
+      meta: { label: "ESTADO", exportKey: "estado" },
+      cell: ({ row }) => {
+        const info = estadoInfo(row.original.estado);
+        return <DocumentStatusChip tone={info.tone} label={info.label} />;
+      },
+    },
+  ];
+}
+
+/** Pestaña CARTERA: listado por cuota con filtros rápidos, avanzado, orden, columnas, export y pie de totales. */
+export function CarteraTableSection({ onAbrirDocumento }: Readonly<CarteraTableSectionProps>) {
+  const columnas = columnasCartera(onAbrirDocumento);
+  const abrirDesdeFila = useCallback(
+    (fila: CuotaCxc) => onAbrirDocumento({ tipo: fila.tipoDocumento, id: fila.documentoId }),
+    [onAbrirDocumento],
+  );
+
+  const obtenerCartera = useCallback(
+    async (params: DataTableQueryParams): Promise<PageResult<CuotaCxc>> => {
+      const listado = await cuentasPorCobrarApi.listarCartera(aConsulta(params));
+      return {
+        items: listado.items,
+        total: listado.total,
+        page: listado.page,
+        size: listado.size,
+        summary: {
+          cuota: listado.totales.cuota,
+          pagado: listado.totales.pagado,
+          retencion: listado.totales.retencion,
+          saldo: listado.totales.saldo,
+          pendiente: listado.totales.pendiente,
+        },
+      };
+    },
+    [],
+  );
+
+  return (
+    <DataTable<CuotaCxc>
+      tableId="cuentas-por-cobrar-cartera"
+      columns={columnas}
+      filters={FILTROS}
+      advancedFilter={{ fields: CAMPOS_AVANZADOS }}
+      queryKey={[CXC_KEY, "cartera"]}
+      fetcher={obtenerCartera}
+      exportConfig={{ endpoint: CXC_EXPORTAR_ENDPOINT, formatParam: "formato" }}
+      getRowId={(row) => String(row.id)}
+      uppercaseSearch
+      searchPlaceholder="BUSCAR POR NOMBRE, IDENTIFICACIÓN O NÚMERO"
+      onRowClick={abrirDesdeFila}
+      emptyTitle="SIN CUENTAS POR COBRAR"
+      emptyDescription="NO HAY CUOTAS QUE COINCIDAN CON LA BÚSQUEDA O LOS FILTROS."
+    />
+  );
+}

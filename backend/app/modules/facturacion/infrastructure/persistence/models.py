@@ -79,6 +79,13 @@ class FacturaModel(Base):
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0, nullable=False)
     notas: Mapped[str | None] = mapped_column(Text)
     terminos: Mapped[str | None] = mapped_column(Text)
+    tipo_credito_id: Mapped[int | None] = mapped_column(Integer)
+    cuentas_cobrar_generadas_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error_cuentas_cobrar: Mapped[str | None] = mapped_column(Text)
+    error_inventario: Mapped[str | None] = mapped_column(Text)
+    motivo_anulacion: Mapped[str | None] = mapped_column(String(255))
+    anulado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    anulado_por: Mapped[int | None] = mapped_column(Integer)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     actualizado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), onupdate=func.now())
 

@@ -83,6 +83,18 @@ class FormaPago:
     activo: bool
 
 
+@dataclass(frozen=True)
+class TipoCredito:
+    """Tipo de crédito de la factura (catálogo tipos_credito): cuotas y periodicidad."""
+
+    id: int
+    nombre: str
+    cuotas: int
+    periodicidad: str
+    aplica_venta: bool
+    activo: bool
+
+
 @dataclass
 class FacturaItem:
     id: int | None
@@ -155,6 +167,13 @@ class Factura:
     items: list[FacturaItem] = field(default_factory=list)
     creado_en: datetime | None = None
     actualizado_en: datetime | None = None
+    tipo_credito_id: int | None = None
+    cuentas_cobrar_generadas_en: datetime | None = None
+    error_cuentas_cobrar: str | None = None
+    error_inventario: str | None = None
+    motivo_anulacion: str | None = None
+    anulado_en: datetime | None = None
+    anulado_por: int | None = None
 
     @property
     def subtotal(self) -> Decimal:

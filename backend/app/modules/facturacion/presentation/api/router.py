@@ -12,12 +12,16 @@ from app.modules.facturacion.application.use_cases.gestionar_facturas import (
     EstadisticasFacturaUseCase,
     GuardarFacturaUseCase,
     ListarFacturasUseCase,
+    ObtenerDetalleFacturaUseCase,
     ObtenerFacturaUseCase,
+    ReintentarAutomaticosUseCase,
+    VistaPreviaCronogramaUseCase,
 )
 from app.modules.facturacion.domain.entities import EstadoFactura
 from app.modules.facturacion.infrastructure.persistence.repositories import SqlAlchemyFacturaRepository
 from app.modules.facturacion.presentation.api.dependencies import (
     get_cancelar,
+    get_detalle,
     get_eliminar,
     get_enviar,
     get_estadisticas,
@@ -25,13 +29,20 @@ from app.modules.facturacion.presentation.api.dependencies import (
     get_guardar,
     get_listar,
     get_obtener,
+    get_reintentar_automaticos,
     get_tenant,
+    get_vista_previa_cronograma,
 )
 from app.modules.facturacion.presentation.api.schemas import (
+    CancelarFacturaRequest,
+    CronogramaDataResponse,
+    CronogramaFacturaResponse,
     EstadisticasDataResponse,
     EstadisticasFacturaResponse,
     FacturaCreateRequest,
     FacturaDataResponse,
+    FacturaDetalleDataResponse,
+    FacturaDetalleResponse,
     FacturaListResponse,
     FacturaResponse,
     FacturaTotalesResponse,
@@ -39,6 +50,9 @@ from app.modules.facturacion.presentation.api.schemas import (
     FormaPagoSriResponse,
     listar_facturas_query,
 )
+
+from app.shared.infrastructure.filtros.dependencias import parametro_filtros
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 facturas_router = APIRouter(prefix="/facturas", tags=["facturación"])
 formas_pago_router = APIRouter(prefix="/formas-pago", tags=["facturación"])
@@ -49,6 +63,7 @@ formas_pago_sri_router = APIRouter(prefix="/formas-pago-sri", tags=["facturació
 async def listar_facturas(
     tenant: Annotated[ContextoTenant, Depends(get_tenant)],
     use_case: Annotated[ListarFacturasUseCase, Depends(get_listar)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=1000),
     search: str | None = Query(None),
@@ -56,8 +71,11 @@ async def listar_facturas(
     cliente_id: int | None = Query(None),
     fecha_desde: date | None = Query(None),
     fecha_hasta: date | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
 ) -> FacturaListResponse:
-    query = listar_facturas_query(page, size, search, estado, cliente_id, fecha_desde, fecha_hasta)
+    query = listar_facturas_query(
+        page, size, search, estado, cliente_id, fecha_desde, fecha_hasta, condiciones, sort
+    )
     facturas, total = await use_case.execute(query, tenant)
     totales = await use_case.totales(query, tenant)
     pages = (total + size - 1) // size if size else 1
@@ -84,14 +102,28 @@ async def estadisticas_facturas(
     return EstadisticasDataResponse(data=EstadisticasFacturaResponse.from_domain(data))
 
 
-@facturas_router.get("/{factura_id}", response_model=FacturaDataResponse)
+@facturas_router.post("/cronograma-vista-previa", response_model=CronogramaDataResponse)
+async def cronograma_vista_previa(
+    request: FacturaCreateRequest,
+    tenant: Annotated[ContextoTenant, Depends(get_tenant)],
+    use_case: Annotated[VistaPreviaCronogramaUseCase, Depends(get_vista_previa_cronograma)],
+) -> CronogramaDataResponse:
+    cronograma = await use_case.execute(request.to_command(), tenant)
+    return CronogramaDataResponse(
+        data=CronogramaFacturaResponse.from_domain(cronograma), message="Cronograma de cuotas"
+    )
+
+
+@facturas_router.get("/{factura_id}", response_model=FacturaDetalleDataResponse)
 async def obtener_factura(
     factura_id: int,
     tenant: Annotated[ContextoTenant, Depends(get_tenant)],
-    use_case: Annotated[ObtenerFacturaUseCase, Depends(get_obtener)],
-) -> FacturaDataResponse:
-    factura = await use_case.execute(factura_id, tenant)
-    return FacturaDataResponse(data=FacturaResponse.from_domain(factura), message="Factura obtenida")
+    use_case: Annotated[ObtenerDetalleFacturaUseCase, Depends(get_detalle)],
+) -> FacturaDetalleDataResponse:
+    factura, detalle = await use_case.execute(factura_id, tenant)
+    return FacturaDetalleDataResponse(
+        data=FacturaDetalleResponse.from_detalle(factura, detalle), message="Factura obtenida"
+    )
 
 
 @facturas_router.post("/", response_model=FacturaDataResponse, status_code=status.HTTP_201_CREATED)
@@ -128,11 +160,22 @@ async def eliminar_factura(
 @facturas_router.post("/{factura_id}/cancelar", response_model=FacturaDataResponse)
 async def cancelar_factura(
     factura_id: int,
+    request: CancelarFacturaRequest,
     tenant: Annotated[ContextoTenant, Depends(get_tenant)],
     use_case: Annotated[CancelarFacturaUseCase, Depends(get_cancelar)],
 ) -> FacturaDataResponse:
-    factura = await use_case.execute(factura_id, tenant)
+    factura = await use_case.execute(factura_id, tenant, request.motivo)
     return FacturaDataResponse(data=FacturaResponse.from_domain(factura), message="Factura cancelada")
+
+
+@facturas_router.post("/{factura_id}/reintentar-automaticos", response_model=FacturaDataResponse)
+async def reintentar_automaticos(
+    factura_id: int,
+    tenant: Annotated[ContextoTenant, Depends(get_tenant)],
+    use_case: Annotated[ReintentarAutomaticosUseCase, Depends(get_reintentar_automaticos)],
+) -> FacturaDataResponse:
+    factura = await use_case.execute(factura_id, tenant)
+    return FacturaDataResponse(data=FacturaResponse.from_domain(factura), message="Pasos automáticos reintentados")
 
 
 @facturas_router.post("/{factura_id}/enviar-sri", response_model=FacturaDataResponse)

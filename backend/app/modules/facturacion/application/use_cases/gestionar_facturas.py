@@ -3,9 +3,15 @@ from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.modules.facturacion.application.dto import (
     ContextoTenant,
+    CronogramaCuota,
+    CronogramaFactura,
+    DetalleFactura,
     EstadisticasFactura,
+    MovimientoFactura,
     GuardarFacturaCommand,
     ItemFacturaCommand,
     ListarFacturasQuery,
@@ -15,9 +21,10 @@ from app.modules.facturacion.domain.entities import (
     EstadoFactura,
     Factura,
     FacturaItem,
+    TipoCredito,
     TipoReceptor,
+    ahora_sri,
     alinear_fecha_emision_sri,
-    dinero,
     hoy_sri,
 )
 from app.modules.facturacion.domain.exceptions import (
@@ -29,6 +36,11 @@ from app.modules.facturacion.domain.exceptions import (
     FacturaSinItems,
     FacturaYaCancelada,
     ReceptorInvalido,
+    TipoCreditoInvalido,
+)
+from app.modules.facturacion.infrastructure.automaticos_adapter import (
+    CuentasPorCobrarFacturaAdaptador,
+    InventarioFacturaAdaptador,
 )
 from app.modules.facturacion.infrastructure.persistence.repositories import SqlAlchemyFacturaRepository
 from app.modules.facturacion.infrastructure.pdf_email import enviar_correo_factura, generar_pdf_factura
@@ -50,6 +62,9 @@ from app.modules.inventario.infrastructure.persistence.repositories import (
     SqlAlchemyMovimientoRepository,
     SqlAlchemyProductoRepository,
 )
+from app.shared.application.trazabilidad import OrigenDocumento
+from app.shared.application.trazabilidad import descripcion as descripcion_trazabilidad
+from app.shared.domain.cuotas import MENSUAL, construir_cronograma
 def _items_desde_comando(items: list[ItemFacturaCommand]) -> list[FacturaItem]:
     resultado = []
     for item in items:
@@ -84,18 +99,6 @@ def _nombre_cliente(factura: Factura) -> str:
     if factura.tipo_receptor == TipoReceptor.CONSUMIDOR_FINAL:
         return "CONSUMIDOR FINAL"
     return factura.cliente_nombres or "Cliente"
-
-
-def _nota_salida_factura(factura: Factura) -> str:
-    fecha = ""
-    if factura.fecha_autorizacion:
-        fecha = factura.fecha_autorizacion.strftime("%Y-%m-%d")
-    elif factura.fecha_emision:
-        fecha = factura.fecha_emision.isoformat()
-    return (
-        f"Factura: {factura.numero}, Cliente: {_nombre_cliente(factura)}, "
-        f"Total: ${dinero(factura.total)}, Fecha autorización: {fecha}"
-    )
 
 
 async def _codigo_lote(movimiento_repository: SqlAlchemyMovimientoRepository, tenant: ContextoTenant) -> str:
@@ -140,33 +143,32 @@ async def _registrar_salida_factura(
     producto_repository: SqlAlchemyProductoRepository,
     movimiento_repository: SqlAlchemyMovimientoRepository,
     tenant: ContextoTenant,
+    session: AsyncSession,
 ) -> None:
+    """Salida de inventario de la factura autorizada, con origen (factura, cliente, usuario). Idempotente.
+    Solo flush: quien llama confirma. Si falla, lanza y quien llama guarda el error en error_inventario."""
     if factura.estado != EstadoFactura.AUTORIZADA:
         return
-    nota = _nota_salida_factura(factura)
     if await movimiento_repository.existe_por_nota(f"Factura: {factura.numero},", tenant.empresa_id, tenant.punto_emision_id):
+        return  # salida de facturas anteriores a fase 5 (sin origen): ya existe
+    inventario = InventarioFacturaAdaptador(session)
+    if await inventario.tiene_salida(tenant, factura.id):
         return
     por_bodega = await _lineas_salida_factura(factura, producto_repository, tenant)
     for bodega_id, lineas in por_bodega.items():
-        await movimiento_repository.registrar(
-            MovimientoInventario(
-                id=None,
-                empresa_id=tenant.empresa_id,
-                punto_emision_id=tenant.punto_emision_id,
-                codigo=await _codigo_lote(movimiento_repository, tenant),
-                tipo=TipoMovimiento.SALIDA,
-                bodega_id=bodega_id,
-                nota=nota,
-                lineas=lineas,
-            )
-        )
+        await inventario.registrar_salida(tenant, factura, bodega_id, lineas)
 
 
 async def _revertir_salida_factura(
     factura: Factura,
     movimiento_repository: SqlAlchemyMovimientoRepository,
     tenant: ContextoTenant,
+    session: AsyncSession,
+    motivo: str,
 ) -> None:
+    """Reverso de la salida: INGRESO en la misma bodega con motivo y movimiento_reversado_id. Solo flush.
+    Las salidas de facturas anteriores a fase 5 (sin origen, identificadas por su nota) también se revierten."""
+    await InventarioFacturaAdaptador(session).revertir_salida(tenant, factura, motivo)
     nota_reverso = f"Reverso por cancelación de factura {factura.numero}"
     if await movimiento_repository.existe_por_nota(nota_reverso, tenant.empresa_id, tenant.punto_emision_id):
         return
@@ -176,7 +178,7 @@ async def _revertir_salida_factura(
     for movimiento in movimientos:
         if movimiento.tipo != TipoMovimiento.SALIDA or not movimiento.lineas:
             continue
-        await movimiento_repository.registrar(
+        await movimiento_repository.registrar_sin_commit(
             MovimientoInventario(
                 id=None,
                 empresa_id=tenant.empresa_id,
@@ -185,6 +187,15 @@ async def _revertir_salida_factura(
                 tipo=TipoMovimiento.INGRESO,
                 bodega_id=movimiento.bodega_id,
                 nota=nota_reverso,
+                origen_tipo="FACTURA",
+                origen_id=factura.id,
+                origen_numero=factura.numero,
+                origen_fecha=factura.fecha_autorizacion.date() if factura.fecha_autorizacion else factura.fecha_emision,
+                tercero_nombre=factura.cliente_nombres,
+                tercero_identificacion=factura.cliente_identificacion,
+                usuario_id=tenant.usuario_id,
+                motivo=motivo,
+                movimiento_reversado_id=movimiento.id,
                 lineas=[
                     LineaMovimiento(
                         producto_id=linea.producto_id,
@@ -197,6 +208,58 @@ async def _revertir_salida_factura(
                 ],
             )
         )
+
+
+def _mensaje_error(exc: Exception) -> str:
+    return str(getattr(exc, "mensaje", None) or exc or type(exc).__name__).upper()
+
+
+async def _paso_automatico(repository, factura: Factura, campo: str, operacion) -> None:
+    """Paso automático de una factura AUTORIZADA (salida de inventario o CxC).
+    Si falla, la factura sigue AUTORIZADA y el error queda en `campo` para REINTENTAR; si sale bien, limpia el error."""
+    try:
+        await operacion()
+        await repository.actualizar_automaticos(factura.id, factura.empresa_id, factura.punto_emision_id, {campo: None})
+    except Exception as exc:
+        await repository.session.rollback()
+        await repository.actualizar_automaticos(
+            factura.id, factura.empresa_id, factura.punto_emision_id, {campo: _mensaje_error(exc)}
+        )
+
+
+async def _condiciones_credito(repository, factura: Factura) -> tuple[int, str]:
+    """Cuotas y periodicidad: sin tipo de crédito es contado (1 cuota)."""
+    if factura.tipo_credito_id is None:
+        return 1, MENSUAL
+    tipo = await repository.obtener_tipo_credito(factura.tipo_credito_id, factura.empresa_id, factura.punto_emision_id)
+    if tipo is None:
+        raise TipoCreditoInvalido()
+    return tipo.cuotas, tipo.periodicidad
+
+
+async def _generar_cuentas_cobrar(repository, factura: Factura, tenant: ContextoTenant) -> None:
+    """CxC automática: idempotente. Consumidor final no genera CxC. Fecha base: fecha_pago o fecha_emision."""
+    if factura.tipo_receptor == TipoReceptor.CONSUMIDOR_FINAL or not factura.cliente_id:
+        return
+    cuotas, periodicidad = await _condiciones_credito(repository, factura)
+    fecha_base = factura.fecha_pago or factura.fecha_emision
+    await CuentasPorCobrarFacturaAdaptador(repository.session).generar(
+        tenant, factura, cuotas=cuotas, periodicidad=periodicidad, fecha_base=fecha_base
+    )
+    await repository.session.commit()
+
+
+async def _validar_tipo_credito(
+    repository, tipo_receptor: TipoReceptor, tipo_credito_id: int | None, tenant: ContextoTenant
+) -> TipoCredito | None:
+    if tipo_credito_id is None:
+        return None
+    if tipo_receptor == TipoReceptor.CONSUMIDOR_FINAL:
+        raise TipoCreditoInvalido("EL CONSUMIDOR FINAL NO ADMITE TIPO DE CRÉDITO")
+    tipo = await repository.obtener_tipo_credito(tipo_credito_id, tenant.empresa_id, tenant.punto_emision_id)
+    if tipo is None or not tipo.aplica_venta or not tipo.activo:
+        raise TipoCreditoInvalido()
+    return tipo
 
 
 class ListarFacturasUseCase:
@@ -235,6 +298,7 @@ class GuardarFacturaUseCase:
 
     async def execute(self, command: GuardarFacturaCommand, tenant: ContextoTenant) -> Factura:
         _validar_receptor(command.tipo_receptor, command.cliente_id)
+        await _validar_tipo_credito(self.repository, command.tipo_receptor, command.tipo_credito_id, tenant)
         items = _items_desde_comando(command.items)
         if not items:
             raise FacturaSinItems()
@@ -265,6 +329,7 @@ class GuardarFacturaUseCase:
 
         factura.tipo_receptor = command.tipo_receptor
         factura.cliente_id = None if command.tipo_receptor == TipoReceptor.CONSUMIDOR_FINAL else command.cliente_id
+        factura.tipo_credito_id = None if command.tipo_receptor == TipoReceptor.CONSUMIDOR_FINAL else command.tipo_credito_id
         factura.forma_pago_id = command.forma_pago_id
         factura.fecha_emision = command.fecha_emision
         factura.fecha_vencimiento = command.fecha_vencimiento
@@ -367,18 +432,31 @@ async def _autorizar_factura(
     factura.fecha_autorizacion = factura.fecha_autorizacion or datetime.now()
     factura.reason_error = None
     guardada = await repository.guardar(factura)
+    operador = tenant or ContextoTenant(
+        empresa_id=guardada.empresa_id, punto_emision_id=guardada.punto_emision_id, usuario_id=guardada.usuario_id
+    )
     if tenant and producto_repository and movimiento_repository:
-        try:
-            await _registrar_salida_factura(guardada, producto_repository, movimiento_repository, tenant)
-        except Exception:
-            pass
+        await _paso_automatico(
+            repository,
+            guardada,
+            "error_inventario",
+            lambda: _registrar_salida_factura(
+                guardada, producto_repository, movimiento_repository, tenant, repository.session
+            ),
+        )
+    await _paso_automatico(
+        repository,
+        guardada,
+        "error_cuentas_cobrar",
+        lambda: _generar_cuentas_cobrar(repository, guardada, operador),
+    )
     if guardada.tipo_receptor == TipoReceptor.CLIENTE and guardada.cliente_correo:
         try:
             pdf = generar_pdf_factura(guardada, empresa, punto)
             enviar_correo_factura(guardada, guardada.xml_content, pdf, empresa)
         except Exception:
             pass
-    return guardada
+    return await repository.obtener(guardada.id, guardada.empresa_id, guardada.punto_emision_id) or guardada
 
 
 async def _consultar_claves_autorizadas(*claves: str | None) -> tuple[str | None, str | None]:
@@ -545,7 +623,7 @@ class CancelarFacturaUseCase:
         self.repository = repository
         self.movimiento_repository = movimiento_repository
 
-    async def execute(self, factura_id: int, tenant: ContextoTenant) -> Factura:
+    async def execute(self, factura_id: int, tenant: ContextoTenant, motivo: str) -> Factura:
         factura = await self.repository.obtener(factura_id, tenant.empresa_id, tenant.punto_emision_id)
         if factura is None:
             raise FacturaNoEncontrada()
@@ -554,6 +632,162 @@ class CancelarFacturaUseCase:
         if factura.estado == EstadoFactura.ENVIADA:
             raise FacturaNoCancelable("Espere la respuesta del SRI antes de cancelar")
         if factura.estado == EstadoFactura.AUTORIZADA:
-            await _revertir_salida_factura(factura, self.movimiento_repository, tenant)
+            session = self.repository.session
+            cuentas = CuentasPorCobrarFacturaAdaptador(session)
+            if await cuentas.tiene_cobros(tenant, factura.id):
+                raise FacturaNoCancelable("LA FACTURA TIENE COBROS VIGENTES: NO SE PUEDE ANULAR")
+            await _revertir_salida_factura(factura, self.movimiento_repository, tenant, session, motivo)
+            await cuentas.anular(tenant, factura.id)
         factura.estado = EstadoFactura.CANCELADA
+        factura.motivo_anulacion = motivo
+        factura.anulado_en = ahora_sri()
+        factura.anulado_por = tenant.usuario_id
+        # Una sola confirmación: reverso de inventario, cuotas ANULADAS y la factura quedan juntos.
         return await self.repository.guardar(factura)
+
+
+def _movimiento_legado(movimiento, factura: Factura, tipo_texto: str, tipo: str) -> MovimientoFactura:
+    """Movimiento de una factura anterior a fase 5 (sin origen; se identifica por su nota). Solo lectura."""
+    origen = OrigenDocumento(
+        tipo=tipo_texto,
+        id=factura.id,
+        numero=factura.numero,
+        fecha=movimiento.creado_en.date() if movimiento.creado_en else None,
+        tercero_nombre=factura.cliente_nombres,
+        etiqueta_tercero="CLIENTE",
+        usuario_nombre=movimiento.usuario_nombre,
+        motivo=movimiento.motivo,
+    )
+    return MovimientoFactura(
+        id=movimiento.id,
+        codigo=movimiento.codigo,
+        tipo=tipo,
+        bodega_id=movimiento.bodega_id,
+        bodega_nombre=movimiento.bodega_nombre,
+        fecha=origen.fecha,
+        descripcion=descripcion_trazabilidad(origen),
+        usuario_nombre=movimiento.usuario_nombre,
+        motivo=movimiento.motivo,
+        movimiento_reversado_id=movimiento.movimiento_reversado_id,
+        lineas=[(linea.producto_nombre, linea.cantidad) for linea in movimiento.lineas],
+    )
+
+
+class ObtenerDetalleFacturaUseCase:
+    """Factura con sus secciones de rastro: salida, reverso, CxC, cobros aplicados y anulación.
+    Si la factura no tiene salidas con origen, muestra las salidas legadas encontradas por nota (solo lectura)."""
+
+    def __init__(self, repository: SqlAlchemyFacturaRepository, movimiento_repository: SqlAlchemyMovimientoRepository) -> None:
+        self.repository = repository
+        self.movimiento_repository = movimiento_repository
+
+    async def _legadas(self, factura: Factura, tenant: ContextoTenant, nota: str, tipo_texto: str, tipo: str):
+        encontrados = await self.movimiento_repository.listar_por_nota_prefijo(nota, tenant.empresa_id, tenant.punto_emision_id)
+        return [_movimiento_legado(m, factura, tipo_texto, tipo) for m in encontrados]
+
+    async def execute(self, factura_id: int, tenant: ContextoTenant) -> tuple[Factura, DetalleFactura]:
+        factura = await self.repository.obtener(factura_id, tenant.empresa_id, tenant.punto_emision_id)
+        if factura is None:
+            raise FacturaNoEncontrada()
+        session = self.repository.session
+        movimientos = await InventarioFacturaAdaptador(session).movimientos(tenant, factura.id)
+        salida = [m for m in movimientos if m.tipo == "SALIDA" and m.movimiento_reversado_id is None]
+        reverso = [m for m in movimientos if m.movimiento_reversado_id is not None]
+        if not salida:
+            salida = [
+                m for m in await self._legadas(factura, tenant, f"Factura: {factura.numero},", "SALIDA POR FACTURA", "SALIDA")
+                if m.movimiento_reversado_id is None
+            ]
+        if not reverso:
+            reverso = await self._legadas(
+                factura, tenant,
+                f"Reverso por cancelación de factura {factura.numero}",
+                "REVERSO POR ANULACIÓN DE FACTURA", "INGRESO",
+            )
+        cuentas = CuentasPorCobrarFacturaAdaptador(session)
+        detalle = DetalleFactura(
+            salida=salida,
+            reverso=reverso,
+            cuotas=await cuentas.cuotas(tenant, factura.id),
+            cobros=await cuentas.cobros(tenant, factura.id),
+            anulado_por_nombre=(
+                await self.repository.nombre_usuario(factura.anulado_por) if factura.anulado_por else None
+            ),
+        )
+        return factura, detalle
+
+
+class ReintentarAutomaticosUseCase:
+    """REINTENTAR: vuelve a intentar la salida de inventario y/o las CxC que quedaron con error."""
+
+    def __init__(
+        self,
+        repository: SqlAlchemyFacturaRepository,
+        producto_repository: SqlAlchemyProductoRepository,
+        movimiento_repository: SqlAlchemyMovimientoRepository,
+    ) -> None:
+        self.repository = repository
+        self.producto_repository = producto_repository
+        self.movimiento_repository = movimiento_repository
+
+    async def execute(self, factura_id: int, tenant: ContextoTenant) -> Factura:
+        factura = await self.repository.obtener(factura_id, tenant.empresa_id, tenant.punto_emision_id)
+        if factura is None:
+            raise FacturaNoEncontrada()
+        if factura.estado != EstadoFactura.AUTORIZADA:
+            raise FacturaNoEditable("SOLO SE REINTENTAN LOS PASOS DE FACTURAS AUTORIZADAS")
+        if factura.error_inventario:
+            await _paso_automatico(
+                self.repository,
+                factura,
+                "error_inventario",
+                lambda: _registrar_salida_factura(
+                    factura, self.producto_repository, self.movimiento_repository, tenant, self.repository.session
+                ),
+            )
+        if factura.error_cuentas_cobrar:
+            await _paso_automatico(
+                self.repository,
+                factura,
+                "error_cuentas_cobrar",
+                lambda: _generar_cuentas_cobrar(self.repository, factura, tenant),
+            )
+        return await self.repository.obtener(factura.id, tenant.empresa_id, tenant.punto_emision_id) or factura
+
+
+class VistaPreviaCronogramaUseCase:
+    """Cronograma en vivo al registrar: mismo cálculo que al crear las cuotas en la CxC. No guarda nada."""
+
+    def __init__(self, repository: SqlAlchemyFacturaRepository) -> None:
+        self.repository = repository
+
+    async def execute(self, command: GuardarFacturaCommand, tenant: ContextoTenant) -> CronogramaFactura:
+        tipo = await _validar_tipo_credito(self.repository, command.tipo_receptor, command.tipo_credito_id, tenant)
+        tipo_id = tipo.id if tipo else None
+        items = _items_desde_comando(command.items)
+        if not items or command.tipo_receptor == TipoReceptor.CONSUMIDOR_FINAL:
+            return CronogramaFactura(total=Decimal("0"), tipo_credito_id=tipo_id, cuotas=[])
+        factura = Factura(
+            id=None,
+            empresa_id=tenant.empresa_id,
+            punto_emision_id=tenant.punto_emision_id,
+            usuario_id=tenant.usuario_id,
+            numero="",
+            tipo_receptor=command.tipo_receptor,
+            estado=EstadoFactura.BORRADOR,
+            fecha_emision=command.fecha_emision,
+        )
+        factura.items = items
+        factura.recalcular()
+        if factura.total <= 0:
+            return CronogramaFactura(total=factura.total, tipo_credito_id=tipo_id, cuotas=[])
+        cuotas, periodicidad = (tipo.cuotas, tipo.periodicidad) if tipo else (1, MENSUAL)
+        cronograma = construir_cronograma(factura.total, cuotas, command.fecha_pago or command.fecha_emision, periodicidad)
+        return CronogramaFactura(
+            total=factura.total,
+            tipo_credito_id=tipo_id,
+            cuotas=[
+                CronogramaCuota(numero_cuota=c.numero, fecha_vencimiento=c.fecha_vencimiento, monto=c.monto)
+                for c in cronograma
+            ],
+        )

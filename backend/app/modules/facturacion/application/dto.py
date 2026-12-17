@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from app.modules.facturacion.domain.entities import EstadoFactura, TipoReceptor
 from app.modules.inventario.domain.entities import TipoImpuesto
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,7 @@ class GuardarFacturaCommand:
     notas: str | None
     terminos: str | None
     items: list[ItemFacturaCommand] = field(default_factory=list)
+    tipo_credito_id: int | None = None
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,8 @@ class ListarFacturasQuery:
     cliente_id: int | None = None
     fecha_desde: date | None = None
     fecha_hasta: date | None = None
+    condiciones: tuple[CondicionFiltro, ...] = ()
+    orden: str | None = None
 
 
 @dataclass
@@ -89,3 +93,58 @@ class EstadisticasFactura:
     por_estado: list[EstadoEstadistica] = field(default_factory=list)
     totales: TotalesFactura = field(default_factory=TotalesFactura)
     por_impuesto: list[ImpuestoEstadistica] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class MovimientoFactura:
+    """Movimiento de inventario de una factura (salida, reverso) para el detalle."""
+
+    id: int
+    codigo: str
+    tipo: str
+    bodega_id: int
+    bodega_nombre: str | None
+    fecha: date | None
+    descripcion: str
+    usuario_nombre: str | None
+    motivo: str | None
+    movimiento_reversado_id: int | None
+    lineas: list[tuple[str | None, Decimal]] = field(default_factory=list)  # (producto, cantidad)
+
+
+@dataclass(frozen=True)
+class CuotaFactura:
+    id: int
+    numero_cuota: int
+    fecha_vencimiento: date
+    monto: Decimal
+    pagado: Decimal
+    saldo: Decimal
+    estado: str
+
+
+@dataclass(frozen=True)
+class DetalleFactura:
+    """Secciones de rastro de una factura: salida, reverso, cuentas por cobrar, cobros y anulación."""
+
+    salida: list[MovimientoFactura] = field(default_factory=list)
+    reverso: list[MovimientoFactura] = field(default_factory=list)
+    cuotas: list[CuotaFactura] = field(default_factory=list)
+    cobros: list[dict] = field(default_factory=list)
+    anulado_por_nombre: str | None = None
+
+
+@dataclass(frozen=True)
+class CronogramaCuota:
+    numero_cuota: int
+    fecha_vencimiento: date
+    monto: Decimal
+
+
+@dataclass(frozen=True)
+class CronogramaFactura:
+    """Vista previa del cronograma al registrar (mismo cálculo que al crear las cuotas)."""
+
+    total: Decimal
+    tipo_credito_id: int | None
+    cuotas: list[CronogramaCuota] = field(default_factory=list)

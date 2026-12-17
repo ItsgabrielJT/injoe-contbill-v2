@@ -1,9 +1,12 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 from app.modules.facturacion.application.dto import (
+    CronogramaFactura,
+    DetalleFactura,
     EstadisticasFactura,
     EstadoEstadistica,
     GuardarFacturaCommand,
@@ -41,6 +44,7 @@ class FacturaCreateRequest(BaseModel):
     fecha_pago: date | None = None
     notas: str | None = None
     terminos: str | None = None
+    tipo_credito_id: int | None = None
     items: list[ItemFacturaRequest]
 
     def to_command(self, factura_id: int | None = None) -> GuardarFacturaCommand:
@@ -128,6 +132,14 @@ class FacturaResponse(BaseModel):
     forma_pago_sri_codigo: str | None = None
     items: list[ItemFacturaResponse] = []
     creado_en: datetime | None = None
+    tipo_credito_id: int | None = None
+    cuentas_cobrar_generadas_en: datetime | None = None
+    error_cuentas_cobrar: str | None = None
+    error_inventario: str | None = None
+    reintentar_automaticos: bool = False
+    motivo_anulacion: str | None = None
+    anulado_en: datetime | None = None
+    anulado_por: int | None = None
 
     @classmethod
     def from_domain(cls, factura: Factura) -> "FacturaResponse":
@@ -170,6 +182,14 @@ class FacturaResponse(BaseModel):
             forma_pago_sri_codigo=factura.forma_pago_sri_codigo,
             items=[ItemFacturaResponse.from_domain(item) for item in factura.items],
             creado_en=factura.creado_en,
+            tipo_credito_id=factura.tipo_credito_id,
+            cuentas_cobrar_generadas_en=factura.cuentas_cobrar_generadas_en,
+            error_cuentas_cobrar=factura.error_cuentas_cobrar,
+            error_inventario=factura.error_inventario,
+            reintentar_automaticos=bool(factura.error_inventario or factura.error_cuentas_cobrar),
+            motivo_anulacion=factura.motivo_anulacion,
+            anulado_en=factura.anulado_en,
+            anulado_por=factura.anulado_por,
         )
 
 
@@ -274,6 +294,7 @@ class FormaPagoResponse(BaseModel):
     forma_pago_sri_codigo: str | None = None
     forma_pago_sri_nombre: str | None = None
     aplica_venta: bool
+    aplica_compra: bool
     activo: bool
 
     @classmethod
@@ -286,6 +307,7 @@ class FormaPagoResponse(BaseModel):
             forma_pago_sri_codigo=forma.forma_pago_sri_codigo,
             forma_pago_sri_nombre=forma.forma_pago_sri_nombre,
             aplica_venta=forma.aplica_venta,
+            aplica_compra=forma.aplica_compra,
             activo=forma.activo,
         )
 
@@ -309,6 +331,8 @@ def listar_facturas_query(
     cliente_id: int | None,
     fecha_desde: date | None = None,
     fecha_hasta: date | None = None,
+    condiciones: list[CondicionFiltro] | None = None,
+    orden: str | None = None,
 ) -> ListarFacturasQuery:
     return ListarFacturasQuery(
         page=page,
@@ -316,6 +340,141 @@ def listar_facturas_query(
         search=search,
         estado=estado,
         cliente_id=cliente_id,
+        condiciones=tuple(condiciones or ()),
+        orden=orden,
         fecha_desde=fecha_desde,
         fecha_hasta=fecha_hasta,
     )
+
+
+class CancelarFacturaRequest(BaseModel):
+    motivo: str = Field(..., max_length=255)
+
+    @field_validator("motivo")
+    @classmethod
+    def _motivo_no_vacio(cls, valor: str) -> str:
+        limpio = valor.strip()
+        if not limpio:
+            raise ValueError("INDIQUE EL MOTIVO DE LA ANULACIÓN")
+        return limpio
+
+
+class MovimientoFacturaResponse(BaseModel):
+    id: int
+    codigo: str
+    tipo: str
+    bodega_id: int
+    bodega_nombre: str | None = None
+    fecha: date | None = None
+    descripcion: str
+    usuario: str | None = None
+    motivo: str | None = None
+    movimiento_reversado_id: int | None = None
+    lineas: list[dict]
+
+    @classmethod
+    def from_domain(cls, mov) -> "MovimientoFacturaResponse":
+        return cls(
+            id=mov.id,
+            codigo=mov.codigo,
+            tipo=mov.tipo,
+            bodega_id=mov.bodega_id,
+            bodega_nombre=mov.bodega_nombre,
+            fecha=mov.fecha,
+            descripcion=mov.descripcion,
+            usuario=mov.usuario_nombre,
+            motivo=mov.motivo,
+            movimiento_reversado_id=mov.movimiento_reversado_id,
+            lineas=[{"producto": nombre, "cantidad": cantidad} for nombre, cantidad in mov.lineas],
+        )
+
+
+class CuotaFacturaResponse(BaseModel):
+    id: int
+    numero_cuota: int
+    fecha_vencimiento: date
+    monto: Decimal
+    pagado: Decimal
+    saldo: Decimal
+    estado: str
+
+
+class CuentasFacturaResponse(BaseModel):
+    total: Decimal
+    pagado: Decimal
+    saldo: Decimal
+    cuotas: list[CuotaFacturaResponse]
+
+
+class AnulacionResponse(BaseModel):
+    motivo: str
+    anulado_en: datetime | None = None
+    anulado_por: int | None = None
+    anulado_por_nombre: str | None = None
+
+
+class FacturaDetalleResponse(FacturaResponse):
+    salida_inventario: list[MovimientoFacturaResponse] = []
+    reverso_inventario: list[MovimientoFacturaResponse] = []
+    cuentas_por_cobrar: CuentasFacturaResponse | None = None
+    cobros_aplicados: list[dict] = []
+    anulacion: AnulacionResponse | None = None
+
+    @classmethod
+    def from_detalle(cls, factura: Factura, detalle: DetalleFactura) -> "FacturaDetalleResponse":
+        base = FacturaResponse.from_domain(factura).model_dump()
+        cuotas = detalle.cuotas
+        cuentas = None
+        if cuotas:
+            cuentas = CuentasFacturaResponse(
+                total=factura.total,
+                pagado=sum((c.pagado for c in cuotas), Decimal("0")),
+                saldo=sum((c.saldo for c in cuotas), Decimal("0")),
+                cuotas=[CuotaFacturaResponse(**c.__dict__) for c in cuotas],
+            )
+        anulacion = None
+        if factura.anulado_en or factura.motivo_anulacion:
+            anulacion = AnulacionResponse(
+                motivo=factura.motivo_anulacion or "",
+                anulado_en=factura.anulado_en,
+                anulado_por=factura.anulado_por,
+                anulado_por_nombre=detalle.anulado_por_nombre,
+            )
+        return cls(
+            **base,
+            salida_inventario=[MovimientoFacturaResponse.from_domain(m) for m in detalle.salida],
+            reverso_inventario=[MovimientoFacturaResponse.from_domain(m) for m in detalle.reverso],
+            cuentas_por_cobrar=cuentas,
+            cobros_aplicados=detalle.cobros,
+            anulacion=anulacion,
+        )
+
+
+class FacturaDetalleDataResponse(BaseModel):
+    data: FacturaDetalleResponse
+    message: str
+
+
+class CronogramaCuotaResponse(BaseModel):
+    numero_cuota: int
+    fecha_vencimiento: date
+    monto: Decimal
+
+
+class CronogramaFacturaResponse(BaseModel):
+    total: Decimal
+    tipo_credito_id: int | None = None
+    cuotas: list[CronogramaCuotaResponse]
+
+    @classmethod
+    def from_domain(cls, cronograma: CronogramaFactura) -> "CronogramaFacturaResponse":
+        return cls(
+            total=cronograma.total,
+            tipo_credito_id=cronograma.tipo_credito_id,
+            cuotas=[CronogramaCuotaResponse(**c.__dict__) for c in cronograma.cuotas],
+        )
+
+
+class CronogramaDataResponse(BaseModel):
+    data: CronogramaFacturaResponse
+    message: str

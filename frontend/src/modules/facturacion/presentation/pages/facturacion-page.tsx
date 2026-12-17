@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { GridColDef } from "@mui/x-data-grid";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import type { GridColDef, GridSortModel } from "@mui/x-data-grid";
 import { Ban, BarChart3, FileText, Loader2, Plus, Search, Send, Trash2 } from "lucide-react";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
 import { listarClientes } from "@/modules/clientes/infrastructure/clientes-api";
@@ -17,17 +18,21 @@ import {
   type Factura,
   type FacturaInput,
   type FormaPago,
+  type TipoCreditoVenta,
   type TotalesFactura,
 } from "@/modules/facturacion/domain/entities";
 import {
   cancelarFactura,
+  cronogramaVistaPrevia,
   eliminarFactura,
   enviarSri,
   guardarFactura,
   listarFacturas,
   listarFacturasReporte,
   listarFormasPago,
+  listarTiposCreditoVenta,
   obtenerFactura,
+  reintentarAutomaticosFactura,
 } from "@/modules/facturacion/infrastructure/facturacion-api";
 import { ChipEstado } from "@/modules/facturacion/presentation/components/chip-estado";
 import { FacturaFormDrawer } from "@/modules/facturacion/presentation/forms/factura-form-drawer";
@@ -35,12 +40,67 @@ import { FacturaDetalleDialog } from "@/modules/facturacion/presentation/modals/
 import { FacturacionEstadisticas } from "@/modules/facturacion/presentation/pages/facturacion-estadisticas";
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { MuiDataTable } from "@/shared/components/MuiDataTable";
+import { ordenServidor } from "@/shared/lib/orden-servidor";
+import {
+  AdvancedFilterChips,
+  AdvancedFilterPopover,
+  serializeConditions,
+  type AdvancedFilterCondition,
+  type AdvancedFilterField,
+} from "@/shared/components/data-table/advanced-filter";
 import { Portal } from "@/shared/components/portal";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
+import { VoidReasonDialog } from "@/shared/components/void-reason-dialog";
 import { ApiError } from "@/shared/infrastructure/http/http-error";
 import { cargarLogoEmpresa } from "@/shared/lib/logo-empresa";
 import { listarTodasLasPaginas } from "@/shared/lib/listar-todas-las-paginas";
+
+const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
+  { key: "numero", label: "NÚMERO", type: "text" },
+  { key: "clave_acceso", label: "CLAVE DE ACCESO", type: "text" },
+  {
+    key: "estado",
+    label: "ESTADO",
+    type: "enum",
+    options: [
+      { value: "BORRADOR", label: "BORRADOR" },
+      { value: "ENVIADA", label: "ENVIADA" },
+      { value: "PENDIENTE_AUTORIZACION", label: "PENDIENTE" },
+      { value: "AUTORIZADA", label: "AUTORIZADA" },
+      { value: "RECHAZADA", label: "RECHAZADA" },
+      { value: "CANCELADA", label: "CANCELADA" },
+    ],
+  },
+  {
+    key: "tipo_receptor",
+    label: "TIPO DE RECEPTOR",
+    type: "enum",
+    options: [
+      { value: "cliente", label: "CLIENTE" },
+      { value: "consumidor_final", label: "CONSUMIDOR FINAL" },
+    ],
+  },
+  { key: "cliente", label: "CLIENTE", type: "text" },
+  { key: "identificacion", label: "IDENTIFICACIÓN", type: "text" },
+  { key: "fecha_emision", label: "FECHA DE EMISIÓN", type: "date" },
+  { key: "fecha_vencimiento", label: "FECHA DE VENCIMIENTO", type: "date" },
+  { key: "subtotal", label: "SUBTOTAL", type: "number" },
+  { key: "iva", label: "IVA", type: "number" },
+  { key: "total", label: "TOTAL", type: "number" },
+  { key: "creado_en", label: "CREADO EN", type: "date" },
+];
+
+/** Campo de la columna MUI -> campo de la lista blanca del backend (orden del servidor). */
+const MAPA_ORDEN: Record<string, string> = {
+  numero: "numero",
+  clienteNombres: "cliente",
+  clienteIdentificacion: "identificacion",
+  estado: "estado",
+  fechaEmision: "fecha_emision",
+  subtotal: "subtotal",
+  total: "total",
+};
 
 const VACIO_TOTALES: TotalesFactura = { cantidad: 0, subtotal: 0, iva15: 0, iva5: 0, iva0: 0, total: 0 };
 
@@ -60,6 +120,9 @@ export function FacturacionPage() {
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
   const [estado, setEstado] = useState<"" | EstadoFactura>("");
+  const [condiciones, setCondiciones] = useState<AdvancedFilterCondition[]>([]);
+  const [modeloOrden, setModeloOrden] = useState<GridSortModel>([]);
+  const ordenParam = useMemo(() => ordenServidor(modeloOrden, MAPA_ORDEN), [modeloOrden]);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +132,13 @@ export function FacturacionPage() {
   const [edicion, setEdicion] = useState<Factura | null>(null);
   const [eliminar, setEliminar] = useState<Factura | null>(null);
   const [cancelar, setCancelar] = useState<Factura | null>(null);
+  const [cancelando, setCancelando] = useState(false);
+  const [errorCancelar, setErrorCancelar] = useState<string | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const facturaParam = searchParams.get("factura");
+  const [tiposCredito, setTiposCredito] = useState<TipoCreditoVenta[]>([]);
   const [detalle, setDetalle] = useState<Factura | null>(null);
   const [reporteUrl, setReporteUrl] = useState<string | null>(null);
   const [generandoReporte, setGenerandoReporte] = useState(false);
@@ -96,7 +166,9 @@ export function FacturacionPage() {
   const filtros = useMemo(() => ({
     search: debounced || undefined,
     estado: estado || undefined,
-  }), [debounced, estado]);
+    filters: serializeConditions(condiciones),
+    sort: ordenParam,
+  }), [debounced, estado, condiciones, ordenParam]);
 
   const cargar = useCallback(async (opciones?: { silencioso?: boolean }) => {
     if (!token) return;
@@ -122,6 +194,7 @@ export function FacturacionPage() {
     ]);
     setFormas(fps);
     setBodegas(bds);
+    listarTiposCreditoVenta(token).then(setTiposCredito).catch(() => setTiposCredito([]));
     setEmpresa({
       nombre: emp.nombre,
       ruc: emp.ruc,
@@ -185,6 +258,50 @@ export function FacturacionPage() {
     }
   }
 
+  /** Cierra el detalle y quita ?factura=ID de la URL (sin tocar otros parámetros). */
+  function cerrarDetalle() {
+    setDetalle(null);
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("factura")) return;
+    params.delete("factura");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  /** Deep link ?factura=ID: abre el detalle existente al cargar. */
+  useEffect(() => {
+    if (!token || !facturaParam) return;
+    const id = Number(facturaParam);
+    if (!Number.isInteger(id) || id <= 0) return;
+    let vigente = true;
+    obtenerFactura(token, id)
+      .then((factura) => {
+        if (vigente) setDetalle(factura);
+      })
+      .catch((err) => {
+        if (vigente) setError(err instanceof ApiError ? err.message : "No se pudo abrir la factura");
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [token, facturaParam]);
+
+  /** Tras cobrar desde el detalle: recarga la factura abierta (saldo y cobros) y la lista. */
+  async function alCobrarDetalle(factura: Factura) {
+    setDetalle(await obtenerFactura(token, factura.id));
+    await cargar({ silencioso: true });
+  }
+
+  /** Reintenta inventario y CxC de la factura abierta y recarga su detalle. Los errores los muestra el diálogo. */
+  async function reintentarDetalle(factura: Factura) {
+    await reintentarAutomaticosFactura(token, factura.id);
+    setDetalle(await obtenerFactura(token, factura.id));
+    setExito(`Operaciones automáticas de ${factura.numero} reintentadas.`);
+    await cargar({ silencioso: true });
+  }
+
+  const vistaPreviaCronograma = useCallback((body: FacturaInput) => cronogramaVistaPrevia(token, body), [token]);
+
   const columns = useMemo<GridColDef[]>(() => [
     {
       field: "numero",
@@ -214,11 +331,11 @@ export function FacturacionPage() {
       renderCell: ({ row }) => <ChipEstado estado={row.estado} enviando={enviandoId === row.id} />,
     },
     { field: "fechaEmision", headerName: "Emisión", minWidth: 110 },
-    { field: "formaPagoNombre", headerName: "Forma de pago", minWidth: 140, valueGetter: (_v, row) => row.formaPagoNombre || "—" },
+    { field: "formaPagoNombre", headerName: "Forma de pago", minWidth: 140, sortable: false, valueGetter: (_v, row) => row.formaPagoNombre || "—" },
     { field: "subtotal", headerName: "Subtotal", minWidth: 110, type: "number", valueFormatter: (value) => dinero(Number(value)) },
-    { field: "iva15", headerName: "IVA 15%", minWidth: 100, type: "number", valueFormatter: (value) => dinero(Number(value)) },
-    { field: "iva5", headerName: "IVA 5%", minWidth: 90, type: "number", valueFormatter: (value) => dinero(Number(value)) },
-    { field: "iva0", headerName: "IVA 0%", minWidth: 90, type: "number", valueFormatter: (value) => dinero(Number(value)) },
+    { field: "iva15", headerName: "IVA 15%", sortable: false, minWidth: 100, type: "number", valueFormatter: (value) => dinero(Number(value)) },
+    { field: "iva5", headerName: "IVA 5%", sortable: false, minWidth: 90, type: "number", valueFormatter: (value) => dinero(Number(value)) },
+    { field: "iva0", headerName: "IVA 0%", sortable: false, minWidth: 90, type: "number", valueFormatter: (value) => dinero(Number(value)) },
     { field: "total", headerName: "Total", minWidth: 110, type: "number", valueFormatter: (value) => dinero(Number(value)) },
     {
       field: "acciones",
@@ -362,7 +479,17 @@ export function FacturacionPage() {
               <option value="RECHAZADA">Rechazada</option>
               <option value="CANCELADA">Cancelada</option>
             </select>
+            <AdvancedFilterPopover
+              fields={CAMPOS_AVANZADOS}
+              conditions={condiciones}
+              onChange={(next) => { setCondiciones(next); setPage(0); }}
+            />
           </div>
+          <AdvancedFilterChips
+            fields={CAMPOS_AVANZADOS}
+            conditions={condiciones}
+            onRemove={(index) => { setCondiciones((actual) => actual.filter((_, i) => i !== index)); setPage(0); }}
+          />
           <MuiDataTable
             rows={rows}
             columns={columns}
@@ -375,6 +502,12 @@ export function FacturacionPage() {
             onPageSizeChange={setPageSize}
             storageKey="contbill.facturas.columnas"
             showToolbar
+            className="tabla-columnas-fijas"
+            sortModel={modeloOrden}
+            onSortModelChange={(model) => {
+              setModeloOrden(model);
+              setPage(0);
+            }}
             footerTotalFields={["subtotal", "iva15", "iva5", "iva0", "total"]}
             footerTotalLabel="Total general"
             footerTotalValues={{
@@ -399,10 +532,12 @@ export function FacturacionPage() {
         onBuscarClientes={buscarClientesFactura}
         onBuscarProductos={buscarProductosFactura}
         onBuscarServicios={buscarServiciosFactura}
+        tiposCredito={tiposCredito}
+        onVistaPrevia={vistaPreviaCronograma}
         onClose={() => { setDrawer(false); setEdicion(null); }}
         onSubmit={guardar}
       />
-      <FacturaDetalleDialog factura={detalle} onClose={() => setDetalle(null)} />
+      <FacturaDetalleDialog factura={detalle} onClose={cerrarDetalle} onReintentar={reintentarDetalle} onCobrado={alCobrarDetalle} />
       {reporteUrl && (
         <Portal>
           <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
@@ -442,22 +577,36 @@ export function FacturacionPage() {
           }
         }}
       />
-      <ConfirmDialog
+      <VoidReasonDialog
         open={Boolean(cancelar)}
-        title="Cancelar factura"
-        description={cancelar ? `¿Dar por cancelada la factura ${cancelar.numero}?` : ""}
-        confirmText="Cancelar factura"
-        onClose={() => setCancelar(null)}
-        onConfirm={async () => {
+        onOpenChange={(siguiente) => {
+          if (cancelando) return;
+          if (!siguiente) {
+            setCancelar(null);
+            setErrorCancelar(null);
+          }
+        }}
+        title="CANCELAR FACTURA"
+        description={cancelar ? `SE CANCELARÁ LA FACTURA ${cancelar.numero}. NO SE PUEDE CANCELAR SI TIENE COBROS VIGENTES.` : ""}
+        confirmLabel="CANCELAR FACTURA"
+        reasonLabel="MOTIVO DE CANCELACIÓN"
+        idPrefix="cancelar-factura"
+        loading={cancelando}
+        error={errorCancelar}
+        onConfirm={async (motivo) => {
           if (!cancelar) return;
+          setCancelando(true);
+          setErrorCancelar(null);
           try {
-            await cancelarFactura(token, cancelar.id);
+            await cancelarFactura(token, cancelar.id, motivo);
             setCancelar(null);
             setExito("Factura cancelada");
             await cargar();
           } catch (err) {
-            setError(err instanceof ApiError ? err.message : "No se pudo cancelar");
-            setCancelar(null);
+            // El diálogo se queda abierto y muestra el error (p. ej. 409 por cobros vigentes).
+            setErrorCancelar(err instanceof ApiError ? err.message : "No se pudo cancelar la factura");
+          } finally {
+            setCancelando(false);
           }
         }}
       />

@@ -58,6 +58,98 @@ export interface Factura {
   formaPagoSriCodigo: string | null;
   numeroAutorizacion: string | null;
   items: ItemFactura[];
+  tipoCreditoId: number | null;
+  cuentasCobrarGeneradasEn: string | null;
+  errorCuentasCobrar: string | null;
+  errorInventario: string | null;
+  reintentarAutomaticos: boolean;
+  motivoAnulacion: string | null;
+  anuladoEn: string | null;
+  anuladoPor: number | null;
+  /** Secciones de rastro: solo vienen en el detalle (GET /facturas/{id}). */
+  salidaInventario?: MovimientoFactura[];
+  reversoInventario?: MovimientoFactura[];
+  cuentasPorCobrar?: CuentasPorCobrarFactura | null;
+  cobrosAplicados?: CobroFactura[];
+  anulacion?: AnulacionFactura | null;
+}
+
+/** Línea de un movimiento de inventario ligado a la factura. */
+export interface LineaMovimientoFactura {
+  producto: string;
+  cantidad: number;
+}
+
+/** Movimiento de SALIDA (factura) o REVERSO (cancelación) con su comprobante, fecha, usuario y motivo. */
+export interface MovimientoFactura {
+  id: number;
+  codigo: string;
+  tipo: string;
+  bodegaId: number;
+  bodegaNombre: string | null;
+  fecha: string | null;
+  descripcion: string;
+  usuario: string | null;
+  motivo: string | null;
+  movimientoReversadoId: number | null;
+  lineas: LineaMovimientoFactura[];
+}
+
+export interface CuotaCuentasPorCobrarFactura {
+  id: number;
+  numeroCuota: number;
+  fechaVencimiento: string;
+  monto: number;
+  pagado: number;
+  saldo: number;
+  estado: string;
+}
+
+export interface CuentasPorCobrarFactura {
+  total: number;
+  pagado: number;
+  saldo: number;
+  cuotas: CuotaCuentasPorCobrarFactura[];
+}
+
+/** Cobro que afecta una cuota de la factura (fase 6: hoy llega vacío). */
+export interface CobroFactura {
+  cuotaId: number;
+  referencia: string;
+  fecha: string;
+  monto: number;
+  estado: string;
+  cobroId: number;
+  numero: number;
+  numeroCuota: number;
+}
+
+export interface AnulacionFactura {
+  motivo: string;
+  anuladoEn: string | null;
+  anuladoPor: number | null;
+  anuladoPorNombre: string | null;
+}
+
+/** Tipo de crédito disponible para factura (aplica_venta y activo). */
+export interface TipoCreditoVenta {
+  id: number;
+  nombre: string;
+  cuotas: number;
+  periodicidad: "MENSUAL" | "SEMANAL";
+}
+
+/** Cuota de la vista previa del cronograma (se calcula igual que al guardar). */
+export interface CuotaCronograma {
+  numeroCuota: number;
+  fechaVencimiento: string;
+  monto: number;
+}
+
+export interface CronogramaFactura {
+  total: number;
+  tipoCreditoId: number | null;
+  cuotas: CuotaCronograma[];
 }
 
 export interface FormaPago {
@@ -89,6 +181,7 @@ export interface FacturaInput {
   fecha_pago?: string | null;
   notas?: string | null;
   terminos?: string | null;
+  tipo_credito_id?: number | null;
   items: ItemFacturaInput[];
 }
 

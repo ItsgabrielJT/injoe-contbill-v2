@@ -49,3 +49,13 @@ class FacturaNoCancelable(ErrorDeDominio):
 class BodegaRequerida(ErrorDeDominio):
     def __init__(self, mensaje: str = "El producto requiere bodega para descontar stock") -> None:
         super().__init__(mensaje)
+
+
+class TipoCreditoInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str = "EL TIPO DE CRÉDITO NO EXISTE O NO APLICA A VENTAS") -> None:
+        super().__init__(mensaje)
+
+
+class FiltroAvanzadoInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str) -> None:
+        super().__init__(mensaje)

@@ -6,12 +6,22 @@ import { BuscadorSelect } from "@/modules/inventario/presentation/components/bus
 import type { Bodega, Existencia, Producto, TipoImpuesto } from "@/modules/inventario/domain/entities";
 import type { Servicio } from "@/modules/servicios/domain/entities";
 import type { Cliente } from "@/modules/clientes/domain/entities";
-import type { Factura, FacturaInput, FormaPago, ItemFacturaInput, TipoReceptor } from "@/modules/facturacion/domain/entities";
+import type {
+  CronogramaFactura,
+  Factura,
+  FacturaInput,
+  FormaPago,
+  ItemFacturaInput,
+  TipoCreditoVenta,
+  TipoReceptor,
+} from "@/modules/facturacion/domain/entities";
 import { numeroVacio, tasaIva, TIPOS_IMPUESTO } from "@/modules/facturacion/domain/entities";
 import { Portal } from "@/shared/components/portal";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import { ApiError } from "@/shared/infrastructure/http/http-error";
+import { formatearFecha } from "@/shared/lib/formato";
 import { cn } from "@/shared/lib/utils";
 
 interface LineaForm {
@@ -78,6 +88,9 @@ interface Props {
   onBuscarClientes?: (texto: string) => Promise<Cliente[]>;
   onBuscarProductos?: (texto: string) => Promise<Producto[]>;
   onBuscarServicios?: (texto: string) => Promise<Servicio[]>;
+  tiposCredito?: TipoCreditoVenta[];
+  /** Vista previa del cronograma: recibe el mismo cuerpo que se usa al guardar. */
+  onVistaPrevia?: (body: FacturaInput) => Promise<CronogramaFactura>;
   onClose: () => void;
   onSubmit: (body: FacturaInput) => Promise<void>;
 }
@@ -96,10 +109,16 @@ export function FacturaFormDrawer({
   onBuscarClientes,
   onBuscarProductos,
   onBuscarServicios,
+  tiposCredito = [],
+  onVistaPrevia,
   onClose,
   onSubmit,
 }: Props) {
   const [tipoReceptor, setTipoReceptor] = useState<TipoReceptor>("cliente");
+  const [tipoCreditoId, setTipoCreditoId] = useState<number | null>(null);
+  const [cronograma, setCronograma] = useState<CronogramaFactura | null>(null);
+  const [cronogramaCargando, setCronogramaCargando] = useState(false);
+  const [cronogramaMensaje, setCronogramaMensaje] = useState<string | null>(null);
   const [clienteId, setClienteId] = useState<number | null>(null);
   const [formaPagoId, setFormaPagoId] = useState<number | null>(null);
   const [fecha, setFecha] = useState(hoy());
@@ -119,6 +138,10 @@ export function FacturaFormDrawer({
   useEffect(() => {
     if (!abierto) return;
     setTipoReceptor(factura?.tipoReceptor ?? "cliente");
+    setTipoCreditoId(factura?.tipoCreditoId ?? null);
+    setCronograma(null);
+    setCronogramaMensaje(null);
+    setCronogramaCargando(false);
     setClienteId(factura?.clienteId ?? null);
     setFormaPagoId(factura?.formaPagoId ?? formasPago[0]?.id ?? null);
     setFecha(factura?.fechaEmision ?? hoy());
@@ -287,7 +310,8 @@ export function FacturaFormDrawer({
     }
   }
 
-  async function submit() {
+  /** Cuerpo de la factura. El mismo se envía al guardar y a la vista previa del cronograma. */
+  function construirBody(): FacturaInput {
     const items: ItemFacturaInput[] = lineas.map((linea) => ({
       producto_id: linea.producto_id,
       servicio_id: linea.servicio_id,
@@ -300,7 +324,7 @@ export function FacturaFormDrawer({
       tipo_impuesto: linea.tipo_impuesto,
       bodega_id: linea.aplica_inventario ? linea.bodega_id : null,
     }));
-    await onSubmit({
+    return {
       tipo_receptor: tipoReceptor,
       cliente_id: tipoReceptor === "cliente" ? clienteId : null,
       forma_pago_id: formaPagoId,
@@ -308,8 +332,56 @@ export function FacturaFormDrawer({
       fecha_pago: fechaPago || null,
       notas,
       terminos,
+      tipo_credito_id: tipoReceptor === "cliente" ? tipoCreditoId : null,
       items,
-    });
+    };
+  }
+
+  const cuerpo = construirBody();
+  /** Clave del cronograma: notas y términos no cambian las cuotas, así que no disparan la vista previa. */
+  const claveCronograma = JSON.stringify({ ...cuerpo, notas: null, terminos: null });
+  const cuerpoCronogramaRef = useRef(cuerpo);
+  cuerpoCronogramaRef.current = cuerpo;
+
+  useEffect(() => {
+    if (!abierto || !onVistaPrevia) return;
+    const cuerpoActual = cuerpoCronogramaRef.current;
+    if (cuerpoActual.items.length === 0) {
+      setCronograma(null);
+      setCronogramaCargando(false);
+      setCronogramaMensaje("AGREGUE ÍTEMS PARA VER EL CRONOGRAMA");
+      return;
+    }
+    if (cuerpoActual.items.some((item) => !(item.cantidad > 0))) {
+      setCronograma(null);
+      setCronogramaCargando(false);
+      setCronogramaMensaje("COMPLETE LA CANTIDAD DE CADA ÍTEM PARA VER EL CRONOGRAMA");
+      return;
+    }
+    let vigente = true;
+    setCronogramaCargando(true);
+    const timer = setTimeout(async () => {
+      try {
+        const resultado = await onVistaPrevia(cuerpoCronogramaRef.current);
+        if (!vigente) return;
+        setCronograma(resultado);
+        setCronogramaMensaje(null);
+      } catch (err) {
+        if (!vigente) return;
+        setCronograma(null);
+        setCronogramaMensaje(err instanceof ApiError ? err.message : "NO SE PUDO CALCULAR EL CRONOGRAMA");
+      } finally {
+        if (vigente) setCronogramaCargando(false);
+      }
+    }, 400);
+    return () => {
+      vigente = false;
+      clearTimeout(timer);
+    };
+  }, [abierto, claveCronograma, onVistaPrevia]);
+
+  async function submit() {
+    await onSubmit(construirBody());
   }
 
   if (!abierto) return null;
@@ -329,7 +401,7 @@ export function FacturaFormDrawer({
             <Button variant="ghost" size="icon" onClick={onClose}><X className="h-4 w-4" /></Button>
           </div>
           <div className="px-6 py-4 space-y-5">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
               <div>
                 <Label>Receptor</Label>
                 <select className="flex h-10 w-full rounded-md border px-3 text-sm bg-background" value={tipoReceptor} onChange={(e) => setTipoReceptor(e.target.value as TipoReceptor)}>
@@ -354,6 +426,19 @@ export function FacturaFormDrawer({
                 <Label>Forma de pago</Label>
                 <select className="flex h-10 w-full rounded-md border px-3 text-sm bg-background" value={formaPagoId ?? ""} onChange={(e) => setFormaPagoId(Number(e.target.value))}>
                   {formasPago.map((f) => <option key={f.id} value={f.id}>{f.nombre}</option>)}
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="factura-tipo-credito">TIPO DE CRÉDITO</Label>
+                <select
+                  id="factura-tipo-credito"
+                  className="flex h-10 w-full rounded-md border px-3 text-sm bg-background disabled:opacity-60"
+                  value={tipoReceptor === "cliente" ? (tipoCreditoId ?? "") : ""}
+                  disabled={tipoReceptor !== "cliente"}
+                  onChange={(e) => setTipoCreditoId(e.target.value ? Number(e.target.value) : null)}
+                >
+                  <option value="">SIN CRÉDITO (CONTADO)</option>
+                  {tiposCredito.map((tipo) => <option key={tipo.id} value={tipo.id}>{tipo.nombre}</option>)}
                 </select>
               </div>
               <div>
@@ -478,6 +563,43 @@ export function FacturaFormDrawer({
                   })}
                 </tbody>
               </table>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border">
+              <div className="flex items-center justify-between gap-2 border-b bg-muted/50 px-4 py-2.5">
+                <p className="text-sm font-semibold uppercase tracking-wide">CRONOGRAMA DE CUOTAS</p>
+                {cronogramaCargando ? <span className="text-xs uppercase text-muted-foreground">CALCULANDO…</span> : null}
+              </div>
+              {cronograma && cronograma.cuotas.length > 0 ? (
+                <table className="w-full text-sm">
+                  <thead className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-2 text-left font-semibold"># CUOTA</th>
+                      <th className="px-4 py-2 text-left font-semibold">VENCE</th>
+                      <th className="px-4 py-2 text-right font-semibold">MONTO</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cronograma.cuotas.map((cuota) => (
+                      <tr key={cuota.numeroCuota} className="border-t">
+                        <td className="px-4 py-2 tabular-nums">{cuota.numeroCuota}</td>
+                        <td className="px-4 py-2 tabular-nums">{formatearFecha(cuota.fechaVencimiento)}</td>
+                        <td className="px-4 py-2 text-right tabular-nums">{cuota.monto.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="border-t font-semibold">
+                      <td className="px-4 py-2 uppercase" colSpan={2}>TOTAL</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{cronograma.total.toFixed(2)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              ) : (
+                <p className="px-4 py-3 text-sm uppercase text-muted-foreground">
+                  {cronogramaMensaje ?? "SIN CRONOGRAMA: LA FACTURA SE COBRA DE CONTADO."}
+                </p>
+              )}
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] items-start">

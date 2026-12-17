@@ -13,7 +13,10 @@ from app.modules.facturacion.application.use_cases.gestionar_facturas import (
     EstadisticasFacturaUseCase,
     GuardarFacturaUseCase,
     ListarFacturasUseCase,
+    ObtenerDetalleFacturaUseCase,
     ObtenerFacturaUseCase,
+    ReintentarAutomaticosUseCase,
+    VistaPreviaCronogramaUseCase,
 )
 from app.modules.facturacion.infrastructure.persistence.repositories import SqlAlchemyFacturaRepository
 from app.modules.inventario.infrastructure.persistence.repositories import (
@@ -73,6 +76,27 @@ async def get_cancelar(
     movimientos: Annotated[SqlAlchemyMovimientoRepository, Depends(get_movimiento_repo)],
 ) -> CancelarFacturaUseCase:
     return CancelarFacturaUseCase(repo, movimientos)
+
+
+async def get_detalle(
+    repo: Annotated[SqlAlchemyFacturaRepository, Depends(get_factura_repo)],
+    movimientos: Annotated[SqlAlchemyMovimientoRepository, Depends(get_movimiento_repo)],
+) -> ObtenerDetalleFacturaUseCase:
+    return ObtenerDetalleFacturaUseCase(repo, movimientos)
+
+
+async def get_reintentar_automaticos(
+    repo: Annotated[SqlAlchemyFacturaRepository, Depends(get_factura_repo)],
+    productos: Annotated[SqlAlchemyProductoRepository, Depends(get_producto_repo)],
+    movimientos: Annotated[SqlAlchemyMovimientoRepository, Depends(get_movimiento_repo)],
+) -> ReintentarAutomaticosUseCase:
+    return ReintentarAutomaticosUseCase(repo, productos, movimientos)
+
+
+async def get_vista_previa_cronograma(
+    repo: Annotated[SqlAlchemyFacturaRepository, Depends(get_factura_repo)],
+) -> VistaPreviaCronogramaUseCase:
+    return VistaPreviaCronogramaUseCase(repo)
 
 
 async def get_estadisticas(

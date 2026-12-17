@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import Boolean, DateTime, Integer, String, column, delete, func, or_, select, table, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -19,8 +19,10 @@ from app.modules.facturacion.domain.entities import (
     FacturaItem,
     FormaPago,
     FormaPagoSri,
+    TipoCredito,
     TipoReceptor,
 )
+from app.modules.facturacion.infrastructure.persistence.filtros import condiciones_sql, orden_sql
 from app.modules.facturacion.infrastructure.persistence.models import (
     FacturaItemModel,
     FacturaModel,
@@ -125,7 +127,34 @@ def _factura(model: FacturaModel, cliente: ClienteModel | None = None) -> Factur
         items=[_item(linea) for linea in model.items],
         creado_en=model.creado_en,
         actualizado_en=model.actualizado_en,
+        tipo_credito_id=model.tipo_credito_id,
+        cuentas_cobrar_generadas_en=model.cuentas_cobrar_generadas_en,
+        error_cuentas_cobrar=model.error_cuentas_cobrar,
+        error_inventario=model.error_inventario,
+        motivo_anulacion=model.motivo_anulacion,
+        anulado_en=model.anulado_en,
+        anulado_por=model.anulado_por,
     )
+
+
+tipos_credito_ref = table(
+    "tipos_credito",
+    column("id", Integer),
+    column("empresa_id", Integer),
+    column("punto_emision_id", Integer),
+    column("nombre", String),
+    column("cuotas", Integer),
+    column("periodicidad", String),
+    column("aplica_venta", Boolean),
+    column("activo", Boolean),
+    column("eliminado_en", DateTime(timezone=True)),
+)
+
+usuarios_ref = table(
+    "usuarios",
+    column("id", Integer),
+    column("nombre_completo", String),
+)
 
 
 class SqlAlchemyFacturaRepository:
@@ -167,6 +196,8 @@ class SqlAlchemyFacturaRepository:
             if "consumidor" in query.search.strip().lower():
                 condiciones.append(FacturaModel.tipo_receptor == TipoReceptor.CONSUMIDOR_FINAL)
             filtros.append(or_(*condiciones))
+        if query.condiciones:
+            filtros.extend(condiciones_sql(query.condiciones))
         return filtros
 
     async def _cliente(self, cliente_id: int | None) -> ClienteModel | None:
@@ -218,7 +249,7 @@ class SqlAlchemyFacturaRepository:
             select(FacturaModel)
             .options(selectinload(FacturaModel.items), selectinload(FacturaModel.forma_pago).selectinload(FormaPagoModel.forma_pago_sri))
             .where(*filtros)
-            .order_by(FacturaModel.creado_en.desc())
+            .order_by(*orden_sql(query.orden))
             .offset((query.page - 1) * query.size)
             .limit(query.size)
         )
@@ -346,6 +377,45 @@ class SqlAlchemyFacturaRepository:
             ],
         )
 
+    async def obtener_tipo_credito(self, tipo_credito_id: int, empresa_id: int, punto_emision_id: int) -> TipoCredito | None:
+        resultado = await self.session.execute(
+            select(
+                tipos_credito_ref.c.id,
+                tipos_credito_ref.c.nombre,
+                tipos_credito_ref.c.cuotas,
+                tipos_credito_ref.c.periodicidad,
+                tipos_credito_ref.c.aplica_venta,
+                tipos_credito_ref.c.activo,
+            ).where(
+                tipos_credito_ref.c.id == tipo_credito_id,
+                tipos_credito_ref.c.empresa_id == empresa_id,
+                tipos_credito_ref.c.punto_emision_id == punto_emision_id,
+                tipos_credito_ref.c.eliminado_en.is_(None),
+            )
+        )
+        fila = resultado.one_or_none()
+        if fila is None:
+            return None
+        return TipoCredito(
+            id=fila[0], nombre=fila[1], cuotas=fila[2], periodicidad=fila[3], aplica_venta=fila[4], activo=fila[5]
+        )
+
+    async def actualizar_automaticos(
+        self, factura_id: int, empresa_id: int, punto_emision_id: int, valores: dict[str, object]
+    ) -> None:
+        """Actualiza solo las columnas de error o de estado automático y confirma. No toca el resto de la factura."""
+        await self.session.execute(
+            update(FacturaModel)
+            .where(FacturaModel.id == factura_id, *self._alcance(empresa_id, punto_emision_id))
+            .values(**valores)
+        )
+        await self.session.commit()
+
+    async def nombre_usuario(self, usuario_id: int) -> str | None:
+        return (
+            await self.session.execute(select(usuarios_ref.c.nombre_completo).where(usuarios_ref.c.id == usuario_id))
+        ).scalar_one_or_none()
+
     async def guardar(self, factura: Factura) -> Factura:
         if factura.id:
             modelo = await self.session.get(FacturaModel, factura.id, options=[selectinload(FacturaModel.items)])
@@ -387,6 +457,13 @@ class SqlAlchemyFacturaRepository:
         modelo.total = factura.total
         modelo.notas = factura.notas
         modelo.terminos = factura.terminos
+        modelo.tipo_credito_id = factura.tipo_credito_id
+        modelo.cuentas_cobrar_generadas_en = factura.cuentas_cobrar_generadas_en
+        modelo.error_cuentas_cobrar = factura.error_cuentas_cobrar
+        modelo.error_inventario = factura.error_inventario
+        modelo.motivo_anulacion = factura.motivo_anulacion
+        modelo.anulado_en = factura.anulado_en
+        modelo.anulado_por = factura.anulado_por
         for item in factura.items:
             modelo.items.append(
                 FacturaItemModel(
