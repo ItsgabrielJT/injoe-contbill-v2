@@ -20,13 +20,9 @@ En local el job corre cada 60 segundos. En producción debe quedar en 3600 (1 ho
 
 ## Logos de empresa
 
-Los logos se guardan localmente en el backend. Configura la ruta y móntala como volumen persistente en el despliegue:
+Los logos se guardan en la base de datos (`empresas.logo`, BYTEA). Ya no requiere volumen persistente para logos.
 
-```
-LOGO_STORAGE_DIR=storage/logos
-```
-
-El volumen debe conservar el directorio `backend/storage/logos` entre recreaciones o actualizaciones del contenedor.
+La migración `0021` rescata los logos existentes en disco (ruta en `empresas.ruta_logo`) y los copia a la BD. `LOGO_STORAGE_DIR` solo se usa para ese backfill; después de desplegar la migración puede quitarse de la configuración.
 
 ## Certificado
 
