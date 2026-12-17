@@ -10,6 +10,7 @@ from app.modules.facturacion.application.use_cases.gestionar_facturas import (
     EliminarFacturaUseCase,
     EnviarSriUseCase,
     EstadisticasFacturaUseCase,
+    ExportarFacturasUseCase,
     GuardarFacturaUseCase,
     ListarFacturasUseCase,
     ObtenerDetalleFacturaUseCase,
@@ -25,6 +26,7 @@ from app.modules.facturacion.presentation.api.dependencies import (
     get_eliminar,
     get_enviar,
     get_estadisticas,
+    get_exportar,
     get_factura_repo,
     get_guardar,
     get_listar,
@@ -50,7 +52,10 @@ from app.modules.facturacion.presentation.api.schemas import (
     FormaPagoSriResponse,
     listar_facturas_query,
 )
+from app.modules.facturacion.presentation.api.exportacion import COLUMNAS_FACTURAS, resumen_filtros
 
+from app.shared.application.exportacion import LIMITE_FILAS_EXPORTACION
+from app.shared.infrastructure.exportacion.respuesta import FormatoExportacionListado, respuesta_listado
 from app.shared.infrastructure.filtros.dependencias import parametro_filtros
 from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
@@ -111,6 +116,35 @@ async def cronograma_vista_previa(
     cronograma = await use_case.execute(request.to_command(), tenant)
     return CronogramaDataResponse(
         data=CronogramaFacturaResponse.from_domain(cronograma), message="Cronograma de cuotas"
+    )
+
+
+@facturas_router.get("/exportar", response_model=None)
+async def exportar_facturas(
+    tenant: Annotated[ContextoTenant, Depends(get_tenant)],
+    use_case: Annotated[ExportarFacturasUseCase, Depends(get_exportar)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
+    formato: FormatoExportacionListado = Query("xlsx", alias="format"),
+    columns: str | None = Query(None, max_length=500),
+    search: str | None = Query(None),
+    estado: EstadoFactura | None = Query(None),
+    cliente_id: int | None = Query(None),
+    fecha_desde: date | None = Query(None),
+    fecha_hasta: date | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
+) -> Response:
+    query = listar_facturas_query(
+        1, LIMITE_FILAS_EXPORTACION, search, estado, cliente_id, fecha_desde, fecha_hasta, condiciones, sort
+    )
+    datos = await use_case.execute(query, tenant, tenant.usuario_id)
+    return respuesta_listado(
+        titulo="FACTURAS",
+        nombre_archivo="facturas",
+        formato=formato,
+        datos=datos,
+        disponibles=COLUMNAS_FACTURAS,
+        columnas=columns,
+        filtros=resumen_filtros(search, estado, cliente_id, fecha_desde, fecha_hasta, condiciones),
     )
 
 

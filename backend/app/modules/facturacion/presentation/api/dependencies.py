@@ -12,6 +12,7 @@ from app.modules.facturacion.application.use_cases.gestionar_facturas import (
     EnviarSriUseCase,
     EstadisticasFacturaUseCase,
     GuardarFacturaUseCase,
+    ExportarFacturasUseCase,
     ListarFacturasUseCase,
     ObtenerDetalleFacturaUseCase,
     ObtenerFacturaUseCase,
@@ -41,6 +42,10 @@ async def get_factura_repo(session: Annotated[AsyncSession, Depends(get_db_sessi
 
 async def get_listar(repo: Annotated[SqlAlchemyFacturaRepository, Depends(get_factura_repo)]) -> ListarFacturasUseCase:
     return ListarFacturasUseCase(repo)
+
+
+async def get_exportar(repo: Annotated[SqlAlchemyFacturaRepository, Depends(get_factura_repo)]) -> ExportarFacturasUseCase:
+    return ExportarFacturasUseCase(repo)
 
 
 async def get_obtener(repo: Annotated[SqlAlchemyFacturaRepository, Depends(get_factura_repo)]) -> ObtenerFacturaUseCase:

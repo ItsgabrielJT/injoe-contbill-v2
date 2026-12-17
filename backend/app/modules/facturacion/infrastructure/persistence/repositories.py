@@ -29,7 +29,7 @@ from app.modules.facturacion.infrastructure.persistence.models import (
     FormaPagoModel,
     FormaPagoSriModel,
 )
-from app.modules.identidad.infrastructure.persistence.models import EmpresaModel, PuntoEmisionModel
+from app.modules.identidad.infrastructure.persistence.models import EmpresaModel, PuntoEmisionModel, UsuarioModel
 from app.modules.inventario.infrastructure.persistence.models import BodegaModel, ProductoModel
 
 
@@ -292,6 +292,17 @@ class SqlAlchemyFacturaRepository:
             iva_0=Decimal("0"),
             total=Decimal(str(fila[4] or 0)),
         )
+
+    async def datos_encabezado(self, empresa_id: int, usuario_id: int | None) -> tuple[str, str | None, str | None]:
+        empresa = (
+            await self.session.execute(select(EmpresaModel.nombre, EmpresaModel.ruc).where(EmpresaModel.id == empresa_id))
+        ).first()
+        usuario = None
+        if usuario_id is not None:
+            usuario = (
+                await self.session.execute(select(UsuarioModel.nombre_completo).where(UsuarioModel.id == usuario_id))
+            ).scalar_one_or_none()
+        return (empresa[0] if empresa else "", empresa[1] if empresa else None, usuario)
 
     async def estadisticas(
         self, empresa_id: int, punto_emision_id: int, query: ListarFacturasQuery

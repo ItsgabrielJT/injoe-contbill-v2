@@ -1,5 +1,6 @@
 import json
 from collections import defaultdict
+from dataclasses import replace
 from datetime import datetime
 from decimal import Decimal
 
@@ -44,6 +45,11 @@ from app.modules.facturacion.infrastructure.automaticos_adapter import (
 )
 from app.modules.facturacion.infrastructure.persistence.repositories import SqlAlchemyFacturaRepository
 from app.modules.facturacion.infrastructure.pdf_email import enviar_correo_factura, generar_pdf_factura
+from app.shared.application.exportacion import (
+    LIMITE_FILAS_EXPORTACION,
+    DatosListadoExportacion,
+    ExportacionDemasiadasFilas,
+)
 from app.modules.facturacion.infrastructure.sri_client import (
     consultar_autorizacion,
     es_secuencial_registrado,
@@ -271,6 +277,46 @@ class ListarFacturasUseCase:
 
     async def totales(self, query: ListarFacturasQuery, tenant: ContextoTenant) -> TotalesFactura:
         return await self.repository.totales(tenant.empresa_id, tenant.punto_emision_id, query)
+
+
+def fila_factura(factura: Factura) -> dict:
+    return {
+        "numero": factura.numero,
+        "fecha_emision": factura.fecha_emision,
+        "estado": getattr(factura.estado, "value", factura.estado),
+        "tipo_receptor": getattr(factura.tipo_receptor, "value", factura.tipo_receptor),
+        "cliente_identificacion": factura.cliente_identificacion,
+        "cliente": factura.cliente_nombres,
+        "forma_pago": factura.forma_pago_nombre,
+        "fecha_vencimiento": factura.fecha_vencimiento,
+        "subtotal": (
+            factura.subtotal_15 + factura.subtotal_5 + factura.subtotal_0 + factura.subtotal_objeto + factura.subtotal_exento
+        ),
+        "iva": factura.iva_15 + factura.iva_5,
+        "descuento": factura.descuento,
+        "total": factura.total,
+        "clave_acceso": factura.clave_acceso,
+        "numero_autorizacion": factura.numero_autorizacion,
+    }
+
+
+class ExportarFacturasUseCase:
+    """Mismas condiciones, orden y alcance de tenant que el listado; sin paginar, con tope de filas."""
+
+    def __init__(self, repository: SqlAlchemyFacturaRepository) -> None:
+        self.repository = repository
+
+    async def execute(
+        self, query: ListarFacturasQuery, tenant: ContextoTenant, usuario_id: int | None
+    ) -> DatosListadoExportacion:
+        pagina = replace(query, page=1, size=LIMITE_FILAS_EXPORTACION + 1)
+        facturas, total = await self.repository.listar(tenant.empresa_id, tenant.punto_emision_id, pagina)
+        if total > LIMITE_FILAS_EXPORTACION:
+            raise ExportacionDemasiadasFilas(total)
+        empresa, ruc, usuario = await self.repository.datos_encabezado(tenant.empresa_id, usuario_id)
+        return DatosListadoExportacion(
+            filas=[fila_factura(factura) for factura in facturas], empresa=empresa, ruc=ruc, usuario=usuario
+        )
 
 
 class EstadisticasFacturaUseCase:
