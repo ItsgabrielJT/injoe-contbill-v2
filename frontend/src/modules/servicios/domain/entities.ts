@@ -21,6 +21,7 @@ export interface Servicio {
   tipoImpuesto: TipoImpuesto;
   peso: number | null;
   activo: boolean;
+  creadoEn: string | null;
 }
 
 export interface ServicioInput {

@@ -19,6 +19,7 @@ interface ServicioApiDto {
   tipo_impuesto: TipoImpuesto;
   peso: number | string | null;
   activo: boolean;
+  creado_en: string | null;
 }
 
 interface ListaApi<T> {
@@ -33,6 +34,9 @@ interface DataApi<T> {
   data: T;
   message: string;
 }
+
+const RUTA = "/servicios";
+export const SERVICIOS_EXPORTAR_ENDPOINT = `${RUTA}/exportar`;
 
 export interface ListaServicios {
   data: Servicio[];
@@ -64,6 +68,7 @@ function mapServicio(dto: ServicioApiDto): Servicio {
     tipoImpuesto: dto.tipo_impuesto,
     peso: aNumero(dto.peso),
     activo: dto.activo,
+    creadoEn: dto.creado_en,
   };
 }
 
