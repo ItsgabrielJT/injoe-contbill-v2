@@ -31,7 +31,6 @@ ALTO_CLIENTE = 26 * mm
 ANCHO_PAGO = 72 * mm
 GRIS_CABECERA = 0.94
 LEYENDA_INTERNO = "DOCUMENTO INTERNO - NO VÁLIDO ANTE EL SRI"
-LONGITUD_VALOR_CORTO = 28  # caracteres: por encima, la etiqueta va en línea aparte y el valor se envuelve
 
 
 @dataclass(frozen=True)
@@ -150,6 +149,43 @@ def _lineas(texto: str, ancho: float, fuente: str, tamano: float) -> list[str]:
     return simpleSplit(texto or "", fuente, tamano, ancho) or [""]
 
 
+recortar = _recortar
+lineas = _lineas
+
+
+class _LienzoNulo:
+    """Lienzo sin salida: permite medir una fila con el mismo cálculo que usa al dibujarla."""
+
+    def setFont(self, *_args, **_kwargs) -> None:
+        pass
+
+    def drawString(self, *_args, **_kwargs) -> None:
+        pass
+
+
+def fila_etiqueta_valor(pdf: canvas.Canvas | _LienzoNulo, x: float, y: float, etiqueta: str, valor: str,
+                        ancho_total: float, x_valor_min: float, tamano: float = 7, salto: float = 4 * mm,
+                        salto_linea: float = 3.4 * mm) -> float:
+    """Dibuja etiqueta (Helvetica-Bold) y valor (Helvetica).
+
+    Si el valor cabe en la misma línea, va a la derecha de la etiqueta. Si no, la etiqueta queda sola
+    y el valor se envuelve desde x. Devuelve la posición y de la siguiente fila.
+    """
+    pdf.setFont("Helvetica-Bold", tamano)
+    pdf.drawString(x, y, etiqueta)
+    x_valor = max(x_valor_min, x + stringWidth(etiqueta, "Helvetica-Bold", tamano) + 2 * mm)
+    ancho_valor = x + ancho_total - x_valor
+    pdf.setFont("Helvetica", tamano)
+    if stringWidth(valor, "Helvetica", tamano) <= ancho_valor:
+        pdf.drawString(x_valor, y, valor)
+        return y - salto
+    cursor = y - salto_linea
+    for linea in _lineas(valor, ancho_total, "Helvetica", tamano):
+        pdf.drawString(x, cursor, linea)
+        cursor -= salto_linea
+    return cursor
+
+
 def _codigo_barras(clave: str, ancho_max: float, alto: float):
     probe = code128.Code128(clave, barHeight=alto, barWidth=0.35, humanReadable=0, quiet=0)
     if probe.width <= 0:
@@ -164,9 +200,10 @@ def _marca_anulado(lienzo: canvas.Canvas, anulacion: Anulacion, ancho: float, al
         partes.append(f"USUARIO: {anulacion.usuario}")
     if anulacion.fecha is not None:
         partes.append(f"FECHA: {formato_fecha_hora(anulacion.fecha)}")
+    texto = _recortar(_mayus(" · ".join(partes)), ancho - 2 * MARGEN, "Helvetica-Bold", 7)
     lienzo.setFillColorRGB(0.7, 0.1, 0.1)
     lienzo.setFont("Helvetica-Bold", 7)
-    lienzo.drawString(MARGEN, alto - 6 * mm, _mayus(" · ".join(partes)))
+    lienzo.drawString(MARGEN, alto - 6 * mm, texto)
     lienzo.saveState()
     lienzo.setFillColorRGB(0.8, 0.1, 0.1)
     lienzo.setFillAlpha(0.12)
@@ -206,12 +243,13 @@ def _dibujar_encabezado(pdf: canvas.Canvas, documento: Documento, contenido: flo
                           width=42 * mm, height=20 * mm, preserveAspectRatio=True, mask="auto")
         except Exception:
             pass  # un logo que no se puede dibujar no impide generar el documento
-    y = y_top - 28 * mm
-    pdf.setFont("Helvetica-Bold", 9)
-    for linea in _lineas(_mayus(emisor.nombre), ancho_caja - 8 * mm, "Helvetica-Bold", 9):
-        pdf.drawString(x_izq + 3 * mm, y, linea)
-        y -= 4 * mm
-    pdf.setFont("Helvetica", 7)
+
+    # Caja izquierda (emisor): se recolectan las líneas y se corta la última si no caben.
+    limite_emisor = y_top - ALTO_CAJA + 3 * mm
+    ancho_emisor = ancho_caja - 8 * mm
+    pendientes: list[tuple[str, float, str, float]] = []  # (fuente, tamaño, línea, salto)
+    for linea in _lineas(_mayus(emisor.nombre), ancho_emisor, "Helvetica-Bold", 9):
+        pendientes.append(("Helvetica-Bold", 9, linea, 4 * mm))
     datos_emisor = [
         ("DIRECCIÓN MATRIZ:", emisor.direccion_matriz),
         ("DIRECCIÓN SUCURSAL:", emisor.direccion_sucursal),
@@ -220,42 +258,63 @@ def _dibujar_encabezado(pdf: canvas.Canvas, documento: Documento, contenido: flo
     for etiqueta, valor in datos_emisor:
         if not valor:
             continue
-        for linea in _lineas(f"{etiqueta} {_mayus(valor)}", ancho_caja - 8 * mm, "Helvetica", 7):
-            pdf.drawString(x_izq + 3 * mm, y, linea)
-            y -= 3.6 * mm
+        for linea in _lineas(f"{etiqueta} {_mayus(valor)}", ancho_emisor, "Helvetica", 7):
+            pendientes.append(("Helvetica", 7, linea, 3.6 * mm))
 
+    colocadas: list[list] = []  # [fuente, tamaño, línea, y]
+    y = y_top - 28 * mm
+    for fuente, tamano, linea, salto in pendientes:
+        if y < limite_emisor:
+            break
+        colocadas.append([fuente, tamano, linea, y])
+        y -= salto
+    if colocadas and len(colocadas) < len(pendientes):
+        ultima = colocadas[-1]
+        ultima[2] = _recortar(ultima[2] + "…", ancho_emisor, ultima[0], ultima[1])
+    for fuente, tamano, linea, y_linea in colocadas:
+        pdf.setFont(fuente, tamano)
+        pdf.drawString(x_izq + 3 * mm, y_linea, linea)
+
+    # Caja derecha: tipo de documento, número, campos y código de barras.
     caja = documento.caja
-    pdf.setFont("Helvetica-Bold", 13)
-    pdf.drawCentredString(x_der + ancho_caja / 2, y_top - 7 * mm, _mayus(caja.titulo))
+    ancho_util = ancho_caja - 6 * mm
+    titulo = _mayus(caja.titulo)
+    tamano_titulo = 13.0
+    while tamano_titulo > 9 and stringWidth(titulo, "Helvetica-Bold", tamano_titulo) > ancho_util:
+        tamano_titulo -= 0.5
+    pdf.setFont("Helvetica-Bold", tamano_titulo)
+    pdf.drawCentredString(x_der + ancho_caja / 2, y_top - 7 * mm,
+                          _recortar(titulo, ancho_util, "Helvetica-Bold", tamano_titulo))
+
     cursor = y_top - 13 * mm
-    ancho_valor = ancho_caja - 8 * mm
+    x_fila = x_der + 3 * mm
+    x_valor_min = x_der + 38 * mm
+    limite_filas = y_top - ALTO_CAJA + 24 * mm
+    detenido = False
 
     def fila(etiqueta: str, valor: str) -> None:
-        nonlocal cursor
-        valor_mayus = _mayus(valor) or "-"
-        pdf.setFont("Helvetica-Bold", 7)
-        if len(valor_mayus) > LONGITUD_VALOR_CORTO:
-            pdf.drawString(x_der + 3 * mm, cursor, etiqueta)
-            cursor -= 3.4 * mm
-            pdf.setFont("Helvetica", 7)
-            for linea in _lineas(valor_mayus, ancho_valor, "Helvetica", 7):
-                pdf.drawString(x_der + 3 * mm, cursor, linea)
-                cursor -= 3.4 * mm
+        nonlocal cursor, detenido
+        if detenido:
             return
-        pdf.drawString(x_der + 3 * mm, cursor, etiqueta)
-        pdf.setFont("Helvetica", 7)
-        pdf.drawString(x_der + 38 * mm, cursor, valor_mayus)
-        cursor -= 4 * mm
+        etiqueta_mayus = _mayus(etiqueta)
+        valor_mayus = _mayus(valor) or "-"
+        argumentos = (x_fila, cursor, etiqueta_mayus, valor_mayus, ancho_util, x_valor_min)
+        fin = fila_etiqueta_valor(_LienzoNulo(), *argumentos)
+        if fin < limite_filas:
+            detenido = True
+            return
+        cursor = fila_etiqueta_valor(pdf, *argumentos)
 
     fila("R.U.C.:", emisor.ruc)
     fila("NO.:", caja.numero)
     for etiqueta, valor in caja.campos:
-        fila(_mayus(etiqueta), valor)
+        fila(etiqueta, valor)
 
     barra_w = ancho_caja - 8 * mm
     barra_h = 13 * mm
+    y_clave = max(cursor - 1 * mm, y_top - ALTO_CAJA + 21 * mm)
     pdf.setFont("Helvetica", 6)
-    pdf.drawCentredString(x_der + ancho_caja / 2, cursor - 1 * mm, "CLAVE DE ACCESO")
+    pdf.drawCentredString(x_der + ancho_caja / 2, y_clave, "CLAVE DE ACCESO")
     if caja.clave_acceso:
         codigo = _codigo_barras(caja.clave_acceso, barra_w, barra_h)
         if codigo:
@@ -266,6 +325,7 @@ def _dibujar_encabezado(pdf: canvas.Canvas, documento: Documento, contenido: flo
 
 def _dibujar_tercero(pdf: canvas.Canvas, tercero: Tercero, y: float, contenido: float) -> float:
     pdf.rect(MARGEN, y - ALTO_CLIENTE, contenido, ALTO_CLIENTE)
+    total_mm = contenido / mm
 
     def campo(x_mm: float, y_mm: float, etiqueta: str, valor: str, valor_en_mm: float, ancho_mm: float | None = None):
         pdf.setFont("Helvetica-Bold", 7)
@@ -276,12 +336,12 @@ def _dibujar_tercero(pdf: canvas.Canvas, tercero: Tercero, y: float, contenido: 
         pdf.setFont("Helvetica", 7)
         pdf.drawString(MARGEN + valor_en_mm * mm, y - y_mm * mm, texto)
 
-    campo(3, 5, tercero.etiqueta_nombre, tercero.nombre, 62)
-    campo(3, 10, "IDENTIFICACIÓN:", tercero.identificacion, 28)
+    campo(3, 5, tercero.etiqueta_nombre, tercero.nombre, 62, ancho_mm=total_mm - 3 - 62)
+    campo(3, 10, "IDENTIFICACIÓN:", tercero.identificacion, 28, ancho_mm=110 - 28 - 2)
     campo(110, 10, "FECHA:", tercero.fecha, 122)
-    campo(3, 20, "DIRECCIÓN:", tercero.direccion, 22, ancho_mm=100)
-    campo(3, 25, "TELÉFONO:", tercero.telefono, 23)
-    campo(80, 25, "EMAIL:", tercero.correo, 92)
+    campo(3, 20, "DIRECCIÓN:", tercero.direccion, 22, ancho_mm=total_mm - 3 - 22)
+    campo(3, 25, "TELÉFONO:", tercero.telefono, 23, ancho_mm=80 - 23 - 2)
+    campo(80, 25, "EMAIL:", tercero.correo, 92, ancho_mm=total_mm - 3 - 92)
     return y - ALTO_CLIENTE
 
 
@@ -292,7 +352,8 @@ def _cabecera_tabla(pdf: canvas.Canvas, columnas: list[Columna], anchos: list[fl
     pdf.setFont("Helvetica-Bold", 6)
     x = MARGEN
     for columna, ancho in zip(columnas, anchos, strict=True):
-        pdf.drawCentredString(x + ancho / 2, y - 4 * mm, _mayus(columna.titulo))
+        titulo = _recortar(_mayus(columna.titulo), ancho - 1 * mm, "Helvetica-Bold", 6)
+        pdf.drawCentredString(x + ancho / 2, y - 4 * mm, titulo)
         x += ancho
 
 
@@ -306,6 +367,7 @@ def _anchos(columnas: list[Columna], contenido: float) -> list[float]:
 def _dibujar_tabla(pdf: canvas.Canvas, tabla: Tabla, y: float, contenido: float, alto_pagina: float) -> float:
     anchos = _anchos(tabla.columnas, contenido)
     if tabla.titulo:
+        y -= 2 * mm  # separa el título del recuadro del tercero
         pdf.setFont("Helvetica-Bold", 8)
         pdf.drawString(MARGEN, y, _mayus(tabla.titulo))
         y -= 4 * mm
@@ -348,28 +410,55 @@ def _dibujar_pago_y_totales(pdf: canvas.Canvas, documento: Documento, y: float, 
     pdf.setFont("Helvetica-Bold", 8)
     pdf.drawString(MARGEN + 3 * mm, y - 6 * mm, _mayus(documento.pago_titulo))
     cursor = y - 12 * mm
+    ancho_pago_util = ANCHO_PAGO - 6 * mm
     for izquierda, derecha in documento.pago_lineas:
+        texto_derecha = _mayus(derecha)
+        ancho_derecha = stringWidth(texto_derecha, "Helvetica", 7)
         pdf.setFont("Helvetica", 7)
-        pdf.drawString(MARGEN + 3 * mm, cursor, _recortar(_mayus(izquierda), ANCHO_PAGO - 30 * mm, "Helvetica", 7))
-        pdf.drawRightString(MARGEN + ANCHO_PAGO - 3 * mm, cursor, _mayus(derecha))
-        cursor -= 4 * mm
+        if ancho_derecha <= ancho_pago_util - 10 * mm:
+            etiqueta = _recortar(_mayus(izquierda), max(ANCHO_PAGO - ancho_derecha - 8 * mm, 10 * mm),
+                                 "Helvetica", 7)
+            pdf.drawString(MARGEN + 3 * mm, cursor, etiqueta)
+            pdf.drawRightString(MARGEN + ANCHO_PAGO - 3 * mm, cursor,
+                                _recortar(texto_derecha, ancho_pago_util, "Helvetica", 7))
+            cursor -= 4 * mm
+        else:
+            pdf.drawString(MARGEN + 3 * mm, cursor, _recortar(_mayus(izquierda), ancho_pago_util, "Helvetica", 7))
+            cursor -= 4 * mm
+            pdf.drawRightString(MARGEN + ANCHO_PAGO - 3 * mm, cursor,
+                                _recortar(texto_derecha, ancho_pago_util, "Helvetica", 7))
+            cursor -= 4 * mm
 
     pdf.setFont("Helvetica-Bold", 8)
     pdf.drawString(x_totales + 3 * mm, y - 6 * mm, "RESUMEN DE TOTALES")
     ty = y - 11 * mm
     for total in documento.totales:
-        pdf.setFont("Helvetica-Bold" if total.destacado else "Helvetica", 7)
-        pdf.drawString(x_totales + 3 * mm, ty, _mayus(total.etiqueta))
-        pdf.drawRightString(MARGEN + contenido - 4 * mm, ty, _mayus(total.valor))
+        fuente = "Helvetica-Bold" if total.destacado else "Helvetica"
+        valor = _recortar(_mayus(total.valor), ancho_totales - 6 * mm, fuente, 7)
+        etiqueta = _recortar(_mayus(total.etiqueta), ancho_totales - stringWidth(valor, fuente, 7) - 8 * mm,
+                             fuente, 7)
+        pdf.setFont(fuente, 7)
+        pdf.drawString(x_totales + 3 * mm, ty, etiqueta)
+        pdf.drawRightString(MARGEN + contenido - 4 * mm, ty, valor)
         ty -= 3.3 * mm
     return y - alto
+
+
+def _filas_informacion(pdf: canvas.Canvas | _LienzoNulo, informacion: list[tuple[str, str]], contenido: float,
+                       y: float) -> float:
+    for etiqueta, valor in informacion:
+        y = fila_etiqueta_valor(pdf, MARGEN + 3 * mm, y, f"{_mayus(etiqueta)}:", _mayus(valor), contenido - 6 * mm,
+                                MARGEN + 40 * mm, salto=4.2 * mm)
+    return y
 
 
 def _dibujar_informacion_adicional(pdf: canvas.Canvas, documento: Documento, y: float, contenido: float,
                                    alto_pagina: float) -> None:
     if not documento.informacion_adicional:
         return
-    alto = 10 * mm + 4.2 * mm * len(documento.informacion_adicional)
+    inicio = 0.0
+    altura_filas = inicio - _filas_informacion(_LienzoNulo(), documento.informacion_adicional, contenido, inicio)
+    alto = 10 * mm + altura_filas
     if y - 6 * mm - alto < RESERVA_PIE:
         pdf.showPage()
         y = alto_pagina - 16 * mm
@@ -378,13 +467,7 @@ def _dibujar_informacion_adicional(pdf: canvas.Canvas, documento: Documento, y: 
     pdf.rect(MARGEN, y - alto, contenido, alto)
     pdf.setFont("Helvetica-Bold", 8)
     pdf.drawString(MARGEN + 3 * mm, y - 5 * mm, "INFORMACIÓN ADICIONAL")
-    ly = y - 10 * mm
-    for etiqueta, valor in documento.informacion_adicional:
-        pdf.setFont("Helvetica-Bold", 7)
-        pdf.drawString(MARGEN + 3 * mm, ly, f"{_mayus(etiqueta)}:")
-        pdf.setFont("Helvetica", 7)
-        pdf.drawString(MARGEN + 40 * mm, ly, _recortar(_mayus(valor), contenido - 46 * mm, "Helvetica", 7))
-        ly -= 4.2 * mm
+    _filas_informacion(pdf, documento.informacion_adicional, contenido, y - 10 * mm)
 
 
 def generar_pdf_documento(documento: Documento) -> bytes:
