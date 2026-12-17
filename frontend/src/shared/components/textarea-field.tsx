@@ -62,7 +62,7 @@ export const TextareaField = forwardRef<HTMLTextAreaElement, TextareaFieldProps>
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         aria-required={required || undefined}
-        className={cn(fieldControlClass, "h-auto min-h-20 py-2", uppercase && "uppercase", className)}
+        className={cn(fieldControlClass, "h-auto min-h-20 py-2", uppercase && "uppercase placeholder:normal-case", className)}
         {...textareaProps}
         onChange={handleChange}
       />

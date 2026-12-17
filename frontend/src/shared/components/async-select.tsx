@@ -217,7 +217,7 @@ export function AsyncSelect<TItem>({
           placeholder={placeholder}
           showClear={clearable}
           aria-invalid={ariaInvalid || undefined}
-          className={cn(fieldControlClass, "h-10 w-full rounded-xl p-0")}
+          className={cn(fieldControlClass, "h-10 w-full rounded-xl p-0 placeholder:normal-case")}
           onBlur={() => {
             commitTypedText();
           }}
@@ -232,7 +232,7 @@ export function AsyncSelect<TItem>({
           {status !== null ? <div className="px-2.5 py-2 text-sm text-muted-foreground">{status}</div> : null}
           <ComboboxList>
             {items.map((item) => (
-              <ComboboxItem key={String(getValue(item))} value={getValue(item)}>
+              <ComboboxItem key={String(getValue(item))} value={getValue(item)} className="uppercase">
                 {getLabel(item)}
               </ComboboxItem>
             ))}

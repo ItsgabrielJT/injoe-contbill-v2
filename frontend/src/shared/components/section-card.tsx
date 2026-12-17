@@ -38,7 +38,7 @@ export function SectionCard({
       <header className={cn("flex items-center justify-between gap-3", dense ? "" : "mb-4")}>
         <h3
           className={cn(
-            "flex items-center gap-2 font-semibold tracking-wider text-muted-foreground uppercase",
+            "flex items-center gap-2 font-semibold text-muted-foreground",
             dense ? "text-[11px]" : "text-xs",
           )}
         >

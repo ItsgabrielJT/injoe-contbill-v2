@@ -44,7 +44,7 @@ function TooltipContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="uppercase isolate z-[80]"
+        className=" isolate z-[80]"
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"

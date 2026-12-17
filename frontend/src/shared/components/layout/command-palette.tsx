@@ -162,7 +162,7 @@ export function CommandPalette() {
               setIndex(0);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="BUSCAR MÓDULO…"
+            placeholder="Buscar módulo…"
             autoComplete="off"
             aria-controls="command-palette-list"
             aria-label="Buscar módulo"
@@ -172,11 +172,11 @@ export function CommandPalette() {
 
         <div id="command-palette-list" role="listbox" className="scroll-thin min-h-0 flex-1 overflow-y-auto p-2">
           {flatItems.length === 0 ? (
-            <p className="p-7 text-center text-sm text-muted-foreground uppercase">SIN RESULTADOS</p>
+            <p className="p-7 text-center text-sm text-muted-foreground">Sin resultados</p>
           ) : (
             groups.map((group, groupIndex) => (
               <div key={group.title}>
-                <p className="px-3 pt-2.5 pb-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                <p className="px-3 pt-2.5 pb-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground">
                   {group.title}
                 </p>
                 {group.items.map((item, itemIndex) => {
@@ -195,7 +195,7 @@ export function CommandPalette() {
                       }}
                       onClick={() => go(item.href)}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm uppercase transition-colors",
+                        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors",
                         highlighted ? "bg-primary-soft text-primary" : "text-foreground",
                       )}
                     >
@@ -203,7 +203,7 @@ export function CommandPalette() {
                       <span className="min-w-0 flex-1 truncate">{item.label}</span>
                       <span
                         className={cn(
-                          "ml-auto text-xs whitespace-nowrap uppercase",
+                          "ml-auto text-xs whitespace-nowrap",
                           highlighted ? "text-primary" : "text-muted-foreground",
                         )}
                       >
@@ -217,7 +217,7 @@ export function CommandPalette() {
           )}
         </div>
 
-        <div className="flex flex-none flex-wrap gap-1.5 border-t border-border bg-card-2 px-5 py-3 text-xs text-muted-foreground uppercase">
+        <div className="flex flex-none flex-wrap gap-1.5 border-t border-border bg-card-2 px-5 py-3 text-xs text-muted-foreground">
           ↑↓ NAVEGAR · ENTER ABRIR · ESC CERRAR
         </div>
       </div>

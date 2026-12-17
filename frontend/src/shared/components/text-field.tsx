@@ -65,7 +65,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         aria-required={required || undefined}
-        className={cn(fieldControlClass, uppercase && "uppercase", className)}
+        className={cn(fieldControlClass, uppercase && "uppercase placeholder:normal-case", className)}
         {...inputProps}
         onChange={handleChange}
       />

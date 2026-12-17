@@ -242,7 +242,7 @@ export function DataTable<T extends RowData>({
   );
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-col uppercase [@media(min-width:768px)_and_(min-height:560px)]:flex-1">
+    <div className="flex min-h-0 min-w-0 flex-col [@media(min-width:768px)_and_(min-height:560px)]:flex-1">
       <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[20px] border border-border bg-card shadow-[0_1px_2px_rgba(20,20,20,.04),0_8px_24px_rgba(20,20,20,.05)] [@media(min-width:768px)_and_(min-height:560px)]:flex-1">
         <DataTableToolbar
           search={state.search}
@@ -363,6 +363,7 @@ export function DataTable<T extends RowData>({
                           data-pinned={isLeading ? "left" : isActions ? "right" : undefined}
                           className={cn(
                             BODY_CELL_CLASS,
+                            cell.column.columnDef.meta?.normalCase && "normal-case",
                             isLeading && `sticky left-0 z-[2] bg-card group-hover:bg-card-2 max-sm:static max-sm:shadow-none ${STICKY_SHADOW_LEFT}`,
                             isActions && `sticky right-0 z-[2] bg-card group-hover:bg-card-2 max-sm:static max-sm:shadow-none ${STICKY_SHADOW_RIGHT}`,
                           )}
@@ -377,7 +378,7 @@ export function DataTable<T extends RowData>({
             </TableBody>
 
             {hasFooter ? (
-              <TableFooter className="border-t bg-transparent font-semibold tabular-nums">
+              <TableFooter className="border-t bg-transparent font-semibold tabular-nums normal-case">
                 <TableRow className="hover:bg-transparent">
                   {visibleColumns.map((column) => (
                     <TableCell key={column.id} className="px-3 py-2.5">

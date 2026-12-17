@@ -66,7 +66,7 @@ export function SimpleSelect<T extends string | number>({
         </SelectContent>
       </Select>
       {clearable && value !== null ? (
-        <Button className="uppercase"
+        <Button className=""
           type="button"
           variant="ghost"
           size="icon-sm"

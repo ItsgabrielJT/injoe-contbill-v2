@@ -31,7 +31,7 @@ function PopoverContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="uppercase isolate z-[60]"
+        className=" isolate z-[60]"
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"

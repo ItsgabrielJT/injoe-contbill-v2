@@ -27,7 +27,7 @@ export function hintId(htmlFor: string): string {
 export function FormField({ label, htmlFor, required, hint, error, children, className }: FormFieldProps) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <Label htmlFor={htmlFor} className="text-sm font-medium text-foreground uppercase">
+      <Label htmlFor={htmlFor} className="text-sm font-medium text-foreground">
         {label}
         {required ? (
           <span className="ml-0.5 text-destructive" aria-hidden="true">
@@ -37,11 +37,11 @@ export function FormField({ label, htmlFor, required, hint, error, children, cla
       </Label>
       {children}
       {error ? (
-        <p id={errorId(htmlFor)} className="text-xs text-destructive uppercase">
+        <p id={errorId(htmlFor)} className="text-xs text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId(htmlFor)} className="text-xs text-muted-foreground uppercase">
+        <p id={hintId(htmlFor)} className="text-xs text-muted-foreground">
           {hint}
         </p>
       ) : null}

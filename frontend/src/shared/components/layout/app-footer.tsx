@@ -14,7 +14,7 @@ export function AppFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="flex flex-none flex-wrap items-center justify-between gap-2 border-t border-border py-2.5 text-xs text-muted-foreground uppercase">
+    <footer className="flex flex-none flex-wrap items-center justify-between gap-2 border-t border-border py-2.5 text-xs text-muted-foreground">
       <span>
         © {year} {NOMBRE_SISTEMA}
       </span>

@@ -20,11 +20,11 @@ export function PageHeader({ title, description, actions, className }: PageHeade
       )}
     >
       <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-y-1 min-[900px]:flex-nowrap">
-        <h1 className="font-heading text-xl font-bold tracking-tight whitespace-nowrap uppercase">{title}</h1>
+        <h1 className="font-heading text-xl font-bold tracking-tight whitespace-nowrap">{title}</h1>
         {description ? (
           <p
             title={description}
-            className="min-w-0 truncate text-[13px] uppercase text-muted-foreground max-[899px]:basis-full min-[900px]:ml-3 min-[900px]:border-l min-[900px]:border-border min-[900px]:pl-3"
+            className="min-w-0 truncate text-[13px] text-muted-foreground max-[899px]:basis-full min-[900px]:ml-3 min-[900px]:border-l min-[900px]:border-border min-[900px]:pl-3"
           >
             {description}
           </p>

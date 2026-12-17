@@ -65,7 +65,7 @@ export function DataTableToolbar({
               }
               setDraft(event.currentTarget.value);
             }}
-            className={cn(fieldControlClass, "pl-9", uppercaseSearch && "uppercase")}
+            className={cn(fieldControlClass, "pl-9", "placeholder:normal-case", uppercaseSearch && "uppercase")}
           />
         </div>
         {trimmedLength > 0 && trimmedLength < MIN_SEARCH_CHARS ? (

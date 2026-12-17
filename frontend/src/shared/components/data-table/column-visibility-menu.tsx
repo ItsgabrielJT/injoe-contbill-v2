@@ -114,7 +114,7 @@ export function ColumnVisibilityMenu({ columns, visibility, onToggle, onShowAll,
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button type="button" variant="outline" className="h-10 bg-white uppercase" title="Columnas" aria-label="Columnas" />}
+        render={<Button type="button" variant="outline" className="h-10 bg-white" title="Columnas" aria-label="Columnas" />}
       >
         <Columns3Icon aria-hidden="true" />
         <span className="max-md:hidden md:max-xl:hidden">Columnas</span>

@@ -332,7 +332,7 @@ export const MuiDataTable: React.FC<MuiDataTableProps> = ({
   const allRowsSize = Math.max(rowCount ?? rows.length, rows.length, 1);
   const basePageSizeOptions = [10, 25, 50, 100];
   const pageSizeOptions = showAllOption
-    ? [...basePageSizeOptions, ...(allRowsSize > 100 ? [{ value: allRowsSize, label: "TODO" }] : [])]
+    ? [...basePageSizeOptions, ...(allRowsSize > 100 ? [{ value: allRowsSize, label: "Todo" }] : [])]
     : basePageSizeOptions;
 
   const selectionProps =

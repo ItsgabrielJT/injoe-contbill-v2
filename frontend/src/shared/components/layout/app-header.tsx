@@ -53,7 +53,7 @@ export function AppHeader() {
           <Menu className="size-5" />
         </button>
 
-        <nav aria-label="Ruta" className="flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap uppercase max-md:hidden">
+        <nav aria-label="Ruta" className="flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap max-md:hidden">
           <Link
             href="/dashboard"
             aria-label="Inicio"
@@ -82,13 +82,13 @@ export function AppHeader() {
           onClick={openPalette}
           className={cn(
             CONTROL_CLASS,
-            "gap-2.5 border border-border bg-card pr-3 pl-3.5 text-sm text-muted-foreground uppercase hover:border-primary hover:text-foreground max-sm:w-10 max-sm:justify-center max-sm:px-0",
+            "gap-2.5 border border-border bg-card pr-3 pl-3.5 text-sm text-muted-foreground hover:border-primary hover:text-foreground max-sm:w-10 max-sm:justify-center max-sm:px-0",
           )}
         >
           <Search className="size-4 flex-none" />
           <span className="max-sm:hidden">Buscar módulo</span>
           <kbd className="rounded-md border border-border bg-card-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground max-sm:hidden">
-            {mac ? "⌘K" : "CTRL K"}
+            {mac ? "⌘K" : "Ctrl k"}
           </kbd>
         </button>
 

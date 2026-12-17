@@ -67,7 +67,7 @@ export function AppButton({
       size={sizeStyle.size}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cn("uppercase", variantStyle.className, sizeStyle.className, className)}
+      className={cn(variantStyle.className, sizeStyle.className, className)}
     >
       {loading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : leftIcon}
       {children}

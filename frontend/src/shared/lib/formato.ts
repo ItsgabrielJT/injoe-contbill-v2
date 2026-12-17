@@ -103,6 +103,12 @@ export function aMayusculas(value: string | null | undefined): string | null {
   return value.toUpperCase();
 }
 
+/** Texto en formato oración (primera letra mayúscula, resto minúscula) para etiquetas del sistema. */
+export function aFormatoOracion(value: string): string {
+  const texto = value.toLowerCase();
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 /**
  * Agrupa los miles de un monto en texto con punto decimal (sin redondear):
  * "1234567.5" → "1,234,567.5". Para mostrar mientras se escribe en money-input.

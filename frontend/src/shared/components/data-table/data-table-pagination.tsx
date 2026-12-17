@@ -51,19 +51,19 @@ export function DataTablePagination({ page, size, total, onPageChange, onSizeCha
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <Button className="uppercase" type="button" variant="outline" size="icon-sm" aria-label="Primera página" disabled={isFirst} onClick={() => onPageChange(1)}>
+          <Button className="" type="button" variant="outline" size="icon-sm" aria-label="Primera página" disabled={isFirst} onClick={() => onPageChange(1)}>
             <ChevronsLeftIcon aria-hidden="true" />
           </Button>
-          <Button className="uppercase" type="button" variant="outline" size="icon-sm" aria-label="Página anterior" disabled={isFirst} onClick={() => onPageChange(current - 1)}>
+          <Button className="" type="button" variant="outline" size="icon-sm" aria-label="Página anterior" disabled={isFirst} onClick={() => onPageChange(current - 1)}>
             <ChevronLeftIcon aria-hidden="true" />
           </Button>
           <span className="px-1.5 text-foreground">
             Página {current} de {pageCount}
           </span>
-          <Button className="uppercase" type="button" variant="outline" size="icon-sm" aria-label="Página siguiente" disabled={isLast} onClick={() => onPageChange(current + 1)}>
+          <Button className="" type="button" variant="outline" size="icon-sm" aria-label="Página siguiente" disabled={isLast} onClick={() => onPageChange(current + 1)}>
             <ChevronRightIcon aria-hidden="true" />
           </Button>
-          <Button className="uppercase" type="button" variant="outline" size="icon-sm" aria-label="Última página" disabled={isLast} onClick={() => onPageChange(pageCount)}>
+          <Button className="" type="button" variant="outline" size="icon-sm" aria-label="Última página" disabled={isLast} onClick={() => onPageChange(pageCount)}>
             <ChevronsRightIcon aria-hidden="true" />
           </Button>
         </div>

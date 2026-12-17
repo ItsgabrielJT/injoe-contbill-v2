@@ -6,5 +6,5 @@ export interface StatusBadgeProps {
 
 /** Estado activo (verde) o inactivo (gris). */
 export function StatusBadge({ active, activeLabel = "Activo", inactiveLabel = "Inactivo" }: StatusBadgeProps) {
-  return <span className={active ? "chip chip--success" : "chip chip--neutral"}>{active ? activeLabel : inactiveLabel}</span>;
+  return <span className={active ? "chip normal-case chip--success" : "chip normal-case chip--neutral"}>{active ? activeLabel : inactiveLabel}</span>;
 }

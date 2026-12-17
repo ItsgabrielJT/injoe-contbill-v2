@@ -15,6 +15,8 @@ export interface DataTableColumnMeta {
   defaultHidden?: boolean;
   /** Si la columna se envía al export. Por defecto true; false para columnas de acciones. */
   exportable?: boolean;
+  /** Celda en formato oración (sin MAYÚSCULAS), para columnas con etiquetas de sistema. */
+  normalCase?: boolean;
 }
 
 /** Columna de la tabla: definición de TanStack (API v8 de compatibilidad) + id y meta obligatorios. */

@@ -68,7 +68,7 @@ export function ConfirmDialog({
 
         {visibles.length > 0 && (
           <div className="px-4 sm:px-6 py-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Detalle a eliminar</p>
+            <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground">Detalle a eliminar</p>
             <dl className="divide-y rounded-xl border bg-muted/20">
               {visibles.map((item) => (
                 <div key={item.label} className="grid grid-cols-1 sm:grid-cols-[8rem_1fr] gap-1 sm:gap-3 px-4 py-2.5 text-sm">

@@ -20,8 +20,8 @@ export function EmptyState({ icon: Icon, title, description, action, className }
         </span>
       ) : null}
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold text-foreground uppercase">{title}</p>
-        {description ? <p className="text-sm text-muted-foreground uppercase">{description}</p> : null}
+        <p className="text-sm font-semibold text-foreground">{title}</p>
+        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {action}
     </div>

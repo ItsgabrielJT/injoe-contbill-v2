@@ -25,10 +25,10 @@ import {
  * Navegación del sistema. Solo rutas que existen hoy en src/app.
  * Para agregar un módulo: añade el ítem a NAV_ITEMS con su sección. Para una sección nueva
  * (p. ej. COMPRAS o CARTERA Y TESORERÍA): añádela a NAV_SECTIONS en el orden deseado.
- * Títulos y etiquetas en MAYÚSCULAS (texto del sistema).
+ * Títulos y etiquetas en formato oración (texto del sistema).
  */
 
-export type NavSection = "INICIO" | "TERCEROS" | "INVENTARIO" | "VENTAS" | "COMPRAS" | "CARTERA Y TESORERÍA" | "ADMINISTRACIÓN";
+export type NavSection = "Inicio" | "Terceros" | "Inventario" | "Ventas" | "Compras" | "Cartera y tesorería" | "Administración";
 
 export interface NavItem {
   href: string;
@@ -43,36 +43,36 @@ export interface NavSectionDef {
 }
 
 export const NAV_SECTIONS: readonly NavSectionDef[] = [
-  { title: "INICIO", icon: LayoutDashboard },
-  { title: "TERCEROS", icon: Users },
-  { title: "INVENTARIO", icon: Package },
-  { title: "VENTAS", icon: FileText },
-  { title: "COMPRAS", icon: ShoppingCart },
-  { title: "CARTERA Y TESORERÍA", icon: Wallet },
-  { title: "ADMINISTRACIÓN", icon: Settings },
+  { title: "Inicio", icon: LayoutDashboard },
+  { title: "Terceros", icon: Users },
+  { title: "Inventario", icon: Package },
+  { title: "Ventas", icon: FileText },
+  { title: "Compras", icon: ShoppingCart },
+  { title: "Cartera y tesorería", icon: Wallet },
+  { title: "Administración", icon: Settings },
 ];
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/dashboard", label: "PANEL", icon: LayoutDashboard, section: "INICIO" },
-  { href: "/clientes", label: "CLIENTES", icon: Users, section: "TERCEROS" },
-  { href: "/proveedores", label: "PROVEEDORES", icon: Truck, section: "TERCEROS" },
-  { href: "/productos", label: "PRODUCTOS", icon: Package, section: "INVENTARIO" },
-  { href: "/movimientos", label: "MOVIMIENTOS", icon: ArrowLeftRight, section: "INVENTARIO" },
-  { href: "/facturacion", label: "FACTURACIÓN", icon: FileText, section: "VENTAS" },
-  { href: "/servicios", label: "SERVICIOS", icon: Briefcase, section: "VENTAS" },
-  { href: "/compras", label: "COMPRAS", icon: ShoppingCart, section: "COMPRAS" },
-  { href: "/notas-venta-compra", label: "NOTAS DE VENTA COMPRAS", icon: Receipt, section: "COMPRAS" },
-  { href: "/notas-credito-proveedor", label: "N/C PROVEEDOR", icon: FileMinus, section: "COMPRAS" },
-  { href: "/cuentas-por-pagar", label: "CUENTAS POR PAGAR", icon: Wallet, section: "CARTERA Y TESORERÍA" },
-  { href: "/cuentas-por-cobrar", label: "CUENTAS POR COBRAR", icon: HandCoins, section: "CARTERA Y TESORERÍA" },
-  { href: "/resumen-cartera-clientes", label: "RESUMEN CARTERA CLIENTES", icon: ClipboardList, section: "CARTERA Y TESORERÍA" },
-  { href: "/resumen-cartera-proveedores", label: "RESUMEN CARTERA PROVEEDORES", icon: ClipboardList, section: "CARTERA Y TESORERÍA" },
-  { href: "/pagos", label: "PAGOS", icon: Banknote, section: "CARTERA Y TESORERÍA" },
-  { href: "/cobros", label: "COBROS", icon: Coins, section: "CARTERA Y TESORERÍA" },
-  { href: "/configuracion", label: "CONFIGURACIÓN", icon: Settings, section: "ADMINISTRACIÓN" },
-  { href: "/tipos-credito", label: "TIPOS DE CRÉDITO", icon: CreditCard, section: "ADMINISTRACIÓN" },
-  { href: "/cuentas-bancarias", label: "CUENTAS BANCARIAS", icon: Landmark, section: "ADMINISTRACIÓN" },
-  { href: "/tipos-retencion", label: "TIPOS DE RETENCIÓN", icon: Percent, section: "ADMINISTRACIÓN" },
+  { href: "/dashboard", label: "Panel", icon: LayoutDashboard, section: "Inicio" },
+  { href: "/clientes", label: "Clientes", icon: Users, section: "Terceros" },
+  { href: "/proveedores", label: "Proveedores", icon: Truck, section: "Terceros" },
+  { href: "/productos", label: "Productos", icon: Package, section: "Inventario" },
+  { href: "/movimientos", label: "Movimientos", icon: ArrowLeftRight, section: "Inventario" },
+  { href: "/facturacion", label: "Facturación", icon: FileText, section: "Ventas" },
+  { href: "/servicios", label: "Servicios", icon: Briefcase, section: "Ventas" },
+  { href: "/compras", label: "Compras", icon: ShoppingCart, section: "Compras" },
+  { href: "/notas-venta-compra", label: "Notas de venta compras", icon: Receipt, section: "Compras" },
+  { href: "/notas-credito-proveedor", label: "N/C proveedor", icon: FileMinus, section: "Compras" },
+  { href: "/cuentas-por-pagar", label: "Cuentas por pagar", icon: Wallet, section: "Cartera y tesorería" },
+  { href: "/cuentas-por-cobrar", label: "Cuentas por cobrar", icon: HandCoins, section: "Cartera y tesorería" },
+  { href: "/resumen-cartera-clientes", label: "Resumen cartera clientes", icon: ClipboardList, section: "Cartera y tesorería" },
+  { href: "/resumen-cartera-proveedores", label: "Resumen cartera proveedores", icon: ClipboardList, section: "Cartera y tesorería" },
+  { href: "/pagos", label: "Pagos", icon: Banknote, section: "Cartera y tesorería" },
+  { href: "/cobros", label: "Cobros", icon: Coins, section: "Cartera y tesorería" },
+  { href: "/configuracion", label: "Configuración", icon: Settings, section: "Administración" },
+  { href: "/tipos-credito", label: "Tipos de crédito", icon: CreditCard, section: "Administración" },
+  { href: "/cuentas-bancarias", label: "Cuentas bancarias", icon: Landmark, section: "Administración" },
+  { href: "/tipos-retencion", label: "Tipos de retención", icon: Percent, section: "Administración" },
 ];
 
 export function isActivePath(pathname: string, href: string): boolean {

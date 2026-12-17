@@ -27,7 +27,7 @@ export function InfoPanel({ title, icon: Icon, tone = "info", children }: InfoPa
         {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
         {title}
       </div>
-      <div className="text-sm text-foreground uppercase">{children}</div>
+      <div className="text-sm text-foreground">{children}</div>
     </div>
   );
 }

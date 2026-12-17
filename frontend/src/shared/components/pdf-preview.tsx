@@ -88,7 +88,7 @@ export function PdfPreview({
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
 
-        <Button className="uppercase" type="button" onClick={handleDownload} disabled={!blob}>
+        <Button className="" type="button" onClick={handleDownload} disabled={!blob}>
           <DownloadIcon aria-hidden="true" />
           Descargar PDF
         </Button>

@@ -38,7 +38,7 @@ const RUTA_NOTA_CREDITO = "/notas-credito-proveedor";
 /** Tabla PAGOS APLICADOS (o COBROS APLICADOS con rutaBase="/cobros") común a compras, CxP, CxC y facturas. */
 export function PagosAplicadosTable({ pagos, rutaBase = "/pagos" }: Readonly<PagosAplicadosTableProps>) {
   if (pagos.length === 0) {
-    return <p className="text-sm text-muted-foreground">{rutaBase === "/cobros" ? "SIN COBROS APLICADOS." : "SIN PAGOS APLICADOS."}</p>;
+    return <p className="text-sm text-muted-foreground">{rutaBase === "/cobros" ? "Sin cobros aplicados." : "Sin pagos aplicados."}</p>;
   }
   return (
     <div className="overflow-x-auto">

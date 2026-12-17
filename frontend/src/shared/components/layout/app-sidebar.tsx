@@ -64,7 +64,7 @@ function NavRow({ item, active, expanded, showSection }: NavRowProps) {
       aria-current={active ? "page" : undefined}
       title={item.label}
       className={cn(
-        "relative flex h-[var(--ri)] w-full flex-none items-center gap-2.5 rounded-[10px] pr-2 pl-2.5 whitespace-nowrap text-[13px] font-medium uppercase transition-colors duration-150 motion-reduce:transition-none",
+        "relative flex h-[var(--ri)] w-full flex-none items-center gap-2.5 rounded-[10px] pr-2 pl-2.5 whitespace-nowrap text-[13px] font-medium transition-colors duration-150 motion-reduce:transition-none",
         FOCUS_RING,
         active ? "bg-white/10 text-card" : "text-rail-text hover:bg-white/[0.06] hover:text-card",
       )}
@@ -117,7 +117,7 @@ function NavSectionGroup({ title, icon: SectionIcon, items, open, active, active
           <SectionIcon aria-hidden="true" className="size-[18px]" />
         </span>
         <span className={cn("flex min-w-0 items-center overflow-hidden", expanded ? "flex-1 gap-2 pl-2.5" : "w-0 flex-none")}>
-          <span className={cn("min-w-0 flex-1 truncate text-left text-sm font-semibold uppercase", fade(expanded))}>
+          <span className={cn("min-w-0 flex-1 truncate text-left text-sm font-semibold", fade(expanded))}>
             {title}
           </span>
           <span className={cn("flex-none", fade(expanded))}>
@@ -326,8 +326,8 @@ export function AppSidebar() {
               type="button"
               onClick={togglePinned}
               aria-pressed={pinned}
-              aria-label={pinned ? "SOLTAR MENÚ" : "FIJAR MENÚ"}
-              title={pinned ? "SOLTAR MENÚ" : "FIJAR MENÚ"}
+              aria-label={pinned ? "Soltar menú" : "Fijar menú"}
+              title={pinned ? "Soltar menú" : "Fijar menú"}
               className={cn(
                 "grid size-8 flex-none place-items-center rounded-[10px] transition-colors duration-150 motion-reduce:transition-none",
                 FOCUS_RING,
@@ -346,7 +346,7 @@ export function AppSidebar() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="BUSCAR"
+              placeholder="Buscar"
               aria-label="Buscar módulo"
               autoComplete="off"
               className={cn(
@@ -369,7 +369,7 @@ export function AppSidebar() {
                 ))}
               </div>
             ) : (
-              <p className="mt-2 px-2 text-[13px] text-rail-text uppercase opacity-70">SIN RESULTADOS</p>
+              <p className="mt-2 px-2 text-[13px] text-rail-text opacity-70">Sin resultados</p>
             )
           ) : (
             sections.map((section) => (

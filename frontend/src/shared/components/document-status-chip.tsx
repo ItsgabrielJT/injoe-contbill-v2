@@ -1,4 +1,5 @@
 import { documentStatus, TONE_CHIP_CLASS, type DocumentStatusTone } from "@/shared/lib/document-status";
+import { cn } from "@/shared/lib/utils";
 
 interface DocumentStatusChipByToneProps {
   tone: DocumentStatusTone;
@@ -25,5 +26,5 @@ export function DocumentStatusChip(props: Readonly<DocumentStatusChipProps>) {
       ? documentStatus(props.statusKey, props.fallbackLabel)
       : { label: props.label, tone: props.tone };
 
-  return <span className={TONE_CHIP_CLASS[resolved.tone]}>{resolved.label}</span>;
+  return <span className={cn(TONE_CHIP_CLASS[resolved.tone], "normal-case")}>{resolved.label}</span>;
 }
