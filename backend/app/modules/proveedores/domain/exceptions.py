@@ -54,3 +54,31 @@ class RecursoEnUso(ErrorDeDominio):
 class GrupoProveedorInvalido(ErrorDeDominio):
     def __init__(self, mensaje: str = "El grupo de proveedor no existe en este punto de emisión") -> None:
         super().__init__(mensaje)
+
+
+class TelefonoInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str = "El teléfono debe ser un número ecuatoriano válido o tener entre 7 y 15 dígitos") -> None:
+        super().__init__(mensaje)
+
+
+class CorreoInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str = "El correo electrónico no tiene un formato válido") -> None:
+        super().__init__(mensaje)
+
+
+class TiposRetencionExcedidos(ErrorDeDominio):
+    def __init__(self, mensaje: str = "Se pueden asignar como máximo 20 tipos de retención") -> None:
+        super().__init__(mensaje)
+
+
+class TiposRetencionInvalidos(ErrorDeDominio):
+    def __init__(
+        self,
+        mensaje: str = "Uno o más tipos de retención seleccionados no pertenecen a la empresa o están inactivos",
+    ) -> None:
+        super().__init__(mensaje)
+
+
+class UbicacionInvalida(ErrorDeDominio):
+    def __init__(self, mensaje: str = "La ubicación del proveedor no es válida") -> None:
+        super().__init__(mensaje)

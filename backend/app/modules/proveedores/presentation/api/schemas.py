@@ -9,8 +9,11 @@ from app.modules.proveedores.application.dto import (
     ListarProveedoresQuery,
     UpsertPrecioCommand,
 )
-from app.modules.proveedores.domain.entities import PrecioProveedor, Proveedor, TipoPersona
+from app.modules.proveedores.domain.entities import PrecioProveedor, Proveedor, TipoPersona, TipoRetencionProveedor
 from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
+
+
+UBICACION_CAMPOS = ("provincia_codigo", "canton_codigo", "parroquia_codigo")
 
 
 class ProveedorCreateRequest(BaseModel):
@@ -21,15 +24,17 @@ class ProveedorCreateRequest(BaseModel):
     direccion: str | None = None
     telefono: str | None = None
     correo: str | None = None
-    direccion_fiscal: str | None = None
-    telefono_fiscal: str | None = None
-    correo_fiscal: str | None = None
+    provincia_codigo: str | None = Field(None, max_length=2)
+    canton_codigo: str | None = Field(None, max_length=4)
+    parroquia_codigo: str | None = Field(None, max_length=6)
+    tipos_retencion_ids: list[int] = Field(default_factory=list)
     notas: str | None = None
     activo: bool = True
     grupo_proveedor_id: int | None = Field(None, ge=1)
 
     def to_command(self) -> CrearProveedorCommand:
-        return CrearProveedorCommand(**self.model_dump())
+        datos = self.model_dump(exclude={"tipos_retencion_ids"})
+        return CrearProveedorCommand(**datos, tipos_retencion_ids=tuple(self.tipos_retencion_ids))
 
 
 class ProveedorUpdateRequest(BaseModel):
@@ -40,21 +45,40 @@ class ProveedorUpdateRequest(BaseModel):
     direccion: str | None = None
     telefono: str | None = None
     correo: str | None = None
-    direccion_fiscal: str | None = None
-    telefono_fiscal: str | None = None
-    correo_fiscal: str | None = None
+    provincia_codigo: str | None = Field(None, max_length=2)
+    canton_codigo: str | None = Field(None, max_length=4)
+    parroquia_codigo: str | None = Field(None, max_length=6)
+    tipos_retencion_ids: list[int] | None = None
     notas: str | None = None
     activo: bool | None = None
     grupo_proveedor_id: int | None = Field(None, ge=1)
 
     def to_command(self, proveedor_id: int) -> ActualizarProveedorCommand:
-        datos = self.model_dump(exclude={"grupo_proveedor_id"})
+        datos = self.model_dump(exclude={"grupo_proveedor_id", "tipos_retencion_ids", *UBICACION_CAMPOS})
+        ubicacion = {campo: getattr(self, campo) for campo in UBICACION_CAMPOS}
         return ActualizarProveedorCommand(
             proveedor_id=proveedor_id,
             **datos,
+            **ubicacion,
+            ubicacion_enviada=frozenset(campo for campo in UBICACION_CAMPOS if campo in self.model_fields_set),
             grupo_proveedor_id=self.grupo_proveedor_id,
             cambiar_grupo="grupo_proveedor_id" in self.model_fields_set,
+            tipos_retencion_ids=(
+                tuple(self.tipos_retencion_ids) if self.tipos_retencion_ids is not None else None
+            ),
         )
+
+
+class TipoRetencionProveedorResponse(BaseModel):
+    id: int
+    tipo: str
+    codigo_sri: str
+    porcentaje: Decimal
+    nombre: str
+
+    @classmethod
+    def from_domain(cls, tipo: TipoRetencionProveedor) -> "TipoRetencionProveedorResponse":
+        return cls(id=tipo.id, tipo=tipo.tipo, codigo_sri=tipo.codigo_sri, porcentaje=tipo.porcentaje, nombre=tipo.nombre)
 
 
 class ProveedorResponse(BaseModel):
@@ -68,9 +92,13 @@ class ProveedorResponse(BaseModel):
     direccion: str | None = None
     telefono: str | None = None
     correo: str | None = None
-    direccion_fiscal: str | None = None
-    telefono_fiscal: str | None = None
-    correo_fiscal: str | None = None
+    provincia_codigo: str | None = None
+    provincia_nombre: str | None = None
+    canton_codigo: str | None = None
+    canton_nombre: str | None = None
+    parroquia_codigo: str | None = None
+    parroquia_nombre: str | None = None
+    tipos_retencion: list[TipoRetencionProveedorResponse] = Field(default_factory=list)
     notas: str | None = None
     activo: bool
     creado_en: datetime | None = None
@@ -91,9 +119,13 @@ class ProveedorResponse(BaseModel):
             direccion=proveedor.direccion,
             telefono=proveedor.telefono,
             correo=proveedor.correo,
-            direccion_fiscal=proveedor.direccion_fiscal,
-            telefono_fiscal=proveedor.telefono_fiscal,
-            correo_fiscal=proveedor.correo_fiscal,
+            provincia_codigo=proveedor.provincia_codigo,
+            provincia_nombre=proveedor.provincia_nombre,
+            canton_codigo=proveedor.canton_codigo,
+            canton_nombre=proveedor.canton_nombre,
+            parroquia_codigo=proveedor.parroquia_codigo,
+            parroquia_nombre=proveedor.parroquia_nombre,
+            tipos_retencion=[TipoRetencionProveedorResponse.from_domain(item) for item in proveedor.tipos_retencion],
             notas=proveedor.notas,
             activo=proveedor.activo,
             creado_en=proveedor.creado_en,

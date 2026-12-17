@@ -20,12 +20,13 @@ class CrearProveedorCommand:
     direccion: str | None = None
     telefono: str | None = None
     correo: str | None = None
-    direccion_fiscal: str | None = None
-    telefono_fiscal: str | None = None
-    correo_fiscal: str | None = None
     notas: str | None = None
     activo: bool = True
     grupo_proveedor_id: int | None = None
+    provincia_codigo: str | None = None
+    canton_codigo: str | None = None
+    parroquia_codigo: str | None = None
+    tipos_retencion_ids: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -38,13 +39,17 @@ class ActualizarProveedorCommand:
     direccion: str | None = None
     telefono: str | None = None
     correo: str | None = None
-    direccion_fiscal: str | None = None
-    telefono_fiscal: str | None = None
-    correo_fiscal: str | None = None
     notas: str | None = None
     activo: bool | None = None
     grupo_proveedor_id: int | None = None
     cambiar_grupo: bool = False
+    provincia_codigo: str | None = None
+    canton_codigo: str | None = None
+    parroquia_codigo: str | None = None
+    # Nombres de los campos de ubicación que llegaron en la petición: solo esos se modifican (null limpia).
+    ubicacion_enviada: frozenset[str] = frozenset()
+    # None = no tocar retenciones; tupla = reemplazar (incluye () para quitar todas).
+    tipos_retencion_ids: tuple[int, ...] | None = None
 
 
 @dataclass(frozen=True)

@@ -22,11 +22,14 @@ from app.modules.proveedores.application.use_cases.proveedores import (
     ListarProveedoresUseCase,
     ObtenerProveedorUseCase,
 )
+from app.modules.proveedores.application.ports.repositorios import GeoCatalogo
+from app.modules.proveedores.infrastructure.geo_catalogo import GeoCatalogoDpa
 from app.modules.proveedores.infrastructure.grupos_reader import SqlAlchemyGrupoProveedorReader
 from app.modules.proveedores.infrastructure.persistence.repositories import (
     SqlAlchemyPrecioProveedorRepository,
     SqlAlchemyProveedorRepository,
 )
+from app.modules.proveedores.infrastructure.tipos_retencion_reader import SqlAlchemyTipoRetencionReader
 from app.modules.servicios.infrastructure.persistence.repositories import SqlAlchemyServicioRepository
 from app.shared.domain.exceptions import SesionSinContexto
 
@@ -51,6 +54,16 @@ async def get_grupo_reader(
     return SqlAlchemyGrupoProveedorReader(session)
 
 
+async def get_tipo_retencion_reader(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> SqlAlchemyTipoRetencionReader:
+    return SqlAlchemyTipoRetencionReader(session)
+
+
+def get_geo_catalogo() -> GeoCatalogo:
+    return GeoCatalogoDpa()
+
+
 async def get_precio_repository(
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> SqlAlchemyPrecioProveedorRepository:
@@ -72,36 +85,43 @@ async def get_servicio_repository(
 async def get_crear_proveedor_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
     grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
+    geo: Annotated[GeoCatalogo, Depends(get_geo_catalogo)],
+    tipos: Annotated[SqlAlchemyTipoRetencionReader, Depends(get_tipo_retencion_reader)],
 ) -> CrearProveedorUseCase:
-    return CrearProveedorUseCase(repository, grupos)
+    return CrearProveedorUseCase(repository, grupos, geo, tipos)
 
 
 async def get_actualizar_proveedor_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
     grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
+    geo: Annotated[GeoCatalogo, Depends(get_geo_catalogo)],
+    tipos: Annotated[SqlAlchemyTipoRetencionReader, Depends(get_tipo_retencion_reader)],
 ) -> ActualizarProveedorUseCase:
-    return ActualizarProveedorUseCase(repository, grupos)
+    return ActualizarProveedorUseCase(repository, grupos, geo, tipos)
 
 
 async def get_obtener_proveedor_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
     grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
+    geo: Annotated[GeoCatalogo, Depends(get_geo_catalogo)],
 ) -> ObtenerProveedorUseCase:
-    return ObtenerProveedorUseCase(repository, grupos)
+    return ObtenerProveedorUseCase(repository, grupos, geo)
 
 
 async def get_listar_proveedores_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
     grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
+    geo: Annotated[GeoCatalogo, Depends(get_geo_catalogo)],
 ) -> ListarProveedoresUseCase:
-    return ListarProveedoresUseCase(repository, grupos)
+    return ListarProveedoresUseCase(repository, grupos, geo)
 
 
 async def get_exportar_proveedores_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
     grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
+    geo: Annotated[GeoCatalogo, Depends(get_geo_catalogo)],
 ) -> ExportarProveedoresUseCase:
-    return ExportarProveedoresUseCase(repository, grupos)
+    return ExportarProveedoresUseCase(repository, grupos, geo)
 
 
 async def get_eliminar_proveedor_use_case(
@@ -113,8 +133,9 @@ async def get_eliminar_proveedor_use_case(
 async def get_cambiar_estado_proveedor_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
     grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
+    geo: Annotated[GeoCatalogo, Depends(get_geo_catalogo)],
 ) -> CambiarEstadoProveedorUseCase:
-    return CambiarEstadoProveedorUseCase(repository, grupos)
+    return CambiarEstadoProveedorUseCase(repository, grupos, geo)
 
 
 async def get_listar_precios_producto_use_case(

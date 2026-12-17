@@ -5,12 +5,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.modules.proveedores.application.dto import ListarProveedoresQuery
-from app.modules.proveedores.domain.entities import PrecioProveedor, Proveedor
+from app.modules.catalogos.infrastructure.persistence.models import TipoRetencionModel
+from app.modules.proveedores.domain.entities import PrecioProveedor, Proveedor, TipoRetencionProveedor
 from app.modules.proveedores.infrastructure.persistence.filtros import condiciones_sql, orden_sql
 from app.modules.identidad.infrastructure.persistence.models import EmpresaModel, UsuarioModel
 from app.modules.proveedores.infrastructure.persistence.models import (
     ProductoProveedorModel,
     ProveedorModel,
+    ProveedorTipoRetencionModel,
     ServicioProveedorModel,
 )
 
@@ -27,14 +29,14 @@ def _proveedor(model: ProveedorModel) -> Proveedor:
         direccion=model.direccion,
         telefono=model.telefono,
         correo=model.correo,
-        direccion_fiscal=model.direccion_fiscal,
-        telefono_fiscal=model.telefono_fiscal,
-        correo_fiscal=model.correo_fiscal,
         notas=model.notas,
         activo=model.activo,
         creado_en=model.creado_en,
         actualizado_en=model.actualizado_en,
         grupo_proveedor_id=model.grupo_proveedor_id,
+        provincia_codigo=model.provincia_codigo,
+        canton_codigo=model.canton_codigo,
+        parroquia_codigo=model.parroquia_codigo,
     )
 
 
@@ -81,7 +83,35 @@ class SqlAlchemyProveedorRepository:
             select(ProveedorModel).where(ProveedorModel.id == proveedor_id, *self._alcance(empresa_id, punto_emision_id))
         )
         model = result.scalar_one_or_none()
-        return _proveedor(model) if model else None
+        if model is None:
+            return None
+        proveedor = _proveedor(model)
+        await self._completar_tipos([proveedor])
+        return proveedor
+
+    async def _completar_tipos(self, proveedores: list[Proveedor]) -> None:
+        ids = [item.id for item in proveedores if item.id is not None]
+        if not ids:
+            return
+        stmt = (
+            select(ProveedorTipoRetencionModel.proveedor_id, TipoRetencionModel)
+            .join(TipoRetencionModel, TipoRetencionModel.id == ProveedorTipoRetencionModel.tipo_retencion_id)
+            .where(ProveedorTipoRetencionModel.proveedor_id.in_(ids))
+            .order_by(ProveedorTipoRetencionModel.proveedor_id, TipoRetencionModel.id)
+        )
+        mapa: dict[int, list[TipoRetencionProveedor]] = {}
+        for proveedor_id, tipo in (await self.session.execute(stmt)).all():
+            mapa.setdefault(proveedor_id, []).append(
+                TipoRetencionProveedor(
+                    id=tipo.id,
+                    tipo=tipo.tipo,
+                    codigo_sri=tipo.codigo_sri,
+                    porcentaje=Decimal(tipo.porcentaje),
+                    nombre=tipo.nombre,
+                )
+            )
+        for item in proveedores:
+            item.tipos_retencion = mapa.get(item.id, []) if item.id is not None else []
 
     async def obtener_por_identificacion(
         self, identificacion: str, empresa_id: int, punto_emision_id: int
@@ -117,7 +147,9 @@ class SqlAlchemyProveedorRepository:
         stmt = stmt.order_by(*orden_sql(query.orden))
         stmt = stmt.offset((query.page - 1) * query.size).limit(query.size)
         models = list((await self.session.execute(stmt)).scalars().all())
-        return [_proveedor(model) for model in models], total
+        proveedores = [_proveedor(model) for model in models]
+        await self._completar_tipos(proveedores)
+        return proveedores, total
 
     async def datos_encabezado(self, empresa_id: int, usuario_id: int | None) -> tuple[str, str | None, str | None]:
         empresa = (
@@ -144,18 +176,31 @@ class SqlAlchemyProveedorRepository:
         model.direccion = proveedor.direccion
         model.telefono = proveedor.telefono
         model.correo = proveedor.correo
-        model.direccion_fiscal = proveedor.direccion_fiscal
-        model.telefono_fiscal = proveedor.telefono_fiscal
-        model.correo_fiscal = proveedor.correo_fiscal
         model.notas = proveedor.notas
         model.activo = proveedor.activo
         model.grupo_proveedor_id = proveedor.grupo_proveedor_id
+        model.provincia_codigo = proveedor.provincia_codigo
+        model.canton_codigo = proveedor.canton_codigo
+        model.parroquia_codigo = proveedor.parroquia_codigo
+        await self.session.flush()
+        if proveedor.tipos_retencion_ids is not None:
+            await self.session.execute(
+                delete(ProveedorTipoRetencionModel).where(ProveedorTipoRetencionModel.proveedor_id == model.id)
+            )
+            if proveedor.tipos_retencion_ids:
+                self.session.add_all(
+                    [
+                        ProveedorTipoRetencionModel(proveedor_id=model.id, tipo_retencion_id=tipo_id)
+                        for tipo_id in dict.fromkeys(proveedor.tipos_retencion_ids)
+                    ]
+                )
+            await self.session.flush()
         if confirmar:
             await self.session.commit()
-        else:
-            await self.session.flush()
         await self.session.refresh(model)
-        return _proveedor(model)
+        guardado = _proveedor(model)
+        await self._completar_tipos([guardado])
+        return guardado
 
     async def eliminar(self, proveedor_id: int, empresa_id: int, punto_emision_id: int) -> bool:
         result = await self.session.execute(
