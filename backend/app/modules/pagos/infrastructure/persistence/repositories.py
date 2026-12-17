@@ -1,0 +1,582 @@
+"""Persistencia de pagos a proveedores con SQLAlchemy. Único lugar del módulo con SQL.
+
+Los listados, totales y exportación salen de la misma consulta base con los mismos filtros, así los totales
+cuadran con la suma de las filas. Las cuotas CxP se leen solo por cuentas_por_pagar.public.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from decimal import Decimal
+
+from sqlalchemy import String, and_, cast, exists, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.pagos.application.dto import ContextoTenant, FiltrosPagos
+from app.modules.pagos.application.ports.repositorios import PagoRegistro
+from app.modules.pagos.application.views import FilaAuditoriaPago, FormaPagado, TotalesPagos
+from app.modules.pagos.domain import exceptions as errores
+from app.modules.pagos.domain import reglas
+from app.modules.pagos.infrastructure.persistence.models import (
+    PagoCuotaModel,
+    PagoFormaModel,
+    PagoModel,
+    bancos_ref,
+    cuentas_bancarias_ref,
+    empresas_ref,
+    formas_pago_ref,
+    proveedores_ref,
+    puntos_emision_ref,
+    usuarios_ref,
+)
+from app.shared.application.paginacion import Pagina, parsear_orden
+from app.shared.domain.dinero import CERO
+from app.shared.infrastructure.filtros.constructor import CARACTER_ESCAPE_LIKE, escapar_like
+from app.shared.infrastructure.filtros.dependencias import aplicar_filtros
+from app.shared.infrastructure.filtros.lista_blanca import CampoFiltro, construir_lista_blanca
+
+P = PagoModel.__table__
+PC = PagoCuotaModel.__table__
+PF = PagoFormaModel.__table__
+PR = proveedores_ref
+FP = formas_pago_ref
+CB = cuentas_bancarias_ref
+BC = bancos_ref
+UC = usuarios_ref.alias("u_creo")
+UP = usuarios_ref.alias("u_proceso")
+UA = usuarios_ref.alias("u_anulo")
+UM = usuarios_ref.alias("u_modifico")
+UE = usuarios_ref.alias("u_elimino")
+
+ESTADOS_LISTA = (reglas.ESTADO_PROCESADO, reglas.ESTADO_ANULADO)
+
+
+def _nombre_proveedor():  # noqa: ANN202
+    return func.coalesce(PR.c.nombres, PR.c.razon_social)
+
+
+def _sub_formas_nombre():  # noqa: ANN202
+    return (
+        select(func.string_agg(FP.c.nombre, " | "))
+        .select_from(PF.join(FP, FP.c.id == PF.c.forma_pago_id))
+        .where(PF.c.pago_id == P.c.id)
+        .correlate(P)
+        .scalar_subquery()
+    )
+
+
+def _sub_cuentas_numero():  # noqa: ANN202
+    return (
+        select(func.string_agg(CB.c.numero_cuenta, " | "))
+        .select_from(PF.join(CB, CB.c.id == PF.c.cuenta_bancaria_id))
+        .where(PF.c.pago_id == P.c.id)
+        .correlate(P)
+        .scalar_subquery()
+    )
+
+
+def _sub_documentos_formas():  # noqa: ANN202
+    return (
+        select(func.string_agg(PF.c.numero_documento, " | "))
+        .where(PF.c.pago_id == P.c.id)
+        .correlate(P)
+        .scalar_subquery()
+    )
+
+
+def _lista_blanca():  # noqa: ANN202
+    return construir_lista_blanca(
+        CampoFiltro("numero", P.c.numero, "number"),
+        CampoFiltro("proveedor_nombre", _nombre_proveedor(), "text"),
+        CampoFiltro("identificacion", PR.c.identificacion, "text"),
+        CampoFiltro("fecha", P.c.fecha, "date"),
+        CampoFiltro("total", P.c.total, "number"),
+        CampoFiltro("estado", P.c.estado, "enum", ESTADOS_LISTA),
+        CampoFiltro("forma_pago", _sub_formas_nombre(), "text"),
+        CampoFiltro("cuenta_bancaria", _sub_cuentas_numero(), "text"),
+        CampoFiltro("numero_documento", _sub_documentos_formas(), "text"),
+    )
+
+
+def _filtro_tenant(tenant: ContextoTenant):  # noqa: ANN202
+    return and_(
+        P.c.empresa_id == tenant.empresa_id,
+        P.c.punto_emision_id == tenant.punto_emision_id,
+        P.c.eliminado_en.is_(None),
+    )
+
+
+def _condiciones(tenant: ContextoTenant, f: FiltrosPagos) -> list:
+    condiciones = [_filtro_tenant(tenant)]
+    if f.estado:
+        condiciones.append(P.c.estado == f.estado)
+    if f.proveedor_id is not None:
+        condiciones.append(P.c.proveedor_id == f.proveedor_id)
+    if f.fecha_desde is not None:
+        condiciones.append(P.c.fecha >= f.fecha_desde)
+    if f.fecha_hasta is not None:
+        condiciones.append(P.c.fecha <= f.fecha_hasta)
+    if f.forma_pago_id is not None:
+        condiciones.append(
+            exists(select(PF.c.id).where(PF.c.pago_id == P.c.id, PF.c.forma_pago_id == f.forma_pago_id))
+        )
+    if f.cuenta_bancaria_id is not None:
+        condiciones.append(
+            exists(select(PF.c.id).where(PF.c.pago_id == P.c.id, PF.c.cuenta_bancaria_id == f.cuenta_bancaria_id))
+        )
+    if f.busqueda:
+        patron = f"%{escapar_like(f.busqueda.upper())}%"
+        condiciones.append(
+            or_(
+                cast(P.c.numero, String).like(patron, escape=CARACTER_ESCAPE_LIKE),
+                func.upper(_nombre_proveedor()).like(patron, escape=CARACTER_ESCAPE_LIKE),
+                PR.c.identificacion.like(patron, escape=CARACTER_ESCAPE_LIKE),
+            )
+        )
+    if f.condiciones:
+        condiciones.extend(aplicar_filtros(f.condiciones, _lista_blanca()))
+    return condiciones
+
+
+CAMPOS_ORDEN = {
+    "numero": P.c.numero,
+    "fecha": P.c.fecha,
+    "total": P.c.total,
+    "estado": P.c.estado,
+    "proveedor": _nombre_proveedor(),
+}
+
+
+def _orden(valor: str):  # noqa: ANN202
+    orden = parsear_orden(valor, set(CAMPOS_ORDEN), "fecha")
+    columna = CAMPOS_ORDEN[orden.campo]
+    return [columna.desc() if orden.descendente else columna.asc(), P.c.id.desc()]
+
+
+def _join_listado():  # noqa: ANN202
+    return (
+        P.join(PR, PR.c.id == P.c.proveedor_id)
+        .outerjoin(UC, UC.c.id == P.c.creado_por)
+        .outerjoin(UP, UP.c.id == P.c.procesado_por)
+    )
+
+
+def _fila_base(r) -> dict:  # noqa: ANN001
+    return dict(r)
+
+
+def _totales(monto) -> TotalesPagos:  # noqa: ANN001
+    """El pagado es el total de las formas, que siempre suma el total del pago; la retención ya está en CxP."""
+    total = Decimal(monto or 0)
+    return TotalesPagos(total=total, pagado=total, retencion=CERO)
+
+
+class SqlAlchemyPagosRepositorio:
+    def __init__(self, session: AsyncSession) -> None:
+        self._s = session
+
+    # ---------- validaciones de referencia ----------
+
+    async def proveedor_existe(self, tenant: ContextoTenant, proveedor_id: int) -> bool:
+        consulta = select(PR.c.id).where(
+            PR.c.id == proveedor_id,
+            PR.c.empresa_id == tenant.empresa_id,
+            PR.c.punto_emision_id == tenant.punto_emision_id,
+        )
+        return (await self._s.execute(consulta)).first() is not None
+
+    async def formas_validas(self, tenant: ContextoTenant, ids: list[int]) -> dict[int, str]:
+        consulta = select(FP.c.id, FP.c.codigo).where(
+            FP.c.id.in_(ids),
+            FP.c.empresa_id == tenant.empresa_id,
+            FP.c.punto_emision_id == tenant.punto_emision_id,
+            FP.c.activo.is_(True),
+            FP.c.aplica_compra.is_(True),
+        )
+        return {fila[0]: fila[1] for fila in (await self._s.execute(consulta)).all()}
+
+    async def cuentas_validas(self, tenant: ContextoTenant, ids: list[int]) -> set[int]:
+        consulta = select(CB.c.id).where(
+            CB.c.id.in_(ids),
+            CB.c.empresa_id == tenant.empresa_id,
+            CB.c.punto_emision_id == tenant.punto_emision_id,
+            CB.c.activo.is_(True),
+            CB.c.eliminado_en.is_(None),
+        )
+        return {fila[0] for fila in (await self._s.execute(consulta)).all()}
+
+    async def documentos_ocupados(self, tenant: ContextoTenant, documentos: list[str]) -> set[str]:
+        consulta = select(PF.c.numero_documento).where(
+            PF.c.empresa_id == tenant.empresa_id,
+            PF.c.numero_documento.in_(documentos),
+            PF.c.vigente.is_(True),
+        )
+        return {fila[0] for fila in (await self._s.execute(consulta)).all()}
+
+    # ---------- escritura ----------
+
+    async def bloquear_pago(self, tenant: ContextoTenant, pago_id: int) -> PagoRegistro | None:
+        consulta = select(PagoModel).where(PagoModel.id == pago_id, _filtro_tenant(tenant)).with_for_update()
+        pago = (await self._s.execute(consulta)).scalar_one_or_none()
+        if pago is None:
+            return None
+        return PagoRegistro(id=pago.id, numero=pago.numero, estado=pago.estado)
+
+    async def siguiente_numero(self, tenant: ContextoTenant) -> int:
+        # Bloquea la fila del punto de emisión para que dos pagos no tomen el mismo número.
+        await self._s.execute(
+            select(puntos_emision_ref.c.id)
+            .where(puntos_emision_ref.c.id == tenant.punto_emision_id, puntos_emision_ref.c.empresa_id == tenant.empresa_id)
+            .with_for_update()
+        )
+        maximo = (
+            await self._s.execute(
+                select(func.coalesce(func.max(P.c.numero), 0)).where(
+                    P.c.empresa_id == tenant.empresa_id, P.c.punto_emision_id == tenant.punto_emision_id
+                )
+            )
+        ).scalar_one()
+        return int(maximo) + 1
+
+    async def insertar_pago(
+        self,
+        tenant: ContextoTenant,
+        *,
+        numero: int,
+        proveedor_id: int,
+        fecha: date,
+        descripcion: str | None,
+        total: Decimal,
+        ahora: datetime,
+    ) -> int:
+        pago = PagoModel(
+            empresa_id=tenant.empresa_id,
+            punto_emision_id=tenant.punto_emision_id,
+            numero=numero,
+            proveedor_id=proveedor_id,
+            fecha=fecha,
+            descripcion=descripcion,
+            total=total,
+            estado=reglas.ESTADO_PROCESADO,
+            procesado_en=ahora,
+            procesado_por=tenant.usuario_id,
+            creado_por=tenant.usuario_id,
+            creado_en=ahora,
+        )
+        self._s.add(pago)
+        await self._s.flush()
+        return pago.id
+
+    async def insertar_cuotas(self, tenant: ContextoTenant, pago_id: int, pares: list[tuple[int, Decimal]]) -> None:
+        self._s.add_all(
+            [
+                PagoCuotaModel(
+                    empresa_id=tenant.empresa_id,
+                    punto_emision_id=tenant.punto_emision_id,
+                    pago_id=pago_id,
+                    cuenta_por_pagar_id=cuota_id,
+                    monto=monto,
+                )
+                for cuota_id, monto in pares
+            ]
+        )
+        await self._s.flush()
+
+    async def insertar_formas(
+        self, tenant: ContextoTenant, pago_id: int, filas: list[tuple[int, int | None, str, Decimal]], ahora: datetime
+    ) -> None:
+        self._s.add_all(
+            [
+                PagoFormaModel(
+                    empresa_id=tenant.empresa_id,
+                    punto_emision_id=tenant.punto_emision_id,
+                    pago_id=pago_id,
+                    forma_pago_id=forma_id,
+                    cuenta_bancaria_id=cuenta,
+                    numero_documento=documento,
+                    monto=monto,
+                    vigente=True,
+                    creado_en=ahora,
+                )
+                for forma_id, cuenta, documento, monto in filas
+            ]
+        )
+        try:
+            await self._s.flush()
+        except IntegrityError as exc:
+            # Pre-validado en el caso de uso; aquí solo cubre una carrera entre dos pagos con el mismo documento.
+            raise errores.PagoGuardadoConflicto() from exc
+
+    async def cuotas_del_pago(self, tenant: ContextoTenant, pago_id: int) -> list[tuple[int, Decimal]]:
+        consulta = select(PC.c.cuenta_por_pagar_id, PC.c.monto).where(
+            PC.c.pago_id == pago_id, PC.c.empresa_id == tenant.empresa_id
+        ).order_by(PC.c.id)
+        return [(fila[0], fila[1]) for fila in (await self._s.execute(consulta)).all()]
+
+    async def marcar_anulado(self, tenant: ContextoTenant, pago_id: int, motivo: str, ahora: datetime) -> None:
+        await self._s.execute(
+            update(PagoModel)
+            .where(PagoModel.id == pago_id, PagoModel.empresa_id == tenant.empresa_id)
+            .values(
+                estado=reglas.ESTADO_ANULADO,
+                motivo_anulacion=motivo,
+                anulado_en=ahora,
+                anulado_por=tenant.usuario_id,
+                actualizado_por=tenant.usuario_id,
+                actualizado_en=ahora,
+            )
+        )
+        await self._s.execute(
+            update(PagoFormaModel)
+            .where(PagoFormaModel.pago_id == pago_id, PagoFormaModel.empresa_id == tenant.empresa_id)
+            .values(vigente=False)
+        )
+        await self._s.flush()
+
+    async def confirmar(self) -> None:
+        await self._s.commit()
+
+    async def revertir(self) -> None:
+        await self._s.rollback()
+
+    # ---------- lecturas ----------
+
+    async def listar_base(
+        self, tenant: ContextoTenant, filtros: FiltrosPagos, pagina: int, tamanio: int
+    ) -> tuple[int, list[dict]]:
+        condiciones = _condiciones(tenant, filtros)
+        total = (
+            await self._s.execute(
+                select(func.count(P.c.id)).select_from(_join_listado()).where(and_(*condiciones))
+            )
+        ).scalar_one()
+        consulta = (
+            select(*self._columnas_listado())
+            .select_from(_join_listado())
+            .where(and_(*condiciones))
+            .order_by(*_orden(filtros.orden))
+            .offset((pagina - 1) * tamanio)
+            .limit(tamanio)
+        )
+        return total, [_fila_base(r) for r in (await self._s.execute(consulta)).mappings().all()]
+
+    async def todas_base(self, tenant: ContextoTenant, filtros: FiltrosPagos, limite: int) -> tuple[int, list[dict]]:
+        condiciones = _condiciones(tenant, filtros)
+        total = (
+            await self._s.execute(
+                select(func.count(P.c.id)).select_from(_join_listado()).where(and_(*condiciones))
+            )
+        ).scalar_one()
+        consulta = (
+            select(*self._columnas_listado())
+            .select_from(_join_listado())
+            .where(and_(*condiciones))
+            .order_by(*_orden(filtros.orden))
+            .limit(limite)
+        )
+        return total, [_fila_base(r) for r in (await self._s.execute(consulta)).mappings().all()]
+
+    async def totales(self, tenant: ContextoTenant, filtros: FiltrosPagos) -> TotalesPagos:
+        condiciones = _condiciones(tenant, filtros)
+        monto = (
+            await self._s.execute(
+                select(func.coalesce(func.sum(P.c.total), CERO)).select_from(_join_listado()).where(and_(*condiciones))
+            )
+        ).scalar_one()
+        return _totales(monto)
+
+    @staticmethod
+    def _columnas_listado() -> list:
+        return [
+            P.c.id,
+            P.c.numero,
+            P.c.proveedor_id,
+            _nombre_proveedor().label("proveedor_nombre"),
+            PR.c.identificacion,
+            PR.c.correo,
+            P.c.fecha,
+            P.c.estado,
+            P.c.descripcion,
+            P.c.total,
+            UC.c.nombre_completo.label("creado_por"),
+            UP.c.nombre_completo.label("procesado_por"),
+            P.c.creado_en,
+            P.c.procesado_en,
+        ]
+
+    async def detalle_base(self, tenant: ContextoTenant, pago_id: int) -> dict | None:
+        consulta = (
+            select(
+                P.c.id,
+                P.c.numero,
+                P.c.proveedor_id,
+                _nombre_proveedor().label("proveedor_nombre"),
+                PR.c.identificacion,
+                P.c.fecha,
+                P.c.descripcion,
+                P.c.estado,
+                P.c.total,
+                P.c.procesado_en,
+                UP.c.nombre_completo.label("procesado_por"),
+                P.c.motivo_anulacion,
+                P.c.anulado_en,
+                UA.c.nombre_completo.label("anulado_por"),
+                UC.c.nombre_completo.label("creado_por"),
+                P.c.creado_en,
+                UM.c.nombre_completo.label("actualizado_por"),
+                P.c.actualizado_en,
+                UE.c.nombre_completo.label("eliminado_por"),
+                P.c.eliminado_en,
+            )
+            .select_from(
+                _join_listado()
+                .outerjoin(UA, UA.c.id == P.c.anulado_por)
+                .outerjoin(UM, UM.c.id == P.c.actualizado_por)
+                .outerjoin(UE, UE.c.id == P.c.eliminado_por)
+            )
+            .where(P.c.id == pago_id, _filtro_tenant(tenant))
+        )
+        fila = (await self._s.execute(consulta)).mappings().one_or_none()
+        return None if fila is None else dict(fila)
+
+    async def formas_de_pagos(self, tenant: ContextoTenant, pago_ids: list[int]) -> dict[int, list[FormaPagado]]:
+        if not pago_ids:
+            return {}
+        consulta = (
+            select(
+                PF.c.id,
+                PF.c.pago_id,
+                PF.c.forma_pago_id,
+                FP.c.codigo,
+                FP.c.nombre,
+                PF.c.cuenta_bancaria_id,
+                BC.c.nombre.label("banco"),
+                CB.c.numero_cuenta,
+                PF.c.numero_documento,
+                PF.c.monto,
+                PF.c.vigente,
+            )
+            .select_from(
+                PF.join(FP, FP.c.id == PF.c.forma_pago_id)
+                .outerjoin(CB, CB.c.id == PF.c.cuenta_bancaria_id)
+                .outerjoin(BC, BC.c.id == CB.c.banco_id)
+            )
+            .where(PF.c.pago_id.in_(pago_ids), PF.c.empresa_id == tenant.empresa_id)
+            .order_by(PF.c.id)
+        )
+        resultado: dict[int, list[FormaPagado]] = {}
+        for f in (await self._s.execute(consulta)).mappings().all():
+            resultado.setdefault(f["pago_id"], []).append(
+                FormaPagado(
+                    id=f["id"],
+                    forma_pago_id=f["forma_pago_id"],
+                    forma_codigo=f["codigo"],
+                    forma_nombre=f["nombre"],
+                    cuenta_bancaria_id=f["cuenta_bancaria_id"],
+                    banco_nombre=f["banco"],
+                    numero_cuenta=f["numero_cuenta"],
+                    numero_documento=f["numero_documento"],
+                    monto=f["monto"],
+                    vigente=f["vigente"],
+                )
+            )
+        return resultado
+
+    async def cuotas_de_pagos(self, tenant: ContextoTenant, pago_ids: list[int]) -> dict[int, list[tuple[int, Decimal]]]:
+        if not pago_ids:
+            return {}
+        consulta = (
+            select(PC.c.pago_id, PC.c.cuenta_por_pagar_id, PC.c.monto)
+            .where(PC.c.pago_id.in_(pago_ids), PC.c.empresa_id == tenant.empresa_id)
+            .order_by(PC.c.id)
+        )
+        resultado: dict[int, list[tuple[int, Decimal]]] = {}
+        for fila in (await self._s.execute(consulta)).all():
+            resultado.setdefault(fila[0], []).append((fila[1], fila[2]))
+        return resultado
+
+    async def auditoria(
+        self, tenant: ContextoTenant, pagina: int, tamanio: int, busqueda: str | None
+    ) -> Pagina[FilaAuditoriaPago]:
+        condiciones = [_filtro_tenant(tenant)]
+        if busqueda:
+            patron = f"%{escapar_like(busqueda.upper())}%"
+            condiciones.append(
+                or_(
+                    cast(P.c.numero, String).like(patron, escape=CARACTER_ESCAPE_LIKE),
+                    func.upper(_nombre_proveedor()).like(patron, escape=CARACTER_ESCAPE_LIKE),
+                )
+            )
+        join = _join_listado()
+        total = (await self._s.execute(select(func.count(P.c.id)).select_from(join).where(and_(*condiciones)))).scalar_one()
+        consulta = (
+            select(
+                P.c.id,
+                P.c.numero,
+                UC.c.nombre_completo.label("creado_por"),
+                P.c.creado_en,
+                UM.c.nombre_completo.label("actualizado_por"),
+                P.c.actualizado_en,
+                UE.c.nombre_completo.label("eliminado_por"),
+                P.c.eliminado_en,
+            )
+            .select_from(join.outerjoin(UM, UM.c.id == P.c.actualizado_por).outerjoin(UE, UE.c.id == P.c.eliminado_por))
+            .where(and_(*condiciones))
+            .order_by(P.c.numero.desc(), P.c.id.desc())
+            .offset((pagina - 1) * tamanio)
+            .limit(tamanio)
+        )
+        filas = [
+            FilaAuditoriaPago(
+                pago_id=f["id"],
+                numero=f["numero"],
+                creado_por=f["creado_por"],
+                creado_en=f["creado_en"],
+                actualizado_por=f["actualizado_por"],
+                actualizado_en=f["actualizado_en"],
+                eliminado_por=f["eliminado_por"],
+                eliminado_en=f["eliminado_en"],
+            )
+            for f in (await self._s.execute(consulta)).mappings().all()
+        ]
+        return Pagina(elementos=filas, total=total, pagina=pagina, tamanio=tamanio)
+
+    async def pagos_de_cuotas(self, tenant: ContextoTenant, cuota_ids: list[int]) -> list[dict]:
+        """Filas (cuota_id, pago_id, numero, fecha, monto, estado) de los pagos que tocan esas cuotas."""
+        if not cuota_ids:
+            return []
+        consulta = (
+            select(
+                PC.c.cuenta_por_pagar_id.label("cuota_id"),
+                P.c.id.label("pago_id"),
+                P.c.numero,
+                P.c.fecha,
+                PC.c.monto,
+                P.c.estado,
+            )
+            .select_from(PC.join(P, P.c.id == PC.c.pago_id))
+            .where(PC.c.cuenta_por_pagar_id.in_(cuota_ids), PC.c.empresa_id == tenant.empresa_id)
+            .order_by(P.c.id, PC.c.id)
+        )
+        return [dict(f) for f in (await self._s.execute(consulta)).mappings().all()]
+
+    async def datos_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, str | None]:
+        fila = (
+            await self._s.execute(
+                select(empresas_ref.c.nombre, empresas_ref.c.ruc, empresas_ref.c.direccion, empresas_ref.c.ruta_logo).where(
+                    empresas_ref.c.id == tenant.empresa_id
+                )
+            )
+        ).one_or_none()
+        if fila is None:
+            return "", None, None, None
+        return fila[0], fila[1], fila[2], fila[3]
+
+    async def nombre_usuario(self, usuario_id: int) -> str | None:
+        return (
+            await self._s.execute(select(usuarios_ref.c.nombre_completo).where(usuarios_ref.c.id == usuario_id))
+        ).scalar_one_or_none()
+
+
+__all__ = ["SqlAlchemyPagosRepositorio"]
