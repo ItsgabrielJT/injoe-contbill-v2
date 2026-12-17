@@ -84,6 +84,7 @@ formas_pago_ref = table(
     column("nombre", String),
     column("aplica_venta", Boolean),
     column("activo", Boolean),
+    column("eliminado_en", DateTime(timezone=True)),
 )
 cuentas_bancarias_ref = table(
     "cuentas_bancarias",

@@ -53,7 +53,7 @@ _bodegas = table("bodegas", column("id"), column("empresa_id"), column("punto_em
 _tipos_credito = table("tipos_credito", column("id"), column("empresa_id"), column("punto_emision_id"),
                        column("nombre"), column("activo"), column("eliminado_en"), column("aplica_compra"))
 _formas_pago = table("formas_pago", column("id"), column("empresa_id"), column("punto_emision_id"),
-                     column("nombre"), column("activo"), column("aplica_compra"))
+                     column("nombre"), column("activo"), column("aplica_compra"), column("eliminado_en"))
 _productos_proveedores = table("productos_proveedores", column("producto_id"), column("proveedor_id"),
                                column("precio_compra"), column("es_principal"), column("creado_en"), column("actualizado_en"))
 _servicios_proveedores = table("servicios_proveedores", column("servicio_id"), column("proveedor_id"),
@@ -273,7 +273,7 @@ class SqlAlchemyNotaRepository:
         ):
             raise NotaReferenciaInvalida("TIPO DE CRÉDITO NO VÁLIDO O INACTIVO")
         if registro.forma_pago_id is not None and not await self._existe(
-            _formas_pago, [_formas_pago.c.id == registro.forma_pago_id, activo(_formas_pago)], tenant
+            _formas_pago, [_formas_pago.c.id == registro.forma_pago_id, activo(_formas_pago), _formas_pago.c.eliminado_en.is_(None)], tenant
         ):
             raise NotaReferenciaInvalida("FORMA DE PAGO NO VÁLIDA O INACTIVA")
         bodegas = {registro.bodega_id} | {i.bodega_id for i in registro.items}

@@ -193,6 +193,7 @@ class SqlAlchemyCobrosRepositorio:
             FP.c.punto_emision_id == tenant.punto_emision_id,
             FP.c.activo.is_(True),
             FP.c.aplica_venta.is_(True),
+            FP.c.eliminado_en.is_(None),
         )
         return {fila[0]: fila[1] for fila in (await self._s.execute(consulta)).all()}
 
