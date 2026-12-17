@@ -36,6 +36,7 @@ from app.modules.facturacion.domain.exceptions import (
     FacturaNoEncontrada,
     FacturaSinItems,
     FacturaYaCancelada,
+    FormaPagoNoEncontrada,
     ReceptorInvalido,
     TipoCreditoInvalido,
 )
@@ -268,6 +269,13 @@ async def _validar_tipo_credito(
     return tipo
 
 
+async def _validar_forma_pago(repository, forma_pago_id: int | None, tenant: ContextoTenant) -> None:
+    if forma_pago_id is None:
+        return
+    if not await repository.forma_pago_venta_valida(forma_pago_id, tenant.empresa_id, tenant.punto_emision_id):
+        raise FormaPagoNoEncontrada()
+
+
 class ListarFacturasUseCase:
     def __init__(self, repository: SqlAlchemyFacturaRepository) -> None:
         self.repository = repository
@@ -345,6 +353,7 @@ class GuardarFacturaUseCase:
     async def execute(self, command: GuardarFacturaCommand, tenant: ContextoTenant) -> Factura:
         _validar_receptor(command.tipo_receptor, command.cliente_id)
         await _validar_tipo_credito(self.repository, command.tipo_receptor, command.tipo_credito_id, tenant)
+        await _validar_forma_pago(self.repository, command.forma_pago_id, tenant)
         items = _items_desde_comando(command.items)
         if not items:
             raise FacturaSinItems()

@@ -388,6 +388,21 @@ class SqlAlchemyFacturaRepository:
             ],
         )
 
+    async def forma_pago_venta_valida(self, forma_pago_id: int, empresa_id: int, punto_emision_id: int) -> bool:
+        resultado = await self.session.execute(
+            select(FormaPagoModel.id)
+            .where(
+                FormaPagoModel.id == forma_pago_id,
+                FormaPagoModel.empresa_id == empresa_id,
+                FormaPagoModel.punto_emision_id == punto_emision_id,
+                FormaPagoModel.activo.is_(True),
+                FormaPagoModel.aplica_venta.is_(True),
+                FormaPagoModel.eliminado_en.is_(None),
+            )
+            .limit(1)
+        )
+        return resultado.first() is not None
+
     async def obtener_tipo_credito(self, tipo_credito_id: int, empresa_id: int, punto_emision_id: int) -> TipoCredito | None:
         resultado = await self.session.execute(
             select(
@@ -562,6 +577,7 @@ class SqlAlchemyFacturaRepository:
                 FormaPagoModel.punto_emision_id == punto_emision_id,
                 FormaPagoModel.activo.is_(True),
                 FormaPagoModel.aplica_venta.is_(True),
+                FormaPagoModel.eliminado_en.is_(None),
             )
             .order_by(FormaPagoModel.nombre)
         )
