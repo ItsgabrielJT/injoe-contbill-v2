@@ -10,6 +10,7 @@ import { PageHeader } from "@/shared/components/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { ApiError } from "@/shared/infrastructure/http/http-error";
 import { aMayusculas } from "@/shared/lib/formato";
+import { normalizeEcPhone } from "@/shared/lib/phone";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
 import { GruposProveedorPanel, gruposProveedorApi, useListaCatalogo } from "@/modules/catalogos";
 import type { Proveedor, ProveedorInput } from "@/modules/proveedores/domain/entities";
@@ -85,16 +86,17 @@ export function ProveedoresPage() {
     try {
       const body: ProveedorInput = {
         identificacion: values.identificacion,
-        nombres: values.nombres,
+        nombres: aMayusculas(values.nombres.trim()) ?? "",
         tipo_persona: values.tipo_persona,
-        razon_social: values.razon_social || null,
-        direccion: values.direccion || null,
-        telefono: values.telefono || null,
-        correo: values.correo || null,
-        direccion_fiscal: values.direccion_fiscal || null,
-        telefono_fiscal: values.telefono_fiscal || null,
-        correo_fiscal: values.correo_fiscal || null,
-        notas: values.notas || null,
+        razon_social: aMayusculas(values.razon_social.trim()) || null,
+        direccion: aMayusculas(values.direccion.trim()) || null,
+        telefono: values.telefono.trim() === "" ? null : normalizeEcPhone(values.telefono),
+        correo: values.correo.trim() || null,
+        provincia_codigo: values.provincia_codigo,
+        canton_codigo: values.canton_codigo,
+        parroquia_codigo: values.parroquia_codigo,
+        tipos_retencion_ids: values.tipos_retencion_ids,
+        notas: aMayusculas(values.notas.trim()) || null,
         activo: values.activo,
         grupo_proveedor_id: values.grupo_proveedor_id,
       };

@@ -1,5 +1,11 @@
 import { httpClient } from "@/shared/infrastructure/http/http-client";
-import type { PrecioProveedor, Proveedor, ProveedorInput, TipoPersona } from "@/modules/proveedores/domain/entities";
+import type {
+  PrecioProveedor,
+  Proveedor,
+  ProveedorInput,
+  TipoPersona,
+  TipoRetencionProveedor,
+} from "@/modules/proveedores/domain/entities";
 
 interface ListaApi<T> {
   data: T[];
@@ -14,6 +20,14 @@ interface DataApi<T> {
   message: string;
 }
 
+interface TipoRetencionDto {
+  id: number;
+  tipo: string;
+  codigo_sri: string;
+  porcentaje: number | string;
+  nombre: string;
+}
+
 interface ProveedorDto {
   id: number;
   identificacion: string;
@@ -23,14 +37,19 @@ interface ProveedorDto {
   direccion: string | null;
   telefono: string | null;
   correo: string | null;
-  direccion_fiscal: string | null;
-  telefono_fiscal: string | null;
-  correo_fiscal: string | null;
+  provincia_codigo?: string | null;
+  provincia_nombre?: string | null;
+  canton_codigo?: string | null;
+  canton_nombre?: string | null;
+  parroquia_codigo?: string | null;
+  parroquia_nombre?: string | null;
+  tipos_retencion?: TipoRetencionDto[];
   notas: string | null;
   activo: boolean;
   grupo_proveedor_id?: number | null;
   grupo_proveedor_nombre?: string | null;
   creado_en?: string | null;
+  actualizado_en?: string | null;
 }
 
 interface PrecioDto {
@@ -55,6 +74,16 @@ export interface ListaProveedores {
   pages: number;
 }
 
+function mapTipoRetencion(dto: TipoRetencionDto): TipoRetencionProveedor {
+  return {
+    id: dto.id,
+    tipo: dto.tipo,
+    codigoSri: dto.codigo_sri,
+    porcentaje: String(dto.porcentaje),
+    nombre: dto.nombre,
+  };
+}
+
 function mapProveedor(dto: ProveedorDto): Proveedor {
   return {
     id: dto.id,
@@ -65,14 +94,19 @@ function mapProveedor(dto: ProveedorDto): Proveedor {
     direccion: dto.direccion,
     telefono: dto.telefono,
     correo: dto.correo,
-    direccionFiscal: dto.direccion_fiscal,
-    telefonoFiscal: dto.telefono_fiscal,
-    correoFiscal: dto.correo_fiscal,
+    provinciaCodigo: dto.provincia_codigo ?? null,
+    provinciaNombre: dto.provincia_nombre ?? null,
+    cantonCodigo: dto.canton_codigo ?? null,
+    cantonNombre: dto.canton_nombre ?? null,
+    parroquiaCodigo: dto.parroquia_codigo ?? null,
+    parroquiaNombre: dto.parroquia_nombre ?? null,
+    tiposRetencion: (dto.tipos_retencion ?? []).map(mapTipoRetencion),
     notas: dto.notas,
     activo: dto.activo,
     grupoProveedorId: dto.grupo_proveedor_id ?? null,
     grupoProveedorNombre: dto.grupo_proveedor_nombre ?? null,
     creadoEn: dto.creado_en ?? null,
+    actualizadoEn: dto.actualizado_en ?? null,
   };
 }
 
@@ -106,6 +140,17 @@ export async function listarProveedores(
     size: respuesta.size ?? params.size,
     pages: respuesta.pages ?? 1,
   };
+}
+
+/** Catálogo de tipos de retención activos de la empresa (buscador del multi-select de proveedor). */
+export async function listarTiposRetencionProveedor(params: {
+  search?: string;
+  size?: number;
+}): Promise<TipoRetencionProveedor[]> {
+  const respuesta = await httpClient<ListaApi<TipoRetencionDto>>("/tipos-retencion/", {
+    params: { activo: true, page: 1, size: params.size ?? 50, search: params.search },
+  });
+  return respuesta.data.map(mapTipoRetencion);
 }
 
 export async function crearProveedor(token: string, body: ProveedorInput): Promise<Proveedor> {

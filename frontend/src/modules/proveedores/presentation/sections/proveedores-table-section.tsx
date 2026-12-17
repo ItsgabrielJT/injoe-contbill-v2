@@ -16,11 +16,14 @@ import {
 } from "@/shared/components/data-table/advanced-filter";
 import type { AdvancedFilterField } from "@/shared/components/data-table/advanced-filter/types";
 import { StatusBadge } from "@/shared/components/status-badge";
+import { WhatsappLink } from "@/shared/components/whatsapp-link";
+import { Badge } from "@/shared/components/ui/badge";
 import { formatearFecha } from "@/shared/lib/formato";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
 import { gruposProveedorApi, useListaCatalogo } from "@/modules/catalogos";
 import type { Proveedor } from "../../domain/entities";
 import { PROVEEDORES_KEY } from "../../domain/query-keys";
+import { etiquetaTipoPersona, formatRetentionsSummary } from "../../domain/labels";
 import { PROVEEDORES_EXPORTAR_ENDPOINT, listarProveedores } from "../../infrastructure/proveedores-api";
 
 const TEXTO_VACIO = "—";
@@ -103,24 +106,13 @@ function celdaTexto(valor: string | null | undefined) {
   return <span className="whitespace-nowrap uppercase">{valor ? valor : TEXTO_VACIO}</span>;
 }
 
-function etiquetaTipoPersona(tipo: Proveedor["tipoPersona"]): string {
-  return tipo === "PERSONA_JURIDICA" ? "Persona jurídica" : "Persona natural";
-}
-
-/** Columnas de proveedores. Las ocultas por defecto siguen disponibles para el export. */
+/** Columnas de proveedores, alineadas a disar (sin campos fiscales). Las ocultas por defecto siguen disponibles para el export. */
 function columnasProveedores(
   onAbrir: (fila: Proveedor) => void,
   onEditar: (fila: Proveedor) => void,
   onEliminar: (fila: Proveedor) => void,
 ): DataTableColumn<Proveedor>[] {
   return [
-    {
-      id: "identificacion",
-      accessorFn: (row) => row.identificacion,
-      header: "RUC / Cédula",
-      meta: { label: "RUC / CÉDULA", exportKey: "identificacion" },
-      cell: ({ row }) => celdaTexto(row.original.identificacion),
-    },
     {
       id: "nombres",
       accessorFn: (row) => row.nombres,
@@ -129,19 +121,11 @@ function columnasProveedores(
       cell: ({ row }) => celdaTexto(row.original.nombres),
     },
     {
-      id: "grupo",
-      accessorFn: (row) => row.grupoProveedorNombre ?? "",
-      header: "Grupo de proveedor",
-      enableSorting: false,
-      meta: { label: "GRUPO DE PROVEEDOR", exportKey: "grupo" },
-      cell: ({ row }) => celdaTexto(row.original.grupoProveedorNombre),
-    },
-    {
-      id: "telefono",
-      accessorFn: (row) => row.telefono ?? "",
-      header: "Teléfono",
-      meta: { label: "TELÉFONO", exportKey: "telefono" },
-      cell: ({ row }) => celdaTexto(row.original.telefono),
+      id: "identificacion",
+      accessorFn: (row) => row.identificacion,
+      header: "Identificación",
+      meta: { label: "IDENTIFICACIÓN", exportKey: "identificacion" },
+      cell: ({ row }) => celdaTexto(row.original.identificacion),
     },
     {
       id: "correo",
@@ -151,6 +135,30 @@ function columnasProveedores(
       cell: ({ row }) => celdaTexto(row.original.correo),
     },
     {
+      id: "telefono",
+      accessorFn: (row) => row.telefono ?? "",
+      header: "Teléfono",
+      enableSorting: false,
+      meta: { label: "TELÉFONO", exportKey: "telefono" },
+      cell: ({ row }) => (row.original.telefono ? <WhatsappLink phone={row.original.telefono} /> : TEXTO_VACIO),
+    },
+    {
+      id: "tipo_persona",
+      accessorFn: (row) => etiquetaTipoPersona(row.tipoPersona),
+      header: "Tipo",
+      enableSorting: false,
+      meta: { label: "TIPO", exportKey: "tipo_persona", normalCase: true },
+      cell: ({ row }) => celdaTexto(etiquetaTipoPersona(row.original.tipoPersona)),
+    },
+    {
+      id: "grupo",
+      accessorFn: (row) => row.grupoProveedorNombre ?? "",
+      header: "Grupo",
+      enableSorting: false,
+      meta: { label: "GRUPO", exportKey: "grupo" },
+      cell: ({ row }) => celdaTexto(row.original.grupoProveedorNombre),
+    },
+    {
       id: "activo",
       accessorFn: (row) => row.activo,
       header: "Estado",
@@ -158,12 +166,11 @@ function columnasProveedores(
       cell: ({ row }) => <StatusBadge active={row.original.activo} />,
     },
     {
-      id: "tipo_persona",
-      accessorFn: (row) => row.tipoPersona,
-      header: "Tipo de persona",
-      enableSorting: false,
-      meta: { label: "TIPO DE PERSONA", exportKey: "tipo_persona", defaultHidden: true, normalCase: true },
-      cell: ({ row }) => celdaTexto(etiquetaTipoPersona(row.original.tipoPersona)),
+      id: "creado_en",
+      accessorFn: (row) => row.creadoEn ?? "",
+      header: "Fecha",
+      meta: { label: "FECHA", exportKey: "creado_en" },
+      cell: ({ row }) => <span className="whitespace-nowrap">{formatearFecha(row.original.creadoEn) || TEXTO_VACIO}</span>,
     },
     {
       id: "razon_social",
@@ -182,12 +189,62 @@ function columnasProveedores(
       cell: ({ row }) => celdaTexto(row.original.direccion),
     },
     {
-      id: "creado_en",
-      accessorFn: (row) => row.creadoEn ?? "",
-      header: "Creado en",
+      id: "provincia",
+      accessorFn: (row) => row.provinciaNombre ?? "",
+      header: "Provincia",
       enableSorting: false,
-      meta: { label: "CREADO EN", exportKey: "creado_en", defaultHidden: true },
-      cell: ({ row }) => <span className="whitespace-nowrap">{formatearFecha(row.original.creadoEn) || TEXTO_VACIO}</span>,
+      meta: { label: "PROVINCIA", exportKey: "provincia", defaultHidden: true },
+      cell: ({ row }) => celdaTexto(row.original.provinciaNombre),
+    },
+    {
+      id: "canton",
+      accessorFn: (row) => row.cantonNombre ?? "",
+      header: "Cantón",
+      enableSorting: false,
+      meta: { label: "CANTÓN", exportKey: "canton", defaultHidden: true },
+      cell: ({ row }) => celdaTexto(row.original.cantonNombre),
+    },
+    {
+      id: "parroquia",
+      accessorFn: (row) => row.parroquiaNombre ?? "",
+      header: "Parroquia",
+      enableSorting: false,
+      meta: { label: "PARROQUIA", exportKey: "parroquia", defaultHidden: true },
+      cell: ({ row }) => celdaTexto(row.original.parroquiaNombre),
+    },
+    {
+      id: "retenciones",
+      accessorFn: (row) => formatRetentionsSummary(row.tiposRetencion),
+      header: "Retenciones",
+      enableSorting: false,
+      meta: { label: "RETENCIONES", exportKey: "retenciones" },
+      cell: ({ row }) =>
+        row.original.tiposRetencion.length === 0 ? (
+          TEXTO_VACIO
+        ) : (
+          <div className="flex max-w-[20rem] flex-wrap gap-1">
+            {row.original.tiposRetencion.map((item) => (
+              <Badge key={item.id} variant="secondary" className="font-normal">
+                {formatRetentionsSummary([item])}
+              </Badge>
+            ))}
+          </div>
+        ),
+    },
+    {
+      id: "notas",
+      accessorFn: (row) => row.notas ?? "",
+      header: "Notas",
+      enableSorting: false,
+      meta: { label: "NOTAS", exportKey: "notas", defaultHidden: true },
+      cell: ({ row }) => celdaTexto(row.original.notas),
+    },
+    {
+      id: "actualizado_en",
+      accessorFn: (row) => row.actualizadoEn ?? "",
+      header: "Actualizado",
+      meta: { label: "ACTUALIZADO", exportKey: "actualizado_en", defaultHidden: true },
+      cell: ({ row }) => <span className="whitespace-nowrap">{formatearFecha(row.original.actualizadoEn) || TEXTO_VACIO}</span>,
     },
     {
       id: "acciones",
