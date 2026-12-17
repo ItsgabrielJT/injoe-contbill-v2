@@ -19,12 +19,14 @@ export interface MoneyInputProps {
   placeholder?: string;
   /** Permite un signo menos al inicio. */
   allowNegative?: boolean;
+  /** Máximo de decimales aceptados y mostrados al salir del campo. Por defecto 2. */
+  decimales?: number;
   ariaInvalid?: boolean;
   className?: string;
 }
 
-/** Deja solo dígitos y un punto decimal; las comas de miles se descartan, máximo 2 decimales. */
-function sanitizeMoney(raw: string, allowNegative: boolean): string {
+/** Deja solo dígitos y un punto decimal; las comas de miles se descartan, máximo `decimales` decimales. */
+function sanitizeMoney(raw: string, allowNegative: boolean, decimales: number): string {
   const withDot = raw.replace(/,/g, "");
   const negative = allowNegative && withDot.startsWith("-");
   const digitsAndDots = withDot.replace(/[^0-9.]/g, "");
@@ -36,15 +38,15 @@ function sanitizeMoney(raw: string, allowNegative: boolean): string {
     const decimalPart = digitsAndDots
       .slice(dotIndex + 1)
       .replace(/\./g, "")
-      .slice(0, DECIMAL_DIGITS);
+      .slice(0, decimales);
     body = `${integerPart}.${decimalPart}`;
   }
 
   return negative ? `-${body}` : body;
 }
 
-/** Normaliza a dos decimales al salir del campo. Vacío o sin dígitos = "". */
-function normalizeMoney(value: string): string {
+/** Normaliza a `decimales` al salir del campo. Vacío o sin dígitos = "". */
+function normalizeMoney(value: string, decimales: number): string {
   const negative = value.startsWith("-");
   const body = negative ? value.slice(1) : value;
   const [integerPart = "", decimalPart = ""] = body.split(".");
@@ -54,7 +56,7 @@ function normalizeMoney(value: string): string {
   }
 
   const integer = integerPart === "" ? "0" : integerPart.replace(/^0+(?=\d)/, "");
-  const decimals = (decimalPart + "0".repeat(DECIMAL_DIGITS)).slice(0, DECIMAL_DIGITS);
+  const decimals = (decimalPart + "0".repeat(decimales)).slice(0, decimales);
   return `${negative ? "-" : ""}${integer}.${decimals}`;
 }
 
@@ -72,6 +74,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
     disabled,
     placeholder = "0.00",
     allowNegative = false,
+    decimales = DECIMAL_DIGITS,
     ariaInvalid,
     className,
   },
@@ -81,7 +84,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
   const justFocusedRef = useRef(false);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    onChange(sanitizeMoney(event.target.value, allowNegative));
+    onChange(sanitizeMoney(event.target.value, allowNegative, decimales));
   }
 
   function handleFocus(event: FocusEvent<HTMLInputElement>) {
@@ -98,7 +101,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
 
   function handleBlur(event: FocusEvent<HTMLInputElement>) {
     justFocusedRef.current = false;
-    const normalized = normalizeMoney(value);
+    const normalized = normalizeMoney(value, decimales);
     if (normalized !== value) {
       onChange(normalized);
     }
