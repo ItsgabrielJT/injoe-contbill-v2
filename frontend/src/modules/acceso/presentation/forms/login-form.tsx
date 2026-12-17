@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
+import { NOMBRE_SISTEMA } from "@/shared/lib/brand";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
 import { PasswordInput } from "../components/password-input";
 import { PILL_INPUT_CLASS, PillField } from "../components/pill-field";
@@ -35,10 +36,10 @@ export function LoginForm() {
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
       <div className="flex flex-col">
-        <h1 className="mb-3 font-heading text-[clamp(30px,3vw,40px)] leading-[1.1] font-bold tracking-[-0.02em] text-foreground uppercase">
-          BIENVENIDO A INJOE CONTBILL
+        <h1 className="mb-3 font-heading text-[clamp(30px,3vw,40px)] leading-[1.1] font-bold tracking-[-0.02em] text-foreground">
+          Bienvenido a {NOMBRE_SISTEMA}
         </h1>
-        <p className="text-sm text-muted-foreground uppercase">INGRESA CON TU CORREO O USUARIO PARA CONTINUAR.</p>
+        <p className="text-sm text-muted-foreground">Ingresa con tu correo o usuario para continuar.</p>
       </div>
 
       <AnimatePresence>
@@ -50,19 +51,19 @@ export function LoginForm() {
             role="alert"
             className="rounded-lg border border-destructive/30 bg-status-danger-bg p-3"
           >
-            <p className="text-sm font-medium text-status-danger-fg uppercase">{error}</p>
+            <p className="text-sm font-medium text-status-danger-fg">{error}</p>
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="flex flex-col gap-5">
-        <PillField id="identificador" label="Correo o nombre de usuario">
+        <PillField id="identificador" label="Correo o usuario">
           <Input
             id="identificador"
             name="identificador"
             autoComplete="username"
             autoFocus
-            placeholder="CORREO@EMPRESA.COM O NOMBRE_USUARIO"
+            placeholder="usuario@empresa.com"
             required
             className={PILL_INPUT_CLASS}
             value={identificador}
@@ -73,7 +74,18 @@ export function LoginForm() {
           />
         </PillField>
 
-        <PillField id="contrasena" label="Contraseña">
+        <PillField
+          id="contrasena"
+          label="Contraseña"
+          action={
+            <button
+              type="button"
+              className="text-[13px] leading-[18px] font-medium text-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          }
+        >
           <PasswordInput
             id="contrasena"
             name="contrasena"
@@ -93,17 +105,22 @@ export function LoginForm() {
       <Button
         type="submit"
         disabled={cargando}
-        className="mt-2 h-14 w-full gap-2.5 rounded-full bg-primary font-heading text-base font-semibold text-primary-foreground uppercase hover:bg-primary-hover"
+        className="mt-2 h-14 w-full gap-2.5 rounded-full bg-primary font-heading text-base font-semibold text-primary-foreground hover:bg-primary-hover"
       >
         {cargando ? (
           <>
             <Loader2 className="animate-spin" aria-hidden="true" />
-            INICIANDO SESIÓN…
+            Ingresando…
           </>
         ) : (
-          "INICIAR SESIÓN"
+          "Ingresar"
         )}
       </Button>
+
+      <div className="flex flex-col items-center gap-1 text-center text-xs text-muted-foreground">
+        <p>¿Problemas para ingresar? Contacta a soporte.</p>
+        <p>© 2026 INJOE CONTBILL</p>
+      </div>
     </form>
   );
 }

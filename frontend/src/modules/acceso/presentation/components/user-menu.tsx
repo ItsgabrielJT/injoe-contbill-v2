@@ -40,23 +40,23 @@ export function UserMenu() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <div className="px-1.5 py-2">
-          <p className="mb-1.5 text-xs font-medium text-muted-foreground uppercase">ROLES</p>
+          <p className="mb-1.5 text-xs font-medium text-muted-foreground">Roles</p>
           {usuario.roles.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {usuario.roles.map((rol) => (
-                <span key={rol} className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary uppercase">
+                <span key={rol} className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                   {rol}
                 </span>
               ))}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground uppercase">SIN ROLES ASIGNADOS</p>
+            <p className="text-xs text-muted-foreground">Sin roles asignados</p>
           )}
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>
           <LogOut className="size-4" />
-          CERRAR SESIÓN
+          Cerrar sesión
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

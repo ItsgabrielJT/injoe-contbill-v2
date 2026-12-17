@@ -1,4 +1,10 @@
-/* Estilos del shell de acceso que Tailwind no expresa cómodo. */
+/* Estilos del shell de autenticación que Tailwind no expresa cómodo. */
+
+/* Fondo de pantalla desenfocado (la imagen se pasa por style inline). */
+.backdrop {
+  filter: blur(28px) saturate(1.1);
+  transform: scale(1.08);
+}
 
 /* Recorte de esquina: bloque blanco con esquinas invertidas en radial-gradient. */
 .notch {
@@ -25,7 +31,11 @@
   position: absolute;
   width: var(--notch-r);
   height: var(--notch-r);
-  background: radial-gradient(circle at 100% 100%, transparent calc(var(--notch-r) - 0.5px), var(--notch-bg) var(--notch-r));
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--notch-r) - 0.5px),
+    var(--notch-bg) var(--notch-r)
+  );
 }
 
 .notch::before {
@@ -38,14 +48,14 @@
   left: 0;
 }
 
-/* Sombreado del panel visual: más oscuro hacia abajo. */
+/* Sombreado de la foto del panel: más oscuro hacia abajo. */
 .visualShade {
   background: linear-gradient(
     180deg,
-    rgba(8, 20, 34, 0.25) 0%,
-    rgba(8, 20, 34, 0.05) 35%,
-    rgba(8, 20, 34, 0.6) 70%,
-    rgba(8, 20, 34, 0.9) 100%
+    rgba(10, 12, 16, 0.15) 0%,
+    rgba(10, 12, 16, 0) 35%,
+    rgba(10, 12, 16, 0.55) 70%,
+    rgba(10, 12, 16, 0.85) 100%
   );
 }
 
@@ -57,6 +67,15 @@
 
 .marqueeTrack {
   animation: marquee 40s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

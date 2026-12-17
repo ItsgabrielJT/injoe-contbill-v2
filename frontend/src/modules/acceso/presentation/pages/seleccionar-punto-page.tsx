@@ -48,10 +48,10 @@ export function SeleccionarPuntoPage() {
           type="button"
           onClick={handleLogout}
           aria-label="Cerrar sesión"
-          className="inline-flex h-9 items-center gap-2 rounded-full px-3 text-[13px] font-medium whitespace-nowrap text-foreground uppercase transition-colors hover:bg-card-2 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="inline-flex h-9 items-center gap-2 rounded-full px-3 text-[13px] font-medium whitespace-nowrap text-foreground transition-colors hover:bg-card-2 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <LogOut className="size-4 shrink-0" aria-hidden="true" />
-          <span className="max-[559px]:hidden">CERRAR SESIÓN</span>
+          <span className="max-[559px]:hidden">Cerrar sesión</span>
         </button>
       </div>
       <AuthSlide>

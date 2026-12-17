@@ -38,7 +38,7 @@ export function EmissionPointPicker({ companies, pendingPointId, disabled, onSel
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="BUSCAR EMPRESA O RUC"
+            placeholder="Buscar empresa o RUC"
             aria-label="Buscar empresa o RUC"
             autoComplete="off"
             className="h-12 w-full rounded-full border-[1.5px] border-border bg-card-2 pr-[18px] pl-[46px] text-sm text-foreground uppercase transition-colors outline-none placeholder:text-muted-foreground focus:border-primary"
@@ -60,7 +60,7 @@ export function EmissionPointPicker({ companies, pendingPointId, disabled, onSel
         ))}
 
         {hasNoMatches ? (
-          <p className="px-3 py-8 text-center text-sm text-muted-foreground uppercase">NO ENCONTRAMOS EMPRESAS CON ESE CRITERIO.</p>
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground">No encontramos empresas con ese criterio.</p>
         ) : null}
       </div>
     </div>
@@ -99,7 +99,7 @@ function CompanyAccordion({ company, open, onToggle, pendingPointId, disabled, o
             {company.nombre}
           </span>
           <span className="mt-0.5 block text-xs text-muted-foreground uppercase">
-            RUC {company.ruc} · {pointCount} {pointCount === 1 ? "PUNTO DE EMISIÓN" : "PUNTOS DE EMISIÓN"}
+            RUC {company.ruc} · {pointCount} {pointCount === 1 ? "Punto de emisión" : "Puntos de emisión"}
           </span>
         </span>
         <ChevronDown
@@ -158,7 +158,7 @@ function PointButton({ point, isPending, isOtherPending, disabled, onClick }: Po
       )}
     >
       {isPending ? (
-        <span className="flex items-center gap-2.5 text-sm font-medium text-primary uppercase">
+        <span className="flex items-center gap-2.5 text-sm font-medium text-primary">
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ABRIENDO…
         </span>
