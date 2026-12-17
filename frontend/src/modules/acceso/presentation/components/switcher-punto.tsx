@@ -1,107 +1,57 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
 import { Building2, Check, ChevronDown } from "lucide-react";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/components/ui/dropdown-menu";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
+import { formatPuntoEmision } from "../format";
 
-export function SwitcherPunto({ onAbiertoChange }: { onAbiertoChange?: (abierto: boolean) => void } = {}) {
-  const { sesion, empresaActiva, puntoActivo, cambiarPunto } = useSesionContext();
-  const pathname = usePathname();
-  const [abierto, setAbierto] = useState(false);
-
-  useEffect(() => {
-    setAbierto(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    onAbiertoChange?.(abierto);
-  }, [abierto, onAbiertoChange]);
-
-  useEffect(() => {
-    return () => onAbiertoChange?.(false);
-  }, [onAbiertoChange]);
+/** Selector del punto de emisión activo. Lista todas las empresas y puntos de la sesión. */
+export function SwitcherPunto() {
+  const { sesion, empresaActiva, puntoActivo, cambiarPunto, cargando } = useSesionContext();
+  const [error, setError] = useState<string | null>(null);
 
   if (!sesion || !empresaActiva || !puntoActivo) {
     return null;
   }
 
-  const puntos = sesion.empresas.flatMap((empresa) =>
-    empresa.puntosEmision.map((punto) => ({ empresa, punto })),
-  );
+  async function handleSelect(puntoId: number) {
+    setError(null);
+    try {
+      await cambiarPunto(puntoId);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "NO SE PUDO CAMBIAR EL PUNTO");
+    }
+  }
 
   return (
-    <div className="relative">
-      <Button
-        variant="ghost"
-        onClick={() => setAbierto((valor) => !valor)}
-        className="sidebar-center w-full h-auto min-w-0 justify-between gap-2 p-3 hover:bg-primary/20"
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        disabled={cargando}
+        className="inline-flex h-10 max-w-[260px] items-center gap-2.5 rounded-xl border border-border bg-card px-3 text-sm text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60 max-md:hidden"
       >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/60">
-            <Building2 className="h-4 w-4 shrink-0 text-white" />
+        <Building2 className="size-4 flex-none text-primary" aria-hidden="true" />
+        <span className="min-w-0 truncate font-medium uppercase">{formatPuntoEmision(puntoActivo)}</span>
+        <ChevronDown className="size-4 flex-none text-muted-foreground" aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-72">
+        {sesion.empresas.map((empresa) => (
+          <div key={empresa.id}>
+            <DropdownMenuLabel className="uppercase">{empresa.nombre}</DropdownMenuLabel>
+            {empresa.puntosEmision.map((punto) => {
+              const activo = punto.id === puntoActivo.id;
+              return (
+                <DropdownMenuItem key={punto.id} onClick={() => void handleSelect(punto.id)}>
+                  <span className="min-w-0 flex-1 truncate">{formatPuntoEmision(punto)}</span>
+                  {activo ? <Check className="size-4 flex-none text-primary" aria-hidden="true" /> : null}
+                </DropdownMenuItem>
+              );
+            })}
+            <DropdownMenuSeparator />
           </div>
-          <div className="sidebar-label min-w-0 flex-1 overflow-hidden text-left">
-            <div className="truncate text-sm font-medium" title={empresaActiva.nombre}>
-              {empresaActiva.nombre}
-            </div>
-            <div className="truncate text-xs text-muted-foreground" title={puntoActivo.nombre}>
-              {puntoActivo.nombre}
-            </div>
-          </div>
-        </div>
-        <ChevronDown
-          className={`sidebar-label h-4 w-4 shrink-0 transition-transform ${abierto ? "rotate-180" : ""}`}
-        />
-      </Button>
-      <AnimatePresence>
-        {abierto && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="absolute z-50 top-full left-0 mt-2 w-72"
-          >
-            <Card className="bg-card/95 border shadow-2xl">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base leading-snug">Cambiar punto de emisión</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {puntos.map(({ empresa, punto }) => (
-                  <Button
-                    key={punto.id}
-                    variant="ghost"
-                    className="w-full min-w-0 justify-start p-3 h-auto overflow-hidden hover:bg-accent"
-                    onClick={async () => {
-                      setAbierto(false);
-                      await cambiarPunto(punto.id);
-                    }}
-                  >
-                    <div className="flex min-w-0 w-full items-center gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-dark">
-                        <Building2 className="h-4 w-4 shrink-0 text-white" />
-                      </div>
-                      <div className="min-w-0 flex-1 overflow-hidden text-left">
-                        <div className="truncate text-sm font-medium" title={punto.nombre}>
-                          {punto.nombre}
-                        </div>
-                        <div className="truncate text-xs text-muted-foreground" title={empresa.nombre}>
-                          {empresa.nombre}
-                        </div>
-                      </div>
-                      {puntoActivo.id === punto.id && <Check className="ml-auto h-4 w-4 shrink-0 text-primary" />}
-                    </div>
-                  </Button>
-                ))}
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      {abierto && <div className="fixed inset-0 z-40" onClick={() => setAbierto(false)} />}
-    </div>
+        ))}
+        {error ? <p className="px-2 py-1.5 text-xs text-destructive uppercase">{error}</p> : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

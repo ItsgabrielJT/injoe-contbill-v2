@@ -2,18 +2,17 @@
 
 import { FormEvent, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
+import { PasswordInput } from "../components/password-input";
+import { PILL_INPUT_CLASS, PillField } from "../components/pill-field";
 
 export function LoginForm() {
   const { login, cargando } = useSesionContext();
   const [identificador, setIdentificador] = useState("");
   const [contrasena, setContrasena] = useState("");
-  const [mostrar, setMostrar] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent) {
@@ -34,74 +33,77 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="backdrop-blur-xl p-6 rounded-2xl bg-white/85 text-slate-900 border border-white/40 shadow-2xl hover:shadow-[#279FF5]/20 transition-all duration-300">
-      <CardContent>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <AnimatePresence>
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="p-3 rounded-lg bg-red-50 border border-red-200"
-              >
-                <p className="text-sm text-red-600 font-medium">{error}</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <div className="space-y-2">
-            <Label htmlFor="identificador">Correo o Nombre de Usuario</Label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="identificador"
-                value={identificador}
-                onChange={(event) => {
-                  setIdentificador(event.target.value.replace(/[, ]/g, ""));
-                  if (error) setError(null);
-                }}
-                placeholder="correo@empresa.com o nombre_usuario"
-                required
-                className="pl-10 bg-white/90 text-slate-900 placeholder:text-slate-500"
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="contrasena">Contraseña</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="contrasena"
-                type={mostrar ? "text" : "password"}
-                value={contrasena}
-                onChange={(event) => {
-                  setContrasena(event.target.value);
-                  if (error) setError(null);
-                }}
-                placeholder="Tu contraseña"
-                required
-                className="pl-10 pr-10 bg-white/90 text-slate-900 placeholder:text-slate-500"
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 p-0 text-slate-600"
-                onClick={() => setMostrar((valor) => !valor)}
-              >
-                {mostrar ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </Button>
-            </div>
-          </div>
-          <Button
-            type="submit"
-            disabled={cargando}
-            className="w-full bg-gradient-primary hover:bg-primary-dark border-0 shadow-soft hover:shadow-elegant"
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
+      <div className="flex flex-col">
+        <h1 className="mb-3 font-heading text-[clamp(30px,3vw,40px)] leading-[1.1] font-bold tracking-[-0.02em] text-foreground uppercase">
+          BIENVENIDO A INJOE CONTBILL
+        </h1>
+        <p className="text-sm text-muted-foreground uppercase">INGRESA CON TU CORREO O USUARIO PARA CONTINUAR.</p>
+      </div>
+
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            role="alert"
+            className="rounded-lg border border-destructive/30 bg-status-danger-bg p-3"
           >
-            {cargando ? "Iniciando sesión..." : "Iniciar Sesión"}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+            <p className="text-sm font-medium text-status-danger-fg uppercase">{error}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex flex-col gap-5">
+        <PillField id="identificador" label="Correo o nombre de usuario">
+          <Input
+            id="identificador"
+            name="identificador"
+            autoComplete="username"
+            autoFocus
+            placeholder="CORREO@EMPRESA.COM O NOMBRE_USUARIO"
+            required
+            className={PILL_INPUT_CLASS}
+            value={identificador}
+            onChange={(event) => {
+              setIdentificador(event.target.value.replace(/[, ]/g, ""));
+              if (error) setError(null);
+            }}
+          />
+        </PillField>
+
+        <PillField id="contrasena" label="Contraseña">
+          <PasswordInput
+            id="contrasena"
+            name="contrasena"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            required
+            className={PILL_INPUT_CLASS}
+            value={contrasena}
+            onChange={(event) => {
+              setContrasena(event.target.value);
+              if (error) setError(null);
+            }}
+          />
+        </PillField>
+      </div>
+
+      <Button
+        type="submit"
+        disabled={cargando}
+        className="mt-2 h-14 w-full gap-2.5 rounded-full bg-primary font-heading text-base font-semibold text-primary-foreground uppercase hover:bg-primary-hover"
+      >
+        {cargando ? (
+          <>
+            <Loader2 className="animate-spin" aria-hidden="true" />
+            INICIANDO SESIÓN…
+          </>
+        ) : (
+          "INICIAR SESIÓN"
+        )}
+      </Button>
+    </form>
   );
 }

@@ -1,0 +1,66 @@
+/* Estilos del shell de acceso que Tailwind no expresa cómodo. */
+
+/* Recorte de esquina: bloque blanco con esquinas invertidas en radial-gradient. */
+.notch {
+  --notch-w: 230px;
+  --notch-h: 78px;
+  --notch-r: 22px;
+  --notch-bg: #fff;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--notch-w);
+  height: var(--notch-h);
+  background: var(--notch-bg);
+  border-bottom-right-radius: var(--notch-r);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  padding: 0 20px 6px 4px;
+}
+
+.notch::before,
+.notch::after {
+  content: "";
+  position: absolute;
+  width: var(--notch-r);
+  height: var(--notch-r);
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--notch-r) - 0.5px), var(--notch-bg) var(--notch-r));
+}
+
+.notch::before {
+  top: 0;
+  left: 100%;
+}
+
+.notch::after {
+  top: 100%;
+  left: 0;
+}
+
+/* Sombreado del panel visual: más oscuro hacia abajo. */
+.visualShade {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 20, 34, 0.25) 0%,
+    rgba(8, 20, 34, 0.05) 35%,
+    rgba(8, 20, 34, 0.6) 70%,
+    rgba(8, 20, 34, 0.9) 100%
+  );
+}
+
+/* Marquee de módulos: máscara en bordes y desplazamiento infinito. */
+.marqueeMask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.marqueeTrack {
+  animation: marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marqueeTrack {
+    animation: none;
+  }
+}
