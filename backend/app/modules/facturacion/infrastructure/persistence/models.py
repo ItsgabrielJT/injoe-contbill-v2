@@ -5,6 +5,7 @@ from sqlalchemy import Boolean, Date, DateTime, Enum, ForeignKey, Integer, Numer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+from app.modules.catalogos.infrastructure.persistence.models import FormaPagoModel
 from app.modules.facturacion.domain.entities import EstadoFactura, TipoReceptor
 from app.modules.inventario.domain.entities import TipoImpuesto
 
@@ -18,25 +19,6 @@ class FormaPagoSriModel(Base):
     activo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     actualizado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), onupdate=func.now())
-
-
-class FormaPagoModel(Base):
-    __tablename__ = "formas_pago"
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    empresa_id: Mapped[int] = mapped_column(ForeignKey("empresas.id"), index=True, nullable=False)
-    punto_emision_id: Mapped[int] = mapped_column(ForeignKey("puntos_emision.id"), index=True, nullable=False)
-    codigo: Mapped[str] = mapped_column(String(30), nullable=False)
-    nombre: Mapped[str] = mapped_column(String(100), nullable=False)
-    descripcion: Mapped[str | None] = mapped_column(Text)
-    forma_pago_sri_id: Mapped[int | None] = mapped_column(ForeignKey("formas_pago_sri.id"))
-    aplica_venta: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    aplica_compra: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    activo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    actualizado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), onupdate=func.now())
-
-    forma_pago_sri: Mapped[FormaPagoSriModel | None] = relationship()
 
 
 class FacturaModel(Base):

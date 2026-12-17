@@ -15,6 +15,7 @@ from app.modules.catalogos.infrastructure.persistence.models import (
     GrupoProveedorModel,
     SustentoTributarioModel,
     TipoCreditoModel,
+    FormaPagoModel,
     TipoRetencionModel,
 )
 from app.modules.catalogos.infrastructure.persistence.filtros import (
@@ -25,6 +26,7 @@ from app.modules.catalogos.infrastructure.persistence.filtros import (
     orden_sql,
     unir_todo,
 )
+from app.modules.facturacion.infrastructure.persistence.models import FormaPagoSriModel
 from app.modules.identidad.infrastructure.persistence.models import EmpresaModel, PuntoEmisionModel, UsuarioModel
 
 _MODELOS = {
@@ -33,6 +35,7 @@ _MODELOS = {
     Catalogo.BANCOS: BancoModel,
     Catalogo.CUENTAS_BANCARIAS: CuentaBancariaModel,
     Catalogo.TIPOS_RETENCION: TipoRetencionModel,
+    Catalogo.FORMAS_PAGO: FormaPagoModel,
 }
 
 _BUSQUEDA: dict[Catalogo, tuple[Any, ...]] = {
@@ -41,6 +44,7 @@ _BUSQUEDA: dict[Catalogo, tuple[Any, ...]] = {
     Catalogo.BANCOS: (BancoModel.nombre,),
     Catalogo.CUENTAS_BANCARIAS: (CuentaBancariaModel.numero_cuenta, BancoModel.nombre),
     Catalogo.TIPOS_RETENCION: (TipoRetencionModel.codigo_sri, TipoRetencionModel.nombre),
+    Catalogo.FORMAS_PAGO: (FormaPagoModel.codigo, FormaPagoModel.nombre),
 }
 
 def _escapar_like(termino: str) -> str:
@@ -63,6 +67,8 @@ class SqlAlchemyCatalogoRepository:
         columnas: list[Any] = [modelo, CREADOR.nombre_completo, ACTUALIZADOR.nombre_completo, ELIMINADOR.nombre_completo]
         if catalogo is Catalogo.CUENTAS_BANCARIAS:
             columnas.append(BancoModel.nombre)
+        if catalogo is Catalogo.FORMAS_PAGO:
+            columnas += [FormaPagoSriModel.codigo, FormaPagoSriModel.nombre]
         return unir_todo(select(*columnas), catalogo, modelo)
 
     def _a_registro(self, catalogo: Catalogo, fila: Any) -> RegistroCatalogo:
@@ -70,6 +76,9 @@ class SqlAlchemyCatalogoRepository:
         valores: dict[str, Any] = {campo: getattr(modelo, campo) for campo in reglas.CAMPOS_LECTURA[catalogo]}
         if catalogo is Catalogo.CUENTAS_BANCARIAS:
             valores["banco_nombre"] = extra[0]
+        if catalogo is Catalogo.FORMAS_PAGO:
+            valores["forma_pago_sri_codigo"], valores["forma_pago_sri_nombre"] = extra
+            valores["es_sistema"] = reglas.es_forma_sistema(modelo.codigo)
         return RegistroCatalogo(
             id=modelo.id,
             empresa_id=modelo.empresa_id,
@@ -168,10 +177,22 @@ class SqlAlchemyCatalogoRepository:
         excluir_id: int | None,
     ) -> bool:
         modelo = _MODELOS[catalogo]
-        filtros = self._alcance(catalogo, tenant, False) + [getattr(modelo, campo) == valor for campo, valor in clave.items()]
+        # Formas de pago: la unique de BD (empresa, punto, código) no excluye eliminados; la comprobación tampoco.
+        incluir_eliminados = catalogo is Catalogo.FORMAS_PAGO
+        filtros = self._alcance(catalogo, tenant, incluir_eliminados) + [
+            getattr(modelo, campo) == valor for campo, valor in clave.items()
+        ]
         if excluir_id is not None:
             filtros.append(modelo.id != excluir_id)
         resultado = await self.session.execute(select(modelo.id).where(*filtros).limit(1))
+        return resultado.first() is not None
+
+    async def forma_pago_sri_activa(self, forma_pago_sri_id: int) -> bool:
+        resultado = await self.session.execute(
+            select(FormaPagoSriModel.id)
+            .where(FormaPagoSriModel.id == forma_pago_sri_id, FormaPagoSriModel.activo.is_(True))
+            .limit(1)
+        )
         return resultado.first() is not None
 
     async def en_uso(self, catalogo: Catalogo, registro_id: int, tenant: ContextoTenant) -> bool:
@@ -321,6 +342,8 @@ class SqlAlchemyCatalogoRepository:
         modelo = await self._modelo_vigente(catalogo, registro_id, tenant)
         modelo.eliminado_por = tenant.usuario_id
         modelo.eliminado_en = func.now()
+        if catalogo is Catalogo.FORMAS_PAGO:
+            modelo.activo = False
         await self._confirmar()
 
     async def nombres(self, catalogo: Catalogo, ids: list[int], tenant: ContextoTenant) -> dict[int, str]:

@@ -10,6 +10,7 @@ class Catalogo(str, Enum):
     BANCOS = "bancos"
     CUENTAS_BANCARIAS = "cuentas-bancarias"
     TIPOS_RETENCION = "tipos-retencion"
+    FORMAS_PAGO = "formas-pago"
 
 
 @dataclass

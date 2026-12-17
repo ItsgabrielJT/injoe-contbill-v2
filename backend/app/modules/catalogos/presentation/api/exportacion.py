@@ -22,6 +22,7 @@ TITULOS: dict[Catalogo, str] = {
     Catalogo.BANCOS: "BANCOS",
     Catalogo.CUENTAS_BANCARIAS: "CUENTAS BANCARIAS",
     Catalogo.TIPOS_RETENCION: "TIPOS DE RETENCIÓN",
+    Catalogo.FORMAS_PAGO: "FORMAS DE PAGO",
 }
 
 _AUDITORIA = [
@@ -59,6 +60,13 @@ _PROPIAS: dict[Catalogo, list[ColumnaExportacion]] = {
         ColumnaExportacion("codigo_sri", "CÓDIGO SRI", ancho=12),
         ColumnaExportacion("porcentaje", "PORCENTAJE", ancho=12, numerica=True),
         ColumnaExportacion("nombre", "NOMBRE", ancho=40),
+    ],
+    Catalogo.FORMAS_PAGO: [
+        ColumnaExportacion("codigo", "CÓDIGO", ancho=12),
+        ColumnaExportacion("nombre", "NOMBRE", ancho=28),
+        ColumnaExportacion("forma_pago_sri_nombre", "FORMA DE PAGO SRI", ancho=30),
+        ColumnaExportacion("aplica_venta", "VENTA", ancho=10),
+        ColumnaExportacion("aplica_compra", "COMPRA", ancho=10),
     ],
 }
 

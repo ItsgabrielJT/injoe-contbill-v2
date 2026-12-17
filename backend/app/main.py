@@ -26,6 +26,7 @@ from app.modules.catalogos.presentation.api.geo_router import geo_router
 from app.modules.catalogos.presentation.api.router import (
     bancos_router,
     cuentas_bancarias_router,
+    formas_pago_catalogo_router,
     grupos_proveedor_router,
     sustentos_router,
     tipos_credito_router,
@@ -447,6 +448,7 @@ app.include_router(grupos_proveedor_router, prefix=settings.API_V1_STR)
 app.include_router(bancos_router, prefix=settings.API_V1_STR)
 app.include_router(cuentas_bancarias_router, prefix=settings.API_V1_STR)
 app.include_router(tipos_retencion_router, prefix=settings.API_V1_STR)
+app.include_router(formas_pago_catalogo_router, prefix=settings.API_V1_STR)
 app.include_router(geo_router, prefix=settings.API_V1_STR)
 app.include_router(sustentos_router, prefix=settings.API_V1_STR)
 app.include_router(configuracion_router, prefix=settings.API_V1_STR)

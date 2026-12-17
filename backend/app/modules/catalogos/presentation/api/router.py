@@ -38,6 +38,8 @@ from app.modules.catalogos.presentation.api.schemas import (
     BancoCrear,
     CuentaBancariaActualizar,
     CuentaBancariaCrear,
+    FormaPagoActualizar,
+    FormaPagoCrear,
     GrupoProveedorActualizar,
     GrupoProveedorCrear,
     TipoCreditoActualizar,
@@ -199,6 +201,10 @@ cuentas_bancarias_router = crear_router_catalogo(
 )
 tipos_retencion_router = crear_router_catalogo(
     Catalogo.TIPOS_RETENCION, "/tipos-retencion", "catálogos", "Tipo de retención", TipoRetencionCrear, TipoRetencionActualizar
+)
+
+formas_pago_catalogo_router = crear_router_catalogo(
+    Catalogo.FORMAS_PAGO, "/catalogos/formas-pago", "catálogos", "Forma de pago", FormaPagoCrear, FormaPagoActualizar
 )
 
 sustentos_router = APIRouter(prefix="/sustentos-tributarios", tags=["catálogos"])

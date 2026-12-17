@@ -75,6 +75,25 @@ class TipoRetencionActualizar(BaseModel):
     nombre: str | None = Field(None, min_length=1, max_length=255)
 
 
+class FormaPagoCrear(BaseModel):
+    codigo: str = Field(..., min_length=1, max_length=30)
+    nombre: str = Field(..., min_length=1, max_length=100)
+    descripcion: str | None = Field(None, max_length=250)
+    forma_pago_sri_id: int = Field(..., ge=1)
+    aplica_venta: bool = True
+    aplica_compra: bool = True
+    activo: bool = True
+
+
+class FormaPagoActualizar(BaseModel):
+    codigo: str | None = Field(None, min_length=1, max_length=30)
+    nombre: str | None = Field(None, min_length=1, max_length=100)
+    descripcion: str | None = Field(None, max_length=250)
+    forma_pago_sri_id: int | None = Field(None, ge=1)
+    aplica_venta: bool | None = None
+    aplica_compra: bool | None = None
+
+
 def registro_a_dict(registro: RegistroCatalogo) -> dict[str, Any]:
     auditoria = registro.auditoria
     return {

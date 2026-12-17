@@ -6,11 +6,16 @@ from typing import Any
 
 from app.modules.catalogos.domain.entities import Catalogo
 from app.modules.catalogos.domain.exceptions import DatosInvalidos
+from app.modules.cobros.domain.reglas import CODIGO_EFECTIVO, CODIGOS_CUENTA_BANCARIA
 
 PERIODICIDADES = ("MENSUAL", "SEMANAL")
 TIPOS_CUENTA = ("AHORROS", "CORRIENTE")
 TIPOS_RETENCION = ("RENTA", "IVA")
 PATRON_CODIGO_GRUPO = re.compile(r"^PRV-(\d+)$")
+
+# Formas de pago creadas por el sistema: no se puede cambiar su código, desactivarlas ni eliminarlas.
+# Mismos códigos que cobros/pagos usan para decidir efectivo y cuenta bancaria.
+CODIGOS_SISTEMA = frozenset({CODIGO_EFECTIVO}) | CODIGOS_CUENTA_BANCARIA
 
 _LIMITE_SALDO = Decimal("1000000000000")
 _ENTERO_MAXIMO = 2_147_483_647
@@ -21,12 +26,26 @@ CAMPOS_EDITABLES: dict[Catalogo, tuple[str, ...]] = {
     Catalogo.BANCOS: ("nombre",),
     Catalogo.CUENTAS_BANCARIAS: ("banco_id", "numero_cuenta", "tipo", "saldo"),
     Catalogo.TIPOS_RETENCION: ("tipo", "codigo_sri", "porcentaje", "nombre"),
+    Catalogo.FORMAS_PAGO: ("codigo", "nombre", "descripcion", "forma_pago_sri_id", "aplica_venta", "aplica_compra"),
 }
 
 CAMPOS_LECTURA: dict[Catalogo, tuple[str, ...]] = {
     **CAMPOS_EDITABLES,
     Catalogo.GRUPOS_PROVEEDOR: ("codigo",) + CAMPOS_EDITABLES[Catalogo.GRUPOS_PROVEEDOR],
 }
+
+
+def es_forma_sistema(codigo: str | None) -> bool:
+    return (codigo or "").strip().upper() in CODIGOS_SISTEMA
+
+
+CAMPOS_PROTEGIDOS_FORMA_SISTEMA = ("codigo", "forma_pago_sri_id", "aplica_venta", "aplica_compra")
+
+
+def cambia_campos_protegidos_forma_sistema(actual: dict[str, Any], nuevos: dict[str, Any]) -> bool:
+    """True si una forma del sistema intenta cambiar código, código SRI o aplicabilidad.
+    Compara valores ya normalizados (código en MAYÚSCULAS, booleanos y enteros tipados)."""
+    return any(actual.get(campo) != nuevos.get(campo) for campo in CAMPOS_PROTEGIDOS_FORMA_SISTEMA)
 
 
 def codigo_grupo(numero: int) -> str:
@@ -140,6 +159,17 @@ def normalizar(catalogo: Catalogo, datos: dict[str, Any]) -> dict[str, Any]:
             "porcentaje": _decimal(datos, "porcentaje", Decimal("0"), Decimal("100"), requerido=True),
             "nombre": _texto(datos, "nombre", 255, requerido=True),
         }
+    if catalogo is Catalogo.FORMAS_PAGO:
+        if datos.get("forma_pago_sri_id") in (None, ""):
+            raise DatosInvalidos("La forma de pago SRI es obligatoria")
+        return {
+            "codigo": _texto(datos, "codigo", 30, requerido=True),
+            "nombre": _texto(datos, "nombre", 100, requerido=True),
+            "descripcion": _texto(datos, "descripcion", 250),
+            "forma_pago_sri_id": _entero(datos, "forma_pago_sri_id", 1, _ENTERO_MAXIMO, requerido=True),
+            "aplica_venta": _bool(datos, "aplica_venta", True),
+            "aplica_compra": _bool(datos, "aplica_compra", True),
+        }
     raise DatosInvalidos("Catálogo no soportado")
 
 
@@ -151,4 +181,6 @@ def clave_unica(catalogo: Catalogo, valores: dict[str, Any]) -> dict[str, Any] |
         return {"banco_id": valores["banco_id"], "numero_cuenta": valores["numero_cuenta"]}
     if catalogo is Catalogo.TIPOS_RETENCION:
         return {"tipo": valores["tipo"], "codigo_sri": valores["codigo_sri"], "porcentaje": valores["porcentaje"]}
+    if catalogo is Catalogo.FORMAS_PAGO:
+        return {"codigo": valores["codigo"]}
     return None

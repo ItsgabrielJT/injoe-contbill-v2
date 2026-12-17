@@ -17,7 +17,8 @@ from app.modules.catalogos.application.dto import FiltroCondicion
 from app.modules.catalogos.domain import reglas
 from app.modules.catalogos.domain.entities import Catalogo
 from app.modules.catalogos.domain.exceptions import DatosInvalidos
-from app.modules.catalogos.infrastructure.persistence.models import BancoModel, CuentaBancariaModel
+from app.modules.catalogos.infrastructure.persistence.models import BancoModel, CuentaBancariaModel, FormaPagoModel
+from app.modules.facturacion.infrastructure.persistence.models import FormaPagoSriModel
 from app.modules.identidad.infrastructure.persistence.models import UsuarioModel
 from app.shared.application.paginacion import parsear_orden
 from app.shared.infrastructure.filtros.constructor import construir_condiciones
@@ -37,6 +38,7 @@ ORDEN_DEFECTO: dict[Catalogo, str] = {
     Catalogo.BANCOS: "nombre",
     Catalogo.CUENTAS_BANCARIAS: "numero_cuenta",
     Catalogo.TIPOS_RETENCION: "tipo",
+    Catalogo.FORMAS_PAGO: "codigo",
 }
 
 
@@ -80,6 +82,13 @@ def _propios(catalogo: Catalogo, modelo: Any) -> list[CampoFiltro]:
             CampoFiltro("tipo", modelo.tipo, "enum", reglas.TIPOS_CUENTA),
             CampoFiltro("saldo", modelo.saldo, "number"),
         ]
+    if catalogo is Catalogo.FORMAS_PAGO:
+        return [
+            CampoFiltro("codigo", modelo.codigo, "text"),
+            CampoFiltro("nombre", modelo.nombre, "text"),
+            CampoFiltro("aplica_venta", _si_no(modelo.aplica_venta), "enum", SI_NO),
+            CampoFiltro("aplica_compra", _si_no(modelo.aplica_compra), "enum", SI_NO),
+        ]
     return [  # TIPOS_RETENCION
         CampoFiltro("tipo", modelo.tipo, "enum", reglas.TIPOS_RETENCION),
         CampoFiltro("codigo_sri", modelo.codigo_sri, "text"),
@@ -106,6 +115,8 @@ def unir_todo(stmt: Any, catalogo: Catalogo, modelo: Any) -> Any:
     )
     if catalogo is Catalogo.CUENTAS_BANCARIAS:
         stmt = stmt.outerjoin(BancoModel, CuentaBancariaModel.banco_id == BancoModel.id)
+    if catalogo is Catalogo.FORMAS_PAGO:
+        stmt = stmt.outerjoin(FormaPagoSriModel, FormaPagoModel.forma_pago_sri_id == FormaPagoSriModel.id)
     return stmt
 
 

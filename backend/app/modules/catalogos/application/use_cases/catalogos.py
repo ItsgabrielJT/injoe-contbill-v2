@@ -21,6 +21,9 @@ async def _validar_referencias(
         banco = await repository.obtener(Catalogo.BANCOS, valores["banco_id"], tenant)
         if banco is None:
             raise ReferenciaInvalida("El banco no existe en este punto de emisión")
+    if catalogo is Catalogo.FORMAS_PAGO:
+        if not await repository.forma_pago_sri_activa(valores["forma_pago_sri_id"]):
+            raise ReferenciaInvalida("La forma de pago SRI no existe")
 
 
 async def _validar_unicidad(
@@ -117,6 +120,12 @@ class ActualizarCatalogoUseCase:
         base = {campo: actual.valores[campo] for campo in editables}
         cambios = {campo: valor for campo, valor in datos.items() if campo in editables and valor is not None}
         valores = reglas.normalizar(catalogo, {**base, **cambios})
+        if (
+            catalogo is Catalogo.FORMAS_PAGO
+            and actual.valores["es_sistema"]
+            and reglas.cambia_campos_protegidos_forma_sistema(actual.valores, valores)
+        ):
+            raise DatosInvalidos("Forma de pago del sistema: solo se puede editar el nombre y la descripción")
         await _validar_referencias(self.repository, catalogo, valores, tenant)
         await _validar_unicidad(self.repository, catalogo, valores, tenant, registro_id)
         return await self.repository.actualizar(catalogo, registro_id, tenant, valores)
@@ -129,7 +138,9 @@ class CambiarEstadoCatalogoUseCase:
     async def execute(
         self, catalogo: Catalogo, registro_id: int, activo: bool, tenant: ContextoTenant
     ) -> RegistroCatalogo:
-        await _obtener_o_fallar(self.repository, catalogo, registro_id, tenant)
+        actual = await _obtener_o_fallar(self.repository, catalogo, registro_id, tenant)
+        if catalogo is Catalogo.FORMAS_PAGO and actual.valores["es_sistema"] and not activo:
+            raise DatosInvalidos("Forma de pago del sistema: no se puede desactivar")
         return await self.repository.cambiar_activo(catalogo, registro_id, tenant, activo)
 
 
@@ -138,7 +149,9 @@ class EliminarCatalogoUseCase:
         self.repository = repository
 
     async def execute(self, catalogo: Catalogo, registro_id: int, tenant: ContextoTenant) -> None:
-        await _obtener_o_fallar(self.repository, catalogo, registro_id, tenant)
+        actual = await _obtener_o_fallar(self.repository, catalogo, registro_id, tenant)
+        if catalogo is Catalogo.FORMAS_PAGO and actual.valores["es_sistema"]:
+            raise DatosInvalidos("Forma de pago del sistema: no se puede eliminar")
         if await self.repository.en_uso(catalogo, registro_id, tenant):
             raise RegistroEnUso()
         await self.repository.eliminar(catalogo, registro_id, tenant)

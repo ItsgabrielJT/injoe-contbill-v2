@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text, func
-from sqlalchemy.orm import Mapped, declared_attr, mapped_column
+from sqlalchemy.orm import Mapped, declared_attr, mapped_column, relationship
 
 from app.core.database import Base
 
@@ -78,6 +78,19 @@ class TipoRetencionModel(CatalogoAuditableMixin, Base):
     nombre: Mapped[str] = mapped_column(String(255), nullable=False)
 
 
+class FormaPagoModel(CatalogoAuditableMixin, Base):
+    __tablename__ = "formas_pago"
+
+    codigo: Mapped[str] = mapped_column(String(30), nullable=False)
+    nombre: Mapped[str] = mapped_column(String(100), nullable=False)
+    descripcion: Mapped[str | None] = mapped_column(Text)
+    forma_pago_sri_id: Mapped[int | None] = mapped_column(ForeignKey("formas_pago_sri.id"))
+    aplica_venta: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    aplica_compra: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    forma_pago_sri = relationship("FormaPagoSriModel")
+
+
 class SustentoTributarioModel(Base):
     __tablename__ = "sustentos_tributarios"
 
@@ -86,3 +99,8 @@ class SustentoTributarioModel(Base):
     descripcion: Mapped[str] = mapped_column(String(255), nullable=False)
     activo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+# FormaPagoSriModel vive en facturación. Se importa al final (sin ciclo: facturación importa FormaPagoModel de aquí)
+# para que la relación forma_pago_sri resuelva al configurar los mappers, sin importar el orden de carga.
+from app.modules.facturacion.infrastructure.persistence import models as _facturacion_models  # noqa: E402, F401
