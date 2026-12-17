@@ -9,7 +9,7 @@ from app.modules.clientes.application.dto import ContextoTenant
 from app.modules.clientes.application.use_cases.actualizar_cliente import ActualizarClienteUseCase
 from app.modules.clientes.application.use_cases.crear_cliente import CrearClienteUseCase
 from app.modules.clientes.application.use_cases.eliminar_cliente import EliminarClienteUseCase
-from app.modules.clientes.application.use_cases.listar_clientes import ListarClientesUseCase
+from app.modules.clientes.application.use_cases.listar_clientes import ExportarClientesUseCase, ListarClientesUseCase
 from app.modules.clientes.application.use_cases.obtener_cliente import ObtenerClienteUseCase
 from app.modules.clientes.infrastructure.persistence.repositories import SqlAlchemyClienteRepository
 from app.shared.domain.exceptions import SesionSinContexto
@@ -51,6 +51,12 @@ async def get_listar_clientes_use_case(
     repository: Annotated[SqlAlchemyClienteRepository, Depends(get_cliente_repository)],
 ) -> ListarClientesUseCase:
     return ListarClientesUseCase(repository)
+
+
+async def get_exportar_clientes_use_case(
+    repository: Annotated[SqlAlchemyClienteRepository, Depends(get_cliente_repository)],
+) -> ExportarClientesUseCase:
+    return ExportarClientesUseCase(repository)
 
 
 async def get_eliminar_cliente_use_case(

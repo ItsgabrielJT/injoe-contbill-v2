@@ -5,6 +5,7 @@ from app.modules.clientes.application.dto import ListarClientesQuery
 from app.modules.clientes.domain.entities import Cliente
 from app.modules.clientes.infrastructure.persistence.filtros import condiciones_sql, orden_sql
 from app.modules.clientes.infrastructure.persistence.models import ClienteModel
+from app.modules.identidad.infrastructure.persistence.models import EmpresaModel, UsuarioModel
 
 
 def _as_list(valor: object) -> list[str]:
@@ -112,6 +113,17 @@ class SqlAlchemyClienteRepository:
         stmt = stmt.offset((query.page - 1) * query.size).limit(query.size)
         models = list((await self.session.execute(stmt)).scalars().all())
         return [_cliente_desde_modelo(model) for model in models], total
+
+    async def datos_encabezado(self, empresa_id: int, usuario_id: int | None) -> tuple[str, str | None, str | None]:
+        empresa = (
+            await self.session.execute(select(EmpresaModel.nombre, EmpresaModel.ruc).where(EmpresaModel.id == empresa_id))
+        ).first()
+        usuario = None
+        if usuario_id is not None:
+            usuario = (
+                await self.session.execute(select(UsuarioModel.nombre_completo).where(UsuarioModel.id == usuario_id))
+            ).scalar_one_or_none()
+        return (empresa[0] if empresa else "", empresa[1] if empresa else None, usuario)
 
     async def guardar(self, cliente: Cliente) -> Cliente:
         if cliente.id is None:
