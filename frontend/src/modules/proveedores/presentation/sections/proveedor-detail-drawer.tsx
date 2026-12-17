@@ -6,6 +6,7 @@ import { AppDrawer } from "@/shared/components/app-drawer";
 import { StatusBadge } from "@/shared/components/status-badge";
 import type { Proveedor } from "@/modules/proveedores/domain/entities";
 import { aMayusculas } from "@/shared/lib/formato";
+import { cn } from "@/shared/lib/utils";
 
 interface Props {
   proveedor: Proveedor | null;
@@ -16,17 +17,17 @@ interface Props {
   onEliminar: (proveedor: Proveedor) => void;
 }
 
-function Dato({ etiqueta, valor }: Readonly<{ etiqueta: string; valor: string | null | undefined }>) {
+function Dato({ etiqueta, valor, mayusculas = true }: Readonly<{ etiqueta: string; valor: string | null | undefined; mayusculas?: boolean }>) {
   const texto = valor === null || valor === undefined || valor === "" ? "—" : valor;
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs uppercase text-muted-foreground">{etiqueta}</dt>
-      <dd className="text-sm uppercase text-foreground">{texto}</dd>
+      <dt className="text-xs text-muted-foreground">{etiqueta}</dt>
+      <dd className={cn("text-sm text-foreground", mayusculas && "uppercase")}>{texto}</dd>
     </div>
   );
 }
 
-/** Detalle de un proveedor en drawer, con EDITAR, ACTIVAR/DESACTIVAR y ELIMINAR (handlers de la página). */
+/** Detalle de un proveedor en drawer, con Editar, Activar/Desactivar y Eliminar (handlers de la página). */
 export function ProveedorDetailDrawer({ proveedor, cambiandoEstado, onCerrar, onEditar, onCambiarEstado, onEliminar }: Props) {
   return (
     <AppDrawer
@@ -35,19 +36,19 @@ export function ProveedorDetailDrawer({ proveedor, cambiandoEstado, onCerrar, on
         if (!abierto) onCerrar();
       }}
       title={aMayusculas(proveedor?.nombres ?? "") ?? ""}
-      description="DETALLE DEL PROVEEDOR"
+      description="Detalle del proveedor"
       width="md"
       footer={
         proveedor ? (
           <div className="flex w-full flex-wrap justify-end gap-2">
             <AppButton variant="outline" leftIcon={<PencilIcon className="h-4 w-4" />} onClick={() => onEditar(proveedor)}>
-              EDITAR
+              Editar
             </AppButton>
             <AppButton variant="secondary" loading={cambiandoEstado} onClick={() => onCambiarEstado(proveedor)}>
-              {proveedor.activo ? "DESACTIVAR" : "ACTIVAR"}
+              {proveedor.activo ? "Desactivar" : "Activar"}
             </AppButton>
             <AppButton variant="danger" leftIcon={<Trash2Icon className="h-4 w-4" />} onClick={() => onEliminar(proveedor)}>
-              ELIMINAR
+              Eliminar
             </AppButton>
           </div>
         ) : undefined
@@ -59,18 +60,18 @@ export function ProveedorDetailDrawer({ proveedor, cambiandoEstado, onCerrar, on
             <StatusBadge active={proveedor.activo} />
           </div>
           <dl className="grid gap-3 sm:grid-cols-2">
-            <Dato etiqueta="RUC / CÉDULA" valor={proveedor.identificacion} />
-            <Dato etiqueta="NOMBRE" valor={proveedor.nombres} />
-            <Dato etiqueta="GRUPO DE PROVEEDOR" valor={proveedor.grupoProveedorNombre} />
-            <Dato etiqueta="TIPO" valor={proveedor.tipoPersona === "PERSONA_JURIDICA" ? "PERSONA JURÍDICA" : "PERSONA NATURAL"} />
-            <Dato etiqueta="RAZÓN SOCIAL" valor={proveedor.razonSocial} />
-            <Dato etiqueta="TELÉFONO" valor={proveedor.telefono} />
-            <Dato etiqueta="CORREO" valor={proveedor.correo} />
-            <Dato etiqueta="DIRECCIÓN" valor={proveedor.direccion} />
-            <Dato etiqueta="TELÉFONO FISCAL" valor={proveedor.telefonoFiscal} />
-            <Dato etiqueta="CORREO FISCAL" valor={proveedor.correoFiscal} />
-            <Dato etiqueta="DIRECCIÓN FISCAL" valor={proveedor.direccionFiscal} />
-            <Dato etiqueta="NOTAS" valor={proveedor.notas} />
+            <Dato etiqueta="RUC / Cédula" valor={proveedor.identificacion} />
+            <Dato etiqueta="Nombre" valor={proveedor.nombres} />
+            <Dato etiqueta="Grupo de proveedor" valor={proveedor.grupoProveedorNombre} />
+            <Dato etiqueta="Tipo" valor={proveedor.tipoPersona === "PERSONA_JURIDICA" ? "Persona jurídica" : "Persona natural"} mayusculas={false} />
+            <Dato etiqueta="Razón social" valor={proveedor.razonSocial} />
+            <Dato etiqueta="Teléfono" valor={proveedor.telefono} />
+            <Dato etiqueta="Correo" valor={proveedor.correo} mayusculas={false} />
+            <Dato etiqueta="Dirección" valor={proveedor.direccion} />
+            <Dato etiqueta="Teléfono fiscal" valor={proveedor.telefonoFiscal} />
+            <Dato etiqueta="Correo fiscal" valor={proveedor.correoFiscal} mayusculas={false} />
+            <Dato etiqueta="Dirección fiscal" valor={proveedor.direccionFiscal} />
+            <Dato etiqueta="Notas" valor={proveedor.notas} />
           </dl>
         </div>
       ) : null}

@@ -16,6 +16,7 @@ export interface Proveedor {
   activo: boolean;
   grupoProveedorId: number | null;
   grupoProveedorNombre: string | null;
+  creadoEn: string | null;
 }
 
 export interface PrecioProveedor {

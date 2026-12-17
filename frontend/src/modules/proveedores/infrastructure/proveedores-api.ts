@@ -30,6 +30,7 @@ interface ProveedorDto {
   activo: boolean;
   grupo_proveedor_id?: number | null;
   grupo_proveedor_nombre?: string | null;
+  creado_en?: string | null;
 }
 
 interface PrecioDto {
@@ -42,6 +43,9 @@ interface PrecioDto {
   producto_id: number | null;
   servicio_id: number | null;
 }
+
+/** Ruta del export (la tabla le pasa el endpoint a ExportButtons; el formato va en `format`). */
+export const PROVEEDORES_EXPORTAR_ENDPOINT = "/proveedores/exportar";
 
 export interface ListaProveedores {
   data: Proveedor[];
@@ -68,6 +72,7 @@ function mapProveedor(dto: ProveedorDto): Proveedor {
     activo: dto.activo,
     grupoProveedorId: dto.grupo_proveedor_id ?? null,
     grupoProveedorNombre: dto.grupo_proveedor_nombre ?? null,
+    creadoEn: dto.creado_en ?? null,
   };
 }
 
