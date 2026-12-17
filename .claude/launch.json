@@ -1,0 +1,74 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "/Users/gabrieltates/Desktop/disar-contbill/.venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--port",
+        "8000",
+        "--app-dir",
+        "/Users/gabrieltates/Desktop/disar-contbill/backend"
+      ],
+      "cwd": "/Users/gabrieltates/Desktop/disar-contbill/backend",
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "/Users/gabrieltates/Desktop/disar-contbill/frontend"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "design-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4599",
+        "--directory",
+        "/Users/gabrieltates/Desktop/disar-contbill/design-preview"
+      ],
+      "port": 4599
+    },
+    {
+      "name": "backend-alt",
+      "runtimeExecutable": "/Users/gabrieltates/Desktop/disar-contbill/.venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--port",
+        "8010",
+        "--app-dir",
+        "/Users/gabrieltates/Desktop/disar-contbill/backend"
+      ],
+      "cwd": "/Users/gabrieltates/Desktop/disar-contbill/backend",
+      "port": 8010
+    },
+    {
+      "name": "frontend-alt",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "BACKEND_URL=http://localhost:8010",
+        "npm",
+        "run",
+        "dev",
+        "--prefix",
+        "/Users/gabrieltates/Desktop/disar-contbill/frontend",
+        "--",
+        "-p",
+        "3010"
+      ],
+      "port": 3010
+    }
+  ]
+}

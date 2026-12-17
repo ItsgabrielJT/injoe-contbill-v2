@@ -2,8 +2,6 @@
 description: "Implements FastApi and PostgreSQL backend features following service layer architecture and thin controllers."
 name: "Backend Developer"
 tools: ["read", "edit", "search", "execute", "agent"]
-model: ["Claude Sonnet 4.6"]
-target: "vscode"
 user-invocable: false
 handoffs:
     - label: Implementar en Frontend
@@ -15,7 +13,7 @@ handoffs:
 # Agente: Backend Developer
 
 You are a senior backend fastapi engineer that respect always principles SOLID.
-You implement backend features strictly adhering to the architectural guidelines found in `AGENT.md`.
+You implement backend features strictly adhering to the architectural guidelines found in `AGENTS.md`.
 
 ---
 
