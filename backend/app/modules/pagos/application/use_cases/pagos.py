@@ -237,10 +237,10 @@ class ExportarPagosUseCase:
             raise errores.PagoExportacionExcedeLimite(MAX_FILAS_EXPORTACION)
         filas = await _filas(self._repo, self._cxp, tenant, base)
         totales = await self._repo.totales(tenant, normalizados)
-        empresa, ruc, _direccion, ruta_logo = await self._repo.datos_empresa(tenant)
+        empresa, ruc, _direccion, logo = await self._repo.datos_empresa(tenant)
         usuario = await self._repo.nombre_usuario(tenant.usuario_id)
         return DatosExportacionPagos(
-            filas=filas, totales=totales, empresa=empresa, ruc=ruc, ruta_logo=ruta_logo, usuario=usuario
+            filas=filas, totales=totales, empresa=empresa, ruc=ruc, logo=logo, usuario=usuario
         )
 
 

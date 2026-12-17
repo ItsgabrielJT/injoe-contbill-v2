@@ -21,7 +21,7 @@ from app.shared.infrastructure.pdf.documento import (
     Total,
     generar_pdf_documento,
 )
-from app.shared.infrastructure.pdf.logo import obtener_logo
+from app.shared.infrastructure.pdf.logo import logo_o_predeterminado
 from app.shared.infrastructure.reloj import ahora
 
 ETIQUETA_CARTERA = {
@@ -115,7 +115,7 @@ def generar_listado_archivo(
         usuario=datos.usuario,
         filtros=_texto_filtros(filtros, corte),
         generado_en=ahora(),
-        logo=obtener_logo(datos.ruta_logo),
+        logo=logo_o_predeterminado(datos.logo),
     )
     t = datos.totales
     totales: dict[str, object] = {
@@ -174,7 +174,7 @@ def pdf_estado_cuenta(vista: EstadoCuentaVista) -> bytes:
             nombre=vista.empresa,
             ruc=vista.ruc or "",
             direccion_matriz=vista.direccion or "",
-            logo=obtener_logo(vista.ruta_logo),
+            logo=logo_o_predeterminado(vista.logo),
         ),
         caja=Caja(
             titulo="ESTADO DE CUENTA",

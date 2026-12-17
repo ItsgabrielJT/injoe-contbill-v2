@@ -1,7 +1,6 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, UploadFile, Response, status
-from fastapi.responses import FileResponse
 
 from app.modules.configuracion.application.dto import ActualizarSriIdCommand, ContextoTenant
 from app.modules.configuracion.application.use_cases.gestionar_empresa import (
@@ -41,8 +40,8 @@ from app.modules.configuracion.presentation.api.schemas import (
     SriIdRequest,
 )
 from app.modules.configuracion.application.use_cases.gestionar_empresa import EliminarLogoUseCase, SubirLogoUseCase
-from app.modules.configuracion.infrastructure.logo_storage import ruta_logo_empresa
-from app.modules.configuracion.domain.exceptions import EmpresaNoEncontrada
+from app.modules.configuracion.domain.exceptions import DatosEmpresaInvalidos, EmpresaNoEncontrada
+from app.modules.configuracion.infrastructure.logo_storage import MAX_LOGO_BYTES
 
 empresa_router = APIRouter(prefix="/empresa", tags=["configuración"])
 puntos_router = APIRouter(prefix="/puntos-emision", tags=["configuración"])
@@ -109,7 +108,9 @@ async def subir_logo(
     use_case: Annotated[SubirLogoUseCase, Depends(get_subir_logo)],
     archivo: UploadFile = File(...),
 ) -> EmpresaDataResponse:
-    contenido = await archivo.read()
+    contenido = await archivo.read(MAX_LOGO_BYTES + 1)
+    if len(contenido) > MAX_LOGO_BYTES:
+        raise DatosEmpresaInvalidos("El logo no debe superar 5 MB")
     empresa = await use_case.execute(tenant.empresa_id, contenido, archivo.filename, archivo.content_type)
     return EmpresaDataResponse(data=EmpresaResponse.from_domain(empresa), message="Logo guardado")
 
@@ -117,11 +118,16 @@ async def subir_logo(
 @empresa_router.get("/logo")
 async def obtener_logo(
     tenant: Annotated[ContextoTenant, Depends(get_tenant)],
-):
-    ruta = ruta_logo_empresa(tenant.empresa_id)
-    if not ruta.is_file():
+    use_case: Annotated[ObtenerEmpresaUseCase, Depends(get_obtener_empresa)],
+) -> Response:
+    empresa = await use_case.execute(tenant.empresa_id)
+    if not empresa.logo:
         raise EmpresaNoEncontrada("La empresa no tiene un logo cargado")
-    return FileResponse(ruta, media_type="image/png", filename="logo.png")
+    return Response(
+        content=empresa.logo,
+        media_type="image/png",
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
 
 
 @empresa_router.delete("/logo", response_model=EmpresaDataResponse)

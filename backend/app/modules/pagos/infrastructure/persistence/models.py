@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, Date, DateTime, Integer, Numeric, String, column, func, table
+from sqlalchemy import Boolean, Date, DateTime, Integer, LargeBinary, Numeric, String, column, func, table
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -104,5 +104,5 @@ empresas_ref = table(
     column("nombre", String),
     column("ruc", String),
     column("direccion", String),
-    column("ruta_logo", String),
+    column("logo", LargeBinary),
 )

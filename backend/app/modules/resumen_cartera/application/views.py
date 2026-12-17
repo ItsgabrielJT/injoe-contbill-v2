@@ -49,7 +49,7 @@ class DatosExportacionResumen:
     totales: TotalesResumen
     empresa: str
     ruc: str | None
-    ruta_logo: str | None
+    logo: bytes | None
     usuario: str | None
 
 
@@ -71,7 +71,7 @@ class EstadoCuentaVista:
     hasta: date
     empresa: str
     ruc: str | None
-    ruta_logo: str | None
+    logo: bytes | None
     usuario: str | None
     generado_en: datetime
     direccion: str | None = None

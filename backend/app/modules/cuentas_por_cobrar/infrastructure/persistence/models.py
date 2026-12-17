@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, Integer, Numeric, String, column, func, table
+from sqlalchemy import Date, DateTime, Integer, LargeBinary, Numeric, String, column, func, table
 from sqlalchemy.dialects.postgresql import ENUM
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -100,7 +100,7 @@ empresas_ref = table(
     column("id", Integer),
     column("nombre", String),
     column("ruc", String),
-    column("ruta_logo", String),
+    column("logo", LargeBinary),
 )
 
 tipos_credito_ref = table(

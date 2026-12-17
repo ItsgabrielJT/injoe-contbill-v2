@@ -175,7 +175,7 @@ async def pdf_de_cobro(
 ) -> Response:
     detalle = await use_case.execute(cobro_id, tenant)
     empresa = await repo.datos_empresa(tenant)
-    contenido = pdf_comprobante(detalle, (empresa[0], empresa[1], empresa[2]))
+    contenido = pdf_comprobante(detalle, empresa)
     return Response(
         content=contenido,
         media_type="application/pdf",

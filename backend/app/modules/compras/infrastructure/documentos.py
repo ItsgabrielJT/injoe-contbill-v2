@@ -21,6 +21,7 @@ from app.shared.infrastructure.pdf.documento import (
     Total,
     generar_pdf_documento,
 )
+from app.shared.infrastructure.pdf.logo import logo_o_predeterminado
 
 LEYENDA_INTERNO = "DOCUMENTO INTERNO - NO VÁLIDO ANTE EL SRI"
 _TARIFA = {"15": "15%", "5": "5%", "0": "0%", "no_objeto": "NO OBJETO", "exento_iva": "EXENTO"}
@@ -57,7 +58,12 @@ def pdf_compra(detalle: DetalleCompra, empresa: DatosEmpresa) -> bytes:
     ]
     subtotal = r.subtotal_15 + r.subtotal_5 + r.subtotal_0 + r.subtotal_objeto + r.subtotal_exento
     documento = Documento(
-        emisor=Emisor(nombre=empresa.nombre, ruc=empresa.ruc, direccion_matriz=empresa.direccion),
+        emisor=Emisor(
+            nombre=empresa.nombre,
+            ruc=empresa.ruc,
+            direccion_matriz=empresa.direccion,
+            logo=logo_o_predeterminado(empresa.logo),
+        ),
         caja=Caja(
             titulo="COMPRA",
             numero=r.numero_documento,
@@ -114,7 +120,12 @@ def pdf_retencion(detalle: DetalleCompra, empresa: DatosEmpresa) -> bytes:
         })
     total_retenido = sum((ret.valor_retenido for ret in r.retenciones), Decimal("0"))
     documento = Documento(
-        emisor=Emisor(nombre=empresa.nombre, ruc=empresa.ruc, direccion_matriz=empresa.direccion),
+        emisor=Emisor(
+            nombre=empresa.nombre,
+            ruc=empresa.ruc,
+            direccion_matriz=empresa.direccion,
+            logo=logo_o_predeterminado(empresa.logo),
+        ),
         caja=Caja(titulo="RETENCIÓN EN COMPRA", numero=r.numero_documento),
         tercero=Tercero(
             nombre=n.proveedor_nombre or "",

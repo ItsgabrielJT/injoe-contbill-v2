@@ -34,3 +34,4 @@ class DatosExportacion:
     empresa: str
     ruc: str | None
     usuario: str | None
+    logo: bytes | None = None

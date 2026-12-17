@@ -70,8 +70,8 @@ class ExportarCatalogoUseCase:
             raise DatosInvalidos(
                 f"Demasiadas filas para exportar ({total}): el máximo es {MAX_FILAS_EXPORTACION}. Aplique filtros."
             )
-        empresa, ruc, usuario = await self.repository.datos_encabezado(tenant)
-        return DatosExportacion(registros=registros, empresa=empresa, ruc=ruc, usuario=usuario)
+        empresa, ruc, usuario, logo = await self.repository.datos_encabezado(tenant)
+        return DatosExportacion(registros=registros, empresa=empresa, ruc=ruc, usuario=usuario, logo=logo)
 
 
 class ListarAuditoriaCatalogoUseCase:

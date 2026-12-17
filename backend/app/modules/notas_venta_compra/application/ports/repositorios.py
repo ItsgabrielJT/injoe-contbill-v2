@@ -65,6 +65,7 @@ class DatosEmpresa:
     nombre: str
     ruc: str
     direccion: str
+    logo: bytes | None = None
 
 
 @dataclass(frozen=True)

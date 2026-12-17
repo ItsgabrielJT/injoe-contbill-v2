@@ -11,7 +11,7 @@ from app.shared.domain.dinero import formatear
 from app.shared.infrastructure.exportacion.listado import FormatoListado, generar_listado
 from app.shared.infrastructure.exportacion.modelos import ColumnaExportacion, EncabezadoListado
 from app.shared.infrastructure.pdf.documento import Anulacion, Caja, Columna, Documento, Emisor, Tabla, Tercero, Total, generar_pdf_documento
-from app.shared.infrastructure.pdf.logo import obtener_logo
+from app.shared.infrastructure.pdf.logo import logo_o_predeterminado
 from app.shared.infrastructure.reloj import ahora
 
 TITULO = "PAGOS A PROVEEDORES"
@@ -28,8 +28,8 @@ def _fecha(valor: date | datetime | None) -> str:
     return valor.strftime("%d/%m/%Y") if valor else ""
 
 
-def pdf_comprobante(detalle: DetallePago, empresa: tuple[str, str | None, str | None]) -> bytes:
-    nombre, ruc, direccion = empresa
+def pdf_comprobante(detalle: DetallePago, empresa: tuple[str, str | None, str | None, bytes | None]) -> bytes:
+    nombre, ruc, direccion, logo = empresa
     anulacion = None
     if detalle.anulacion is not None:
         anulacion = Anulacion(motivo=detalle.anulacion.motivo, usuario=detalle.anulacion.usuario, fecha=detalle.anulacion.fecha)
@@ -43,7 +43,7 @@ def pdf_comprobante(detalle: DetallePago, empresa: tuple[str, str | None, str | 
         for c in detalle.cuotas
     ]
     documento = Documento(
-        emisor=Emisor(nombre=nombre, ruc=ruc or "", direccion_matriz=direccion or ""),
+        emisor=Emisor(nombre=nombre, ruc=ruc or "", direccion_matriz=direccion or "", logo=logo_o_predeterminado(logo)),
         caja=Caja(
             titulo="COMPROBANTE DE PAGO",
             numero=reglas.numero_texto(detalle.numero),
@@ -153,7 +153,7 @@ def generar_archivo(formato: FormatoListado, datos: DatosExportacionPagos, filtr
         usuario=datos.usuario,
         filtros=texto_filtros(filtros),
         generado_en=ahora(),
-        logo=obtener_logo(datos.ruta_logo),
+        logo=logo_o_predeterminado(datos.logo),
     )
     totales = {
         "pago": datos.totales.pagado,

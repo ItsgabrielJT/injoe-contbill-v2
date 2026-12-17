@@ -333,14 +333,16 @@ class SqlAlchemyCatalogoRepository:
         )
         return {fila[0]: fila[1] for fila in resultado.all()}
 
-    async def datos_encabezado(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None]:
+    async def datos_encabezado(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, bytes | None]:
         empresa = (
-            await self.session.execute(select(EmpresaModel.nombre, EmpresaModel.ruc).where(EmpresaModel.id == tenant.empresa_id))
+            await self.session.execute(
+                select(EmpresaModel.nombre, EmpresaModel.ruc, EmpresaModel.logo).where(EmpresaModel.id == tenant.empresa_id)
+            )
         ).first()
         usuario = (
             await self.session.execute(select(UsuarioModel.nombre_completo).where(UsuarioModel.id == tenant.usuario_id))
         ).scalar_one_or_none()
-        return (empresa[0] if empresa else "", empresa[1] if empresa else None, usuario)
+        return (empresa[0] if empresa else "", empresa[1] if empresa else None, usuario, empresa[2] if empresa else None)
 
     async def listar_sustentos(self, query: ListarCatalogoQuery) -> tuple[list[SustentoTributario], int]:
         filtros: list[Any] = []

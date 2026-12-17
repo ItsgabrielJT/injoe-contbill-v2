@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import Date, String, case, cast, column, distinct, func, or_, select, table, update
+from sqlalchemy import Date, LargeBinary, String, case, cast, column, distinct, func, or_, select, table, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -63,7 +63,7 @@ _productos_proveedores = table("productos_proveedores", column("producto_id"), c
 _servicios_proveedores = table("servicios_proveedores", column("servicio_id"), column("proveedor_id"),
                                column("precio_compra"), column("es_principal"), column("creado_en"), column("actualizado_en"))
 _empresas = table("empresas", column("id"), column("nombre"), column("ruc"), column("direccion"),
-                  column("es_agente_retencion"))
+                  column("es_agente_retencion"), column("logo", LargeBinary))
 _usuarios = table("usuarios", column("id"), column("nombre_completo"))
 
 
@@ -633,10 +633,12 @@ class SqlAlchemyCompraRepository:
     async def datos_empresa(self, tenant: ContextoTenant) -> DatosEmpresa:
         fila = (
             await self.session.execute(
-                select(_empresas.c.nombre, _empresas.c.ruc, _empresas.c.direccion).where(_empresas.c.id == tenant.empresa_id)
+                select(_empresas.c.nombre, _empresas.c.ruc, _empresas.c.direccion, _empresas.c.logo).where(
+                    _empresas.c.id == tenant.empresa_id
+                )
             )
         ).one()
-        return DatosEmpresa(nombre=fila[0], ruc=fila[1], direccion=fila[2] or "")
+        return DatosEmpresa(nombre=fila[0], ruc=fila[1], direccion=fila[2] or "", logo=fila[3])
 
     async def catalogo_items(self, tenant: ContextoTenant, busqueda: str | None, proveedor_id: int | None) -> list[dict]:
         precios: dict[tuple[str, int], Decimal] = {}

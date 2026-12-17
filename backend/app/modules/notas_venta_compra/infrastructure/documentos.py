@@ -24,6 +24,7 @@ from app.shared.infrastructure.pdf.documento import (
     Total,
     generar_pdf_documento,
 )
+from app.shared.infrastructure.pdf.logo import logo_o_predeterminado
 
 _TARIFA = {"15": "15%", "5": "5%", "0": "0%", "no_objeto": "NO OBJETO", "exento_iva": "EXENTO"}
 
@@ -59,7 +60,12 @@ def pdf_nota(detalle: DetalleNota, empresa: DatosEmpresa) -> bytes:
     ]
     subtotal = r.subtotal_15 + r.subtotal_5 + r.subtotal_0 + r.subtotal_objeto + r.subtotal_exento
     documento = Documento(
-        emisor=Emisor(nombre=empresa.nombre, ruc=empresa.ruc, direccion_matriz=empresa.direccion),
+        emisor=Emisor(
+            nombre=empresa.nombre,
+            ruc=empresa.ruc,
+            direccion_matriz=empresa.direccion,
+            logo=logo_o_predeterminado(empresa.logo),
+        ),
         caja=Caja(
             titulo="NOTA DE VENTA",
             numero=r.numero_nota,

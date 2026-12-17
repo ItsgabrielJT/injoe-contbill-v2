@@ -87,8 +87,8 @@ class PagosRepositorio(Protocol):
 
     async def pagos_de_cuotas(self, tenant: ContextoTenant, cuota_ids: list[int]) -> list[dict]: ...
 
-    async def datos_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, str | None]:
-        """(nombre, ruc, direccion, ruta_logo)."""
+    async def datos_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, bytes | None]:
+        """(nombre, ruc, direccion, logo)."""
         ...
 
     async def nombre_usuario(self, usuario_id: int) -> str | None: ...

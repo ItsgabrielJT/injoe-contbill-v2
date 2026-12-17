@@ -7,7 +7,7 @@ from app.modules.cuentas_por_cobrar.application.views import CuotaFila, DatosExp
 from app.shared.application.paginacion import normalizar_busqueda
 from app.shared.infrastructure.exportacion.listado import FormatoListado, generar_listado
 from app.shared.infrastructure.exportacion.modelos import ColumnaExportacion, EncabezadoListado
-from app.shared.infrastructure.pdf.logo import obtener_logo
+from app.shared.infrastructure.pdf.logo import logo_o_predeterminado
 from app.shared.infrastructure.reloj import ahora
 
 TITULO = "CUENTAS POR COBRAR"
@@ -92,7 +92,7 @@ def generar_archivo(formato: FormatoListado, datos: DatosExportacion, filtros: F
         usuario=datos.usuario,
         filtros=texto_filtros(filtros),
         generado_en=ahora(),
-        logo=obtener_logo(datos.ruta_logo),
+        logo=logo_o_predeterminado(datos.logo),
     )
     totales = {
         "monto": datos.totales.cuota,

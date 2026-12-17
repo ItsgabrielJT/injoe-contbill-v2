@@ -1,34 +1,55 @@
+import io
 from pathlib import Path
 
+import pytest
+from PIL import Image
+
+from app.modules.configuracion.infrastructure.logo_storage import validar_y_normalizar_logo
 from app.shared.infrastructure.pdf import logo as modulo_logo
 
 
+def _png() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (20, 10), (41, 160, 245)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
 def test_logo_predeterminado_existe_y_es_imagen():
-    datos = modulo_logo.obtener_logo(None)
+    datos = modulo_logo.logo_o_predeterminado(None)
     assert datos is not None
     assert datos == Path(modulo_logo.LOGO_SISTEMA).read_bytes()
 
 
-def test_ruta_que_escapa_de_la_carpeta_no_se_lee():
-    base = modulo_logo.DIRECTORIO_PUBLICO
-    assert modulo_logo._ruta_dentro_de(base, "../../../../../../etc/passwd") is None
-    assert modulo_logo._ruta_dentro_de(base, "/etc/passwd") is None
+def test_none_y_vacio_devuelven_predeterminado():
+    predeterminado = modulo_logo.logo_o_predeterminado(None)
+    assert modulo_logo.logo_o_predeterminado(b"") == predeterminado
 
 
-def test_url_interna_o_no_http_cae_al_predeterminado():
-    predeterminado = modulo_logo.obtener_logo(None)
-    assert modulo_logo.obtener_logo("http://127.0.0.1/logo.png") == predeterminado
-    assert modulo_logo.obtener_logo("file:///etc/passwd") == predeterminado
+def test_logo_mayor_a_5_mb_devuelve_predeterminado():
+    grande = b"\x00" * (modulo_logo.MAX_BYTES_LOGO + 1)
+    assert modulo_logo.logo_o_predeterminado(grande) == modulo_logo.logo_o_predeterminado(None)
 
 
-def test_ruta_guardada_por_el_sistema_se_resuelve(tmp_path, monkeypatch):
-    """configuracion guarda ruta_logo como 'logos/<empresa>/logo.png', relativa a LOGO_STORAGE_DIR.parent."""
-    from app.core.config import settings
+def test_logo_de_empresa_devuelve_mismos_bytes():
+    contenido = _png()
+    assert modulo_logo.logo_o_predeterminado(contenido) == contenido
 
-    monkeypatch.setattr(settings, "LOGO_STORAGE_DIR", str(tmp_path / "logos"))
-    destino = tmp_path / "logos" / "7" / "logo.png"
-    destino.parent.mkdir(parents=True)
-    contenido = Path(modulo_logo.LOGO_SISTEMA).read_bytes()
-    destino.write_bytes(contenido)
-    assert modulo_logo.obtener_logo("logos/7/logo.png") == contenido
-    assert modulo_logo.obtener_logo("../logos/7/logo.png") == modulo_logo.obtener_logo(None)
+
+def test_logo_que_no_es_imagen_devuelve_predeterminado():
+    no_imagen = b"esto no es una imagen, es texto plano" * 10
+    assert modulo_logo.logo_o_predeterminado(no_imagen) == modulo_logo.logo_o_predeterminado(None)
+
+
+def test_png_grande_se_reduce_a_1024_px():
+    buffer = io.BytesIO()
+    Image.new("RGB", (3000, 3000), (10, 20, 30)).save(buffer, format="PNG")
+    normalizado = validar_y_normalizar_logo(buffer.getvalue(), "logo.png", "image/png")
+    with Image.open(io.BytesIO(normalizado)) as resultado:
+        assert max(resultado.size) <= 1024
+
+
+def test_tiff_disfrazado_de_png_se_rechaza():
+    buffer = io.BytesIO()
+    Image.new("RGB", (10, 10), (1, 2, 3)).save(buffer, format="TIFF")
+    with pytest.raises(ValueError):
+        validar_y_normalizar_logo(buffer.getvalue(), "logo.png", "image/png")

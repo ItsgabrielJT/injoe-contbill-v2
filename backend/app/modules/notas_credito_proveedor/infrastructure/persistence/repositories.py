@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import Date, String, case, cast, column, func, literal, or_, select, table, update
+from sqlalchemy import Date, LargeBinary, String, case, cast, column, func, literal, or_, select, table, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -53,7 +53,7 @@ _servicios = table("servicios", column("id"), column("empresa_id"), column("punt
 _bodegas = table("bodegas", column("id"), column("empresa_id"), column("punto_emision_id"), column("activo"),
                  column("nombre"))
 _usuarios = table("usuarios", column("id"), column("nombre_completo"))
-_empresas = table("empresas", column("id"), column("nombre"), column("ruc"), column("direccion"))
+_empresas = table("empresas", column("id"), column("nombre"), column("ruc"), column("direccion"), column("logo", LargeBinary))
 
 
 def _a_registro(modelo: NotaCreditoProveedorModel, con_detalle: bool = True) -> NotaCreditoRegistro:
@@ -605,10 +605,12 @@ class SqlAlchemyNcRepository:
     async def datos_empresa(self, tenant: ContextoTenant) -> DatosEmpresa:
         fila = (
             await self.session.execute(
-                select(_empresas.c.nombre, _empresas.c.ruc, _empresas.c.direccion).where(_empresas.c.id == tenant.empresa_id)
+                select(_empresas.c.nombre, _empresas.c.ruc, _empresas.c.direccion, _empresas.c.logo).where(
+                    _empresas.c.id == tenant.empresa_id
+                )
             )
         ).one()
-        return DatosEmpresa(nombre=fila[0], ruc=fila[1], direccion=fila[2] or "")
+        return DatosEmpresa(nombre=fila[0], ruc=fila[1], direccion=fila[2] or "", logo=fila[3])
 
     async def confirmar(self) -> None:
         await self.session.commit()

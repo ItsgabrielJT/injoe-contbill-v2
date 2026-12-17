@@ -67,14 +67,14 @@ class ExportarCuentasPorPagar:
         if total > MAX_FILAS_EXPORTACION:
             raise errores.ExportacionExcedeLimite(MAX_FILAS_EXPORTACION)
         totales = await self._repo.totales(tenant, normalizados, hoy)
-        empresa, ruc, ruta_logo = await self._repo.encabezado_empresa(tenant)
+        empresa, ruc, logo = await self._repo.encabezado_empresa(tenant)
         usuario = await self._repo.nombre_usuario(tenant.usuario_id)
         return DatosExportacion(
             filas=filas,
             totales=totales,
             empresa=empresa,
             ruc=ruc,
-            ruta_logo=ruta_logo,
+            logo=logo,
             usuario=usuario,
         )
 

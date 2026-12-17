@@ -581,10 +581,10 @@ class SqlAlchemyCobrosRepositorio:
         )
         return (await self._s.execute(consulta)).scalar_one() > 0
 
-    async def datos_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, str | None]:
+    async def datos_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, bytes | None]:
         fila = (
             await self._s.execute(
-                select(empresas_ref.c.nombre, empresas_ref.c.ruc, empresas_ref.c.direccion, empresas_ref.c.ruta_logo).where(
+                select(empresas_ref.c.nombre, empresas_ref.c.ruc, empresas_ref.c.direccion, empresas_ref.c.logo).where(
                     empresas_ref.c.id == tenant.empresa_id
                 )
             )

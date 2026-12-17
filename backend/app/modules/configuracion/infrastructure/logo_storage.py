@@ -1,24 +1,17 @@
 from __future__ import annotations
 
 import io
-import os
+import warnings
 from pathlib import Path
 
 from PIL import Image, UnidentifiedImageError
 
-from app.core.config import settings
-
 MAX_LOGO_BYTES = 5 * 1024 * 1024
+MAX_PIXELES_LOGO = 25_000_000
+LADO_MAXIMO_LOGO = (1024, 1024)
+FORMATOS_LOGO = ["PNG", "JPEG", "WEBP"]
 ALLOWED_LOGO_TYPES = {"image/png", "image/jpeg", "image/webp"}
 ALLOWED_LOGO_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
-
-
-def _empresa_dir(empresa_id: int) -> Path:
-    return settings.logo_storage_path / str(empresa_id)
-
-
-def ruta_logo_empresa(empresa_id: int) -> Path:
-    return _empresa_dir(empresa_id) / "logo.png"
 
 
 def validar_y_normalizar_logo(contenido: bytes, nombre: str | None, content_type: str | None) -> bytes:
@@ -33,32 +26,27 @@ def validar_y_normalizar_logo(contenido: bytes, nombre: str | None, content_type
         raise ValueError("El logo debe ser PNG, JPEG o WebP")
 
     try:
-        with Image.open(io.BytesIO(contenido)) as imagen:
-            imagen.verify()
-        with Image.open(io.BytesIO(contenido)) as imagen:
-            if imagen.width < 1 or imagen.height < 1:
-                raise ValueError("La imagen del logo no tiene dimensiones válidas")
-            if imagen.mode in {"RGBA", "LA"} or "transparency" in imagen.info:
-                normalizada = imagen.convert("RGBA")
-            else:
-                normalizada = imagen.convert("RGB")
-            salida = io.BytesIO()
-            normalizada.save(salida, format="PNG", optimize=True)
-            return salida.getvalue()
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(contenido), formats=FORMATOS_LOGO) as imagen:
+                imagen.verify()
+            with Image.open(io.BytesIO(contenido), formats=FORMATOS_LOGO) as imagen:
+                if imagen.width < 1 or imagen.height < 1:
+                    raise ValueError("La imagen del logo no tiene dimensiones válidas")
+                if imagen.width * imagen.height > MAX_PIXELES_LOGO:
+                    raise ValueError("El logo excede las dimensiones permitidas")
+                if imagen.mode in {"RGBA", "LA"} or "transparency" in imagen.info:
+                    normalizada = imagen.convert("RGBA")
+                else:
+                    normalizada = imagen.convert("RGB")
+        normalizada.thumbnail(LADO_MAXIMO_LOGO)
+        salida = io.BytesIO()
+        normalizada.save(salida, format="PNG", optimize=True)
+        resultado = salida.getvalue()
+        if len(resultado) > MAX_LOGO_BYTES:
+            raise ValueError("El logo no puede superar 5 MB")
+        return resultado
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+        raise ValueError("El logo excede las dimensiones permitidas") from exc
     except (UnidentifiedImageError, OSError) as exc:
         raise ValueError("El archivo no contiene una imagen válida") from exc
-
-
-def guardar_logo_local(empresa_id: int, contenido: bytes) -> Path:
-    destino = ruta_logo_empresa(empresa_id)
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    temporal = destino.with_suffix(".tmp")
-    temporal.write_bytes(contenido)
-    os.replace(temporal, destino)
-    return destino
-
-
-def eliminar_logo_local(empresa_id: int) -> None:
-    ruta = ruta_logo_empresa(empresa_id)
-    if ruta.is_file():
-        ruta.unlink()

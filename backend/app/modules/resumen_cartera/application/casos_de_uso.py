@@ -62,14 +62,14 @@ async def exportar_resumen(
     if total > MAX_FILAS_EXPORTACION:
         raise ExportacionExcedeLimite(MAX_FILAS_EXPORTACION)
     totales = await listado.totales(session, sub, filtros, incluye_retencion)
-    empresa, ruc, ruta_logo = await cxp.encabezado_empresa(session, tenant)
+    empresa, ruc, logo = await cxp.encabezado_empresa(session, tenant)
     usuario = await cxp.nombre_usuario(session, tenant.usuario_id)
     return DatosExportacionResumen(
         filas=filas,
         totales=totales,
         empresa=empresa,
         ruc=ruc,
-        ruta_logo=ruta_logo,
+        logo=logo,
         usuario=usuario,
     )
 
@@ -91,7 +91,7 @@ async def estado_cuenta(
     else:
         reunido = await fuente_estado.reunir_cliente(session, tenant, tercero_id)
     estado = calcular_estado(reunido.cuotas, reunido.abonos, corte, desde)
-    empresa, ruc, ruta_logo = await cxp.encabezado_empresa(session, tenant)
+    empresa, ruc, logo = await cxp.encabezado_empresa(session, tenant)
     usuario = await cxp.nombre_usuario(session, tenant.usuario_id)
     direccion = await cxp.direccion_empresa(session, tenant)
     return EstadoCuentaVista(
@@ -108,7 +108,7 @@ async def estado_cuenta(
         hasta=corte,
         empresa=empresa,
         ruc=ruc,
-        ruta_logo=ruta_logo,
+        logo=logo,
         usuario=usuario,
         generado_en=ahora(),
         direccion=direccion,

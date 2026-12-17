@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import undefer
 
 from app.modules.catalogos.public import sembrar_catalogos_punto
 from app.modules.configuracion.domain.entities import EmpresaConfig, PuntoEmisionConfig
@@ -26,6 +27,7 @@ def _empresa(modelo: EmpresaModel) -> EmpresaConfig:
         idioma=modelo.idioma,
         zona_horaria=modelo.zona_horaria,
         ruta_logo=modelo.ruta_logo,
+        logo=modelo.logo,
         es_agente_retencion=modelo.es_agente_retencion,
     )
 
@@ -53,11 +55,11 @@ class SqlAlchemyEmpresaConfigRepository:
         self.session = session
 
     async def obtener(self, empresa_id: int) -> EmpresaConfig | None:
-        modelo = await self.session.get(EmpresaModel, empresa_id)
+        modelo = await self.session.get(EmpresaModel, empresa_id, options=[undefer(EmpresaModel.logo)])
         return _empresa(modelo) if modelo else None
 
     async def actualizar(self, empresa: EmpresaConfig) -> EmpresaConfig:
-        modelo = await self.session.get(EmpresaModel, empresa.id)
+        modelo = await self.session.get(EmpresaModel, empresa.id, options=[undefer(EmpresaModel.logo)])
         if modelo is None:
             return empresa
         modelo.nombre = empresa.nombre
@@ -68,9 +70,15 @@ class SqlAlchemyEmpresaConfigRepository:
         modelo.sri_id = empresa.sri_id
         modelo.entorno_sri = empresa.entorno_sri
         modelo.ruta_logo = empresa.ruta_logo
+        modelo.logo = empresa.logo
         modelo.es_agente_retencion = empresa.es_agente_retencion
         await self.session.commit()
-        await self.session.refresh(modelo)
+        modelo = await self.session.get(
+            EmpresaModel,
+            empresa.id,
+            options=[undefer(EmpresaModel.logo)],
+            populate_existing=True,
+        )
         return _empresa(modelo)
 
 

@@ -561,10 +561,10 @@ class SqlAlchemyPagosRepositorio:
         )
         return [dict(f) for f in (await self._s.execute(consulta)).mappings().all()]
 
-    async def datos_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, str | None]:
+    async def datos_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, bytes | None]:
         fila = (
             await self._s.execute(
-                select(empresas_ref.c.nombre, empresas_ref.c.ruc, empresas_ref.c.direccion, empresas_ref.c.ruta_logo).where(
+                select(empresas_ref.c.nombre, empresas_ref.c.ruc, empresas_ref.c.direccion, empresas_ref.c.logo).where(
                     empresas_ref.c.id == tenant.empresa_id
                 )
             )

@@ -57,8 +57,8 @@ class CuentasPorCobrarRepositorio(Protocol):
         documento: tuple[str, int] | None = None,
     ) -> Pagina[FilaAuditoria]: ...
 
-    async def encabezado_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None]:
-        """(nombre, ruc, ruta_logo) de la empresa."""
+    async def encabezado_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, bytes | None]:
+        """(nombre, ruc, logo) de la empresa."""
         ...
 
     async def nombre_usuario(self, usuario_id: int) -> str | None: ...

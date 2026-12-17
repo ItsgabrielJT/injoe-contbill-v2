@@ -55,11 +55,11 @@ class EmpresaResponse(BaseModel):
     moneda: str
     idioma: str
     zona_horaria: str
-    ruta_logo: str | None = None
+    tiene_logo: bool = False
 
     @classmethod
     def from_domain(cls, empresa: EmpresaConfig) -> "EmpresaResponse":
-        return cls(**empresa.__dict__)
+        return cls(**empresa.__dict__, tiene_logo=bool(empresa.logo))
 
 
 class PuntoResponse(BaseModel):

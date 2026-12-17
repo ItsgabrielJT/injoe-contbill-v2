@@ -91,8 +91,8 @@ class CobrosRepositorio(Protocol):
 
     async def tiene_cobros_vigentes(self, tenant: ContextoTenant, cuota_ids: list[int]) -> bool: ...
 
-    async def datos_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, str | None]:
-        """(nombre, ruc, direccion, ruta_logo)."""
+    async def datos_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None, bytes | None]:
+        """(nombre, ruc, direccion, logo)."""
         ...
 
     async def nombre_usuario(self, usuario_id: int) -> str | None: ...

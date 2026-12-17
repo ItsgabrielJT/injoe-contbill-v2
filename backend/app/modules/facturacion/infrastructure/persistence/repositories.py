@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from sqlalchemy import Boolean, DateTime, Integer, String, column, delete, func, or_, select, table, update
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, undefer
 
 from app.modules.clientes.infrastructure.persistence.models import ClienteModel
 from app.modules.facturacion.application.dto import (
@@ -590,7 +590,7 @@ class SqlAlchemyFacturaRepository:
         ]
 
     async def obtener_empresa(self, empresa_id: int) -> EmpresaModel | None:
-        return await self.session.get(EmpresaModel, empresa_id)
+        return await self.session.get(EmpresaModel, empresa_id, options=[undefer(EmpresaModel.logo)])
 
     async def obtener_punto(self, punto_id: int) -> PuntoEmisionModel | None:
         return await self.session.get(PuntoEmisionModel, punto_id)

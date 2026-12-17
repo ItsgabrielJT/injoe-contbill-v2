@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -22,6 +22,7 @@ class EmpresaModel(Base):
     zona_horaria: Mapped[str] = mapped_column(String(50), default="America/Guayaquil", nullable=False)
     entorno_sri: Mapped[str] = mapped_column(String(1), default="1", nullable=False)
     ruta_logo: Mapped[str | None] = mapped_column(String(255))
+    logo: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
     es_agente_retencion: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     activa: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     verificada: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

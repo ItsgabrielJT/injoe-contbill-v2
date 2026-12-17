@@ -17,6 +17,7 @@ class EmpresaConfig:
     idioma: str
     zona_horaria: str
     ruta_logo: str | None = None
+    logo: bytes | None = None
     es_agente_retencion: bool = False
 
 

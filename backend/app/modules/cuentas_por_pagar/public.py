@@ -445,8 +445,8 @@ async def cuotas_vigentes_proveedor(session: AsyncSession, tenant: TenantLike, p
     return [CuotaVigente(**f) for f in filas]
 
 
-async def encabezado_empresa(session: AsyncSession, tenant: TenantLike) -> tuple[str, str | None, str | None]:
-    """(nombre, ruc, ruta_logo) de la empresa del tenant."""
+async def encabezado_empresa(session: AsyncSession, tenant: TenantLike) -> tuple[str, str | None, bytes | None]:
+    """(nombre, ruc, logo) de la empresa del tenant."""
     return await agregados.encabezado_empresa(session, tenant.empresa_id)
 
 

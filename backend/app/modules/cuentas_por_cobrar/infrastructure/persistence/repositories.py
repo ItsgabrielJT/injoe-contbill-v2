@@ -504,10 +504,10 @@ class SqlAlchemyCuentasPorCobrarRepositorio:
         ]
         return Pagina(elementos=elementos, total=total, pagina=pagina, tamanio=tamanio)
 
-    async def encabezado_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, str | None]:
+    async def encabezado_empresa(self, tenant: ContextoTenant) -> tuple[str, str | None, bytes | None]:
         fila = (
             await self._s.execute(
-                select(empresas_ref.c.nombre, empresas_ref.c.ruc, empresas_ref.c.ruta_logo).where(
+                select(empresas_ref.c.nombre, empresas_ref.c.ruc, empresas_ref.c.logo).where(
                     empresas_ref.c.id == tenant.empresa_id
                 )
             )

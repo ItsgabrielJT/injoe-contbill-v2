@@ -157,10 +157,10 @@ async def cuotas_vigentes_proveedor(
     ]
 
 
-async def encabezado_empresa(session: AsyncSession, empresa_id: int) -> tuple[str, str | None, str | None]:
+async def encabezado_empresa(session: AsyncSession, empresa_id: int) -> tuple[str, str | None, bytes | None]:
     fila = (
         await session.execute(
-            select(empresas_ref.c.nombre, empresas_ref.c.ruc, empresas_ref.c.ruta_logo).where(
+            select(empresas_ref.c.nombre, empresas_ref.c.ruc, empresas_ref.c.logo).where(
                 empresas_ref.c.id == empresa_id
             )
         )

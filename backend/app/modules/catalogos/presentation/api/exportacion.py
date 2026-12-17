@@ -6,9 +6,9 @@ from typing import Literal
 
 from app.modules.catalogos.application.dto import DatosExportacion, ListarCatalogoQuery
 from app.modules.catalogos.domain.entities import Catalogo, RegistroCatalogo
-from app.modules.configuracion.infrastructure.logo_storage import ruta_logo_empresa
 from app.shared.infrastructure.exportacion.listado import generar_listado
 from app.shared.infrastructure.exportacion.modelos import ColumnaExportacion, EncabezadoListado
+from app.shared.infrastructure.pdf.logo import logo_o_predeterminado
 
 FormatoExportacion = Literal["xlsx", "pdf"]
 MEDIA_TYPES = {
@@ -92,17 +92,11 @@ def _texto_filtros(query: ListarCatalogoQuery) -> str:
     return " · ".join(partes).upper() if partes else "SIN FILTROS"
 
 
-def _logo(empresa_id: int) -> bytes | None:
-    ruta = ruta_logo_empresa(empresa_id)
-    return ruta.read_bytes() if ruta.is_file() else None
-
-
 def generar_exportacion(
     catalogo: Catalogo,
     formato: FormatoExportacion,
     datos: DatosExportacion,
     query: ListarCatalogoQuery,
-    empresa_id: int,
 ) -> bytes:
     encabezado = EncabezadoListado(
         titulo=TITULOS[catalogo],
@@ -110,7 +104,7 @@ def generar_exportacion(
         ruc=datos.ruc,
         usuario=(datos.usuario or "").upper() or None,
         filtros=_texto_filtros(query),
-        logo=_logo(empresa_id),
+        logo=logo_o_predeterminado(datos.logo),
     )
     filas = [_fila(registro) for registro in datos.registros]
     totales = None

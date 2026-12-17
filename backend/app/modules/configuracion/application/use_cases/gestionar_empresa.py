@@ -1,14 +1,9 @@
 from app.modules.configuracion.application.dto import ActualizarEmpresaCommand, ActualizarSriIdCommand
-from app.core.config import settings
 from app.modules.configuracion.application.ports.repositorios import EmpresaConfigRepository
 from app.modules.configuracion.domain.entities import EmpresaConfig
 from app.modules.configuracion.domain.exceptions import DatosEmpresaInvalidos, EmpresaNoEncontrada
 from app.modules.configuracion.domain.ambiente import codigo_ambiente
-from app.modules.configuracion.infrastructure.logo_storage import (
-    eliminar_logo_local,
-    guardar_logo_local,
-    validar_y_normalizar_logo,
-)
+from app.modules.configuracion.infrastructure.logo_storage import validar_y_normalizar_logo
 
 
 class ObtenerEmpresaUseCase:
@@ -73,15 +68,9 @@ class SubirLogoUseCase:
             normalizado = validar_y_normalizar_logo(contenido, nombre, content_type)
         except ValueError as exc:
             raise DatosEmpresaInvalidos(str(exc)) from exc
-        ruta = guardar_logo_local(empresa_id, normalizado)
-        empresa.ruta_logo = str(ruta.relative_to(settings.logo_storage_path.parent))
-        try:
-            actualizada = await self.repository.actualizar(empresa)
-        except Exception:
-            if ruta.is_file():
-                ruta.unlink()
-            raise
-        return actualizada
+        empresa.logo = normalizado
+        empresa.ruta_logo = None
+        return await self.repository.actualizar(empresa)
 
 
 class EliminarLogoUseCase:
@@ -92,10 +81,9 @@ class EliminarLogoUseCase:
         empresa = await self.repository.obtener(empresa_id)
         if empresa is None:
             raise EmpresaNoEncontrada()
+        empresa.logo = None
         empresa.ruta_logo = None
-        actualizada = await self.repository.actualizar(empresa)
-        eliminar_logo_local(empresa_id)
-        return actualizada
+        return await self.repository.actualizar(empresa)
 
 
 class ActualizarAgenteRetencionUseCase:

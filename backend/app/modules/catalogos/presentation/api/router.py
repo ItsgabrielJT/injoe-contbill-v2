@@ -122,7 +122,7 @@ def crear_router_catalogo(
             search=search, activo=activo, orden=sort, condiciones=condiciones_desde_query(filters)
         )
         datos = await use_case.execute(catalogo, query, tenant)
-        contenido = generar_exportacion(catalogo, formato, datos, query, tenant.empresa_id)
+        contenido = generar_exportacion(catalogo, formato, datos, query)
         return Response(
             content=contenido,
             media_type=MEDIA_TYPES[formato],

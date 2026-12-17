@@ -222,5 +222,5 @@ class DatosExportacion:
     totales: TotalesCuotas
     empresa: str
     ruc: str | None
-    ruta_logo: str | None
+    logo: bytes | None
     usuario: str | None
