@@ -93,6 +93,34 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontFamily: {
+        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
+        heading: ["var(--font-jakarta)", "var(--font-inter)", "system-ui", "sans-serif"],
+      },
+      keyframes: {
+        "modal-in": {
+          from: { opacity: "0", transform: "scale(0.98)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        "modal-out": {
+          from: { opacity: "1", transform: "scale(1)" },
+          to: { opacity: "0", transform: "scale(0.98)" },
+        },
+        "backdrop-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        "backdrop-out": {
+          from: { opacity: "1" },
+          to: { opacity: "0" },
+        },
+      },
+      animation: {
+        "modal-in": "modal-in 180ms ease-out",
+        "modal-out": "modal-out 180ms ease-out forwards",
+        "backdrop-in": "backdrop-in 180ms ease-out",
+        "backdrop-out": "backdrop-out 180ms ease-out forwards",
+      },
     },
   },
   plugins: [],
