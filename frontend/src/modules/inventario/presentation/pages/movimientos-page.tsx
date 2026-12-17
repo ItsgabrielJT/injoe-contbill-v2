@@ -43,26 +43,27 @@ import { Input } from "@/shared/components/ui/input";
 import { ApiError } from "@/shared/infrastructure/http/http-error";
 import { cargarLogoEmpresa } from "@/shared/lib/logo-empresa";
 import { formatearNumero } from "@/shared/lib/formato";
+import { aFormatoOracion } from "@/shared/lib/formato";
 
 type Periodo = "mes" | "trimestre" | "semestre" | "anio" | "rango";
 
 const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
-  { key: "codigo", label: "LOTE", type: "text" },
+  { key: "codigo", label: "Lote", type: "text" },
   {
     key: "tipo",
-    label: "TIPO",
+    label: "Tipo",
     type: "enum",
-    options: TIPOS_MOVIMIENTO.map((item) => ({ value: item.value, label: item.label.toUpperCase() })),
+    options: TIPOS_MOVIMIENTO.map((item) => ({ value: item.value, label: aFormatoOracion(item.label) })),
   },
-  { key: "bodega", label: "BODEGA", type: "text" },
-  { key: "origen_tipo", label: "ORIGEN", type: "text" },
-  { key: "origen_numero", label: "NÚMERO DE ORIGEN", type: "text" },
-  { key: "origen_fecha", label: "FECHA DE ORIGEN", type: "date" },
-  { key: "tercero_nombre", label: "CLIENTE / PROVEEDOR", type: "text" },
-  { key: "tercero_identificacion", label: "IDENTIFICACIÓN DEL TERCERO", type: "text" },
-  { key: "usuario_nombre", label: "USUARIO", type: "text" },
-  { key: "motivo", label: "MOTIVO", type: "text" },
-  { key: "creado_en", label: "CREADO EN", type: "date" },
+  { key: "bodega", label: "Bodega", type: "text" },
+  { key: "origen_tipo", label: "Origen", type: "text" },
+  { key: "origen_numero", label: "Número de origen", type: "text" },
+  { key: "origen_fecha", label: "Fecha de origen", type: "date" },
+  { key: "tercero_nombre", label: "Cliente / proveedor", type: "text" },
+  { key: "tercero_identificacion", label: "Identificación del tercero", type: "text" },
+  { key: "usuario_nombre", label: "Usuario", type: "text" },
+  { key: "motivo", label: "Motivo", type: "text" },
+  { key: "creado_en", label: "Creado en", type: "date" },
 ];
 
 /** Campo de la columna MUI -> campo de la lista blanca del backend (orden del servidor). */
@@ -377,7 +378,7 @@ export function MovimientosPage() {
         onRemove={(index) => setCondiciones((actual) => actual.filter((_, i) => i !== index))}
       />
       {totalesMov && (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border border-border bg-muted/40 px-4 py-2 text-sm font-semibold uppercase">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border border-border bg-muted/40 px-4 py-2 text-sm font-semibold">
           <span>TOTAL INGRESOS: {formatearNumero(totalesMov.ingresos)}</span>
           <span>TOTAL SALIDAS: {formatearNumero(totalesMov.salidas)}</span>
         </div>
@@ -430,7 +431,7 @@ export function MovimientosPage() {
                 {detalle.observacion && <div className="col-span-2"><dt className="text-muted-foreground">Observación</dt><dd>{detalle.observacion}</dd></div>}
                 {detalle.comprobante && (
                   <div>
-                    <dt className="text-muted-foreground">COMPROBANTE</dt>
+                    <dt className="text-muted-foreground">Comprobante</dt>
                     <dd>
                       {enlaceComprobante(detalle) ? (
                         <Link href={enlaceComprobante(detalle) ?? "#"} className="doc-link">{detalle.comprobante}</Link>
@@ -440,11 +441,11 @@ export function MovimientosPage() {
                     </dd>
                   </div>
                 )}
-                {detalle.terceroNombre && <div><dt className="text-muted-foreground">CLIENTE / PROVEEDOR</dt><dd>{detalle.terceroNombre}</dd></div>}
-                {detalle.usuarioNombre && <div><dt className="text-muted-foreground">USUARIO</dt><dd>{detalle.usuarioNombre}</dd></div>}
-                {detalle.motivo && <div className="col-span-2"><dt className="text-muted-foreground">MOTIVO</dt><dd>{detalle.motivo}</dd></div>}
+                {detalle.terceroNombre && <div><dt className="text-muted-foreground">Cliente / proveedor</dt><dd>{detalle.terceroNombre}</dd></div>}
+                {detalle.usuarioNombre && <div><dt className="text-muted-foreground">Usuario</dt><dd>{detalle.usuarioNombre}</dd></div>}
+                {detalle.motivo && <div className="col-span-2"><dt className="text-muted-foreground">Motivo</dt><dd>{detalle.motivo}</dd></div>}
                 {detalle.movimientoReversadoId != null && (
-                  <div className="col-span-2"><dt className="text-muted-foreground">MOVIMIENTO REVERSADO</dt><dd>#{detalle.movimientoReversadoId}</dd></div>
+                  <div className="col-span-2"><dt className="text-muted-foreground">Movimiento reversado</dt><dd>#{detalle.movimientoReversadoId}</dd></div>
                 )}
               </dl>
               <table className="w-full text-sm">

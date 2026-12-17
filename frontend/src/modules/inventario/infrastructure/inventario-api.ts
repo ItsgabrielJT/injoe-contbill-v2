@@ -305,6 +305,9 @@ export async function eliminarBodega(token: string, id: number): Promise<void> {
   await httpClient<void>(`/bodegas/${id}`, { method: "DELETE", token });
 }
 
+/** Export de productos (Excel / PDF). Los filtros y `columns` viajan como query params. */
+export const PRODUCTOS_EXPORTAR_ENDPOINT = "/productos/exportar";
+
 export interface TotalesProductosLista {
   /** Totales de todo lo filtrado (no de la página), como texto con dos decimales. */
   stock_total: string;
