@@ -2,21 +2,24 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
+from app.modules.acceso.presentation.api.dependencies import get_payload_autenticado
 from app.modules.servicios.application.dto import ContextoTenant
 from app.modules.servicios.application.use_cases.actualizar_servicio import ActualizarServicioUseCase
 from app.modules.servicios.application.use_cases.crear_servicio import CrearServicioUseCase
 from app.modules.servicios.application.use_cases.eliminar_servicio import EliminarServicioUseCase
-from app.modules.servicios.application.use_cases.listar_servicios import ListarServiciosUseCase
+from app.modules.servicios.application.use_cases.listar_servicios import ExportarServiciosUseCase, ListarServiciosUseCase
 from app.modules.servicios.application.use_cases.obtener_servicio import ObtenerServicioUseCase
 from app.modules.servicios.domain.entities import CategoriaServicio
 from app.modules.servicios.presentation.api.dependencies import (
     get_actualizar_servicio_use_case,
     get_crear_servicio_use_case,
     get_eliminar_servicio_use_case,
+    get_exportar_servicios_use_case,
     get_listar_servicios_use_case,
     get_obtener_servicio_use_case,
     get_tenant,
 )
+from app.modules.servicios.presentation.api.exportacion import COLUMNAS_SERVICIOS, resumen_filtros
 from app.modules.servicios.presentation.api.schemas import (
     ServicioCreateRequest,
     ServicioDataResponse,
@@ -26,6 +29,8 @@ from app.modules.servicios.presentation.api.schemas import (
     listar_servicios_query,
 )
 
+from app.shared.application.exportacion import LIMITE_FILAS_EXPORTACION
+from app.shared.infrastructure.exportacion.respuesta import FormatoExportacionListado, respuesta_listado
 from app.shared.infrastructure.filtros.dependencias import parametro_filtros
 from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
@@ -53,6 +58,32 @@ async def listar_servicios(
         page=page,
         size=size,
         pages=pages,
+    )
+
+
+@servicios_router.get("/exportar", response_model=None)
+async def exportar_servicios(
+    tenant: Annotated[ContextoTenant, Depends(get_tenant)],
+    payload: Annotated[dict, Depends(get_payload_autenticado)],
+    use_case: Annotated[ExportarServiciosUseCase, Depends(get_exportar_servicios_use_case)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
+    formato: FormatoExportacionListado = Query("xlsx", alias="format"),
+    columns: str | None = Query(None, max_length=500),
+    search: str | None = Query(None),
+    categoria: CategoriaServicio | None = Query(None),
+    activo: bool | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
+) -> Response:
+    query = listar_servicios_query(1, LIMITE_FILAS_EXPORTACION, search, categoria, activo, condiciones, sort)
+    datos = await use_case.execute(query, tenant, int(payload["sub"]))
+    return respuesta_listado(
+        titulo="SERVICIOS",
+        nombre_archivo="servicios",
+        formato=formato,
+        datos=datos,
+        disponibles=COLUMNAS_SERVICIOS,
+        columnas=columns,
+        filtros=resumen_filtros(search, categoria, activo, condiciones),
     )
 
 

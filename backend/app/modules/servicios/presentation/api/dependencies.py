@@ -9,7 +9,7 @@ from app.modules.servicios.application.dto import ContextoTenant
 from app.modules.servicios.application.use_cases.actualizar_servicio import ActualizarServicioUseCase
 from app.modules.servicios.application.use_cases.crear_servicio import CrearServicioUseCase
 from app.modules.servicios.application.use_cases.eliminar_servicio import EliminarServicioUseCase
-from app.modules.servicios.application.use_cases.listar_servicios import ListarServiciosUseCase
+from app.modules.servicios.application.use_cases.listar_servicios import ExportarServiciosUseCase, ListarServiciosUseCase
 from app.modules.servicios.application.use_cases.obtener_servicio import ObtenerServicioUseCase
 from app.modules.servicios.infrastructure.persistence.repositories import SqlAlchemyServicioRepository
 from app.shared.domain.exceptions import SesionSinContexto
@@ -51,6 +51,12 @@ async def get_listar_servicios_use_case(
     repository: Annotated[SqlAlchemyServicioRepository, Depends(get_servicio_repository)],
 ) -> ListarServiciosUseCase:
     return ListarServiciosUseCase(repository)
+
+
+async def get_exportar_servicios_use_case(
+    repository: Annotated[SqlAlchemyServicioRepository, Depends(get_servicio_repository)],
+) -> ExportarServiciosUseCase:
+    return ExportarServiciosUseCase(repository)
 
 
 async def get_eliminar_servicio_use_case(
