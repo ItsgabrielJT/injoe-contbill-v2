@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<autorizacion>
+  <estado>AUTORIZADO</estado>
+  <numeroAutorizacion>1512202601179001112200110010010000001231234567810</numeroAutorizacion>
+  <fechaAutorizacion>2026-12-15T10:30:00-05:00</fechaAutorizacion>
+  <ambiente>PRUEBAS</ambiente>
+  <comprobante><![CDATA[<?xml version="1.0" encoding="UTF-8"?>
+<factura id="comprobante" version="1.1.0">
+  <infoTributaria>
+    <ambiente>1</ambiente>
+    <tipoEmision>1</tipoEmision>
+    <razonSocial>ACME SOCIEDAD ANONIMA</razonSocial>
+    <nombreComercial>ACME</nombreComercial>
+    <ruc>1790011122001</ruc>
+    <claveAcceso>1512202601179001112200110010010000001231234567810</claveAcceso>
+    <codDoc>01</codDoc>
+    <estab>001</estab>
+    <ptoEmi>001</ptoEmi>
+    <secuencial>000000123</secuencial>
+    <dirMatriz>AV. AMAZONAS 123 Y COLON, QUITO</dirMatriz>
+  </infoTributaria>
+  <infoFactura>
+    <fechaEmision>15/12/2026</fechaEmision>
+    <dirEstablecimiento>AV. AMAZONAS 123 Y COLON, QUITO</dirEstablecimiento>
+    <obligadoContabilidad>SI</obligadoContabilidad>
+    <tipoIdentificacionComprador>04</tipoIdentificacionComprador>
+    <razonSocialComprador>INJOE DEV</razonSocialComprador>
+    <identificacionComprador>1790012345001</identificacionComprador>
+    <direccionComprador>GUAYAQUIL</direccionComprador>
+    <totalSinImpuestos>68.00</totalSinImpuestos>
+    <totalDescuento>2.00</totalDescuento>
+    <totalConImpuestos>
+      <totalImpuesto>
+        <codigo>2</codigo>
+        <codigoPorcentaje>4</codigoPorcentaje>
+        <descuentoAdicional>0.00</descuentoAdicional>
+        <baseImponible>18.00</baseImponible>
+        <tarifa>15</tarifa>
+        <valor>2.70</valor>
+      </totalImpuesto>
+      <totalImpuesto>
+        <codigo>2</codigo>
+        <codigoPorcentaje>0</codigoPorcentaje>
+        <descuentoAdicional>0.00</descuentoAdicional>
+        <baseImponible>50.00</baseImponible>
+        <tarifa>0</tarifa>
+        <valor>0.00</valor>
+      </totalImpuesto>
+    </totalConImpuestos>
+    <propina>0.00</propina>
+    <importeTotal>70.70</importeTotal>
+    <moneda>DOLAR</moneda>
+  </infoFactura>
+  <detalles>
+    <detalle>
+      <codigoPrincipal>P-001</codigoPrincipal>
+      <descripcion>PRODUCTO IMPORTADO UNO</descripcion>
+      <cantidad>2.000000</cantidad>
+      <precioUnitario>10.000000</precioUnitario>
+      <descuento>2.00</descuento>
+      <precioTotalSinImpuesto>18.00</precioTotalSinImpuesto>
+      <impuestos>
+        <impuesto>
+          <codigo>2</codigo>
+          <codigoPorcentaje>4</codigoPorcentaje>
+          <tarifa>15</tarifa>
+          <baseImponible>18.00</baseImponible>
+          <valor>2.70</valor>
+        </impuesto>
+      </impuestos>
+    </detalle>
+    <detalle>
+      <codigoPrincipal>SRV-1</codigoPrincipal>
+      <descripcion>SERVICIO TRANSPORTE</descripcion>
+      <cantidad>1.000000</cantidad>
+      <precioUnitario>50.000000</precioUnitario>
+      <descuento>0.00</descuento>
+      <precioTotalSinImpuesto>50.00</precioTotalSinImpuesto>
+      <impuestos>
+        <impuesto>
+          <codigo>2</codigo>
+          <codigoPorcentaje>0</codigoPorcentaje>
+          <tarifa>0</tarifa>
+          <baseImponible>50.00</baseImponible>
+          <valor>0.00</valor>
+        </impuesto>
+      </impuestos>
+    </detalle>
+  </detalles>
+</factura>]]></comprobante>
+</autorizacion>
