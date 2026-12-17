@@ -1,5 +1,10 @@
 export type TipoCliente = "PERSONA_NATURAL" | "PERSONA_JURIDICA";
 
+export const ETIQUETA_TIPO_CLIENTE: Record<TipoCliente, string> = {
+  PERSONA_NATURAL: "Persona natural",
+  PERSONA_JURIDICA: "Persona jurídica",
+};
+
 export interface Cliente {
   id: number;
   empresaId: number;
@@ -24,6 +29,7 @@ export interface Cliente {
   notas: string | null;
   activo: boolean;
   correoPrincipal: string | null;
+  creadoEn: string | null;
 }
 
 export interface ClienteInput {

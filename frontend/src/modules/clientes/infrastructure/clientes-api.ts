@@ -25,6 +25,7 @@ interface ClienteApiDto {
   notas: string | null;
   activo: boolean;
   correo_principal: string | null;
+  creado_en: string | null;
 }
 
 interface ListaApi<T> {
@@ -39,6 +40,9 @@ interface DataApi<T> {
   data: T;
   message: string;
 }
+
+const RUTA = "/clientes";
+export const CLIENTES_EXPORTAR_ENDPOINT = `${RUTA}/exportar`;
 
 export interface ListaClientes {
   data: Cliente[];
@@ -73,6 +77,7 @@ function mapCliente(dto: ClienteApiDto): Cliente {
     notas: dto.notas,
     activo: dto.activo,
     correoPrincipal: dto.correo_principal,
+    creadoEn: dto.creado_en,
   };
 }
 
