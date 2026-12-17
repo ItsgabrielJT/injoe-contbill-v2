@@ -50,6 +50,10 @@ export interface CatalogoPanelProps<T extends RegistroCatalogo, I> {
   nombreRegistro: (registro: T) => string;
   formulario: (props: FormularioCatalogoProps<T, I>) => ReactNode;
   tamanoModal?: AppModalSize;
+  /** Registros protegidos (p. ej. del sistema): solo admiten EDITAR, sin activar/desactivar ni eliminar. */
+  protegido?: (registro: T) => boolean;
+  /** Aviso que se muestra en el drawer de un registro protegido. */
+  avisoProtegido?: string;
 }
 
 function mensajeError(error: unknown, respaldo: string): string {
@@ -73,6 +77,8 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
   nombreRegistro,
   formulario,
   tamanoModal = "md",
+  protegido,
+  avisoProtegido,
 }: CatalogoPanelProps<T, I>) {
   const { sesion } = useSesionContext();
   const token = sesion?.accessToken ?? "";
@@ -189,18 +195,19 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
     header: "ACCIONES",
     enableSorting: false,
     meta: { label: "ACCIONES", hideable: false, exportable: false },
-    cell: ({ row }) => (
-      <div onClick={(event) => event.stopPropagation()}>
-        <RowActions
-          actions={[
-            {
-              label: "Editar",
-              icon: PencilIcon,
-              onClick: () => {
-                setIdSeleccionado(row.original.id);
-                setModo("editar");
-              },
-            },
+    cell: ({ row }) => {
+      const editar = {
+        label: "Editar",
+        icon: PencilIcon,
+        onClick: () => {
+          setIdSeleccionado(row.original.id);
+          setModo("editar");
+        },
+      };
+      const acciones = protegido?.(row.original)
+        ? [editar]
+        : [
+            editar,
             {
               label: row.original.activo ? "Desactivar" : "Activar",
               icon: PowerIcon,
@@ -209,16 +216,19 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
             {
               label: "Eliminar",
               icon: Trash2Icon,
-              tone: "danger",
+              tone: "danger" as const,
               onClick: () => {
                 setIdSeleccionado(row.original.id);
                 setConfirmarAbierto(true);
               },
             },
-          ]}
-        />
-      </div>
-    ),
+          ];
+      return (
+        <div onClick={(event) => event.stopPropagation()}>
+          <RowActions actions={acciones} />
+        </div>
+      );
+    },
   };
 
   const columnasListado = conAcciones ? [...columnas, columnaAcciones] : columnas;
@@ -289,6 +299,8 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
         error={detalle.isError ? mensajeError(detalle.error, "No se pudo cargar el registro") : null}
         campos={campos}
         cambiandoEstado={cambiarEstado.isPending}
+        protegido={registro && protegido ? protegido(registro) : false}
+        avisoProtegido={avisoProtegido}
         onEditar={() => {
           setDrawerAbierto(false);
           setModo("editar");

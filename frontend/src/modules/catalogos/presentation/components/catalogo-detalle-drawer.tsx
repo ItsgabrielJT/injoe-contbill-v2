@@ -24,6 +24,9 @@ interface Props<T extends RegistroCatalogo> {
   error: string | null;
   campos: (registro: T) => CampoDetalle[];
   cambiandoEstado: boolean;
+  /** Registro protegido: solo EDITAR en el footer. */
+  protegido?: boolean;
+  avisoProtegido?: string;
   onEditar: () => void;
   onCambiarEstado: () => void;
   onEliminar: () => void;
@@ -40,6 +43,8 @@ export function CatalogoDetalleDrawer<T extends RegistroCatalogo>({
   error,
   campos,
   cambiandoEstado,
+  protegido = false,
+  avisoProtegido,
   onEditar,
   onCambiarEstado,
   onEliminar,
@@ -59,12 +64,16 @@ export function CatalogoDetalleDrawer<T extends RegistroCatalogo>({
             <AppButton variant="outline" leftIcon={<PencilIcon className="h-4 w-4" />} onClick={onEditar}>
               Editar
             </AppButton>
-            <AppButton variant="secondary" loading={cambiandoEstado} onClick={onCambiarEstado}>
-              {registro.activo ? "Desactivar" : "Activar"}
-            </AppButton>
-            <AppButton variant="danger" leftIcon={<Trash2Icon className="h-4 w-4" />} onClick={onEliminar}>
-              Eliminar
-            </AppButton>
+            {protegido ? null : (
+              <>
+                <AppButton variant="secondary" loading={cambiandoEstado} onClick={onCambiarEstado}>
+                  {registro.activo ? "Desactivar" : "Activar"}
+                </AppButton>
+                <AppButton variant="danger" leftIcon={<Trash2Icon className="h-4 w-4" />} onClick={onEliminar}>
+                  Eliminar
+                </AppButton>
+              </>
+            )}
           </div>
         ) : undefined
       }
@@ -77,6 +86,7 @@ export function CatalogoDetalleDrawer<T extends RegistroCatalogo>({
       ) : null}
       {!cargando && registro ? (
         <div className="flex flex-col gap-5">
+          {protegido && avisoProtegido ? <p className="text-xs text-muted-foreground">{avisoProtegido}</p> : null}
           <div>
             <StatusBadge active={registro.activo} />
           </div>

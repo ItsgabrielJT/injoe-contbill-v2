@@ -5,6 +5,9 @@ import type {
   BancoInput,
   CuentaBancaria,
   CuentaBancariaInput,
+  FormaPago,
+  FormaPagoInput,
+  FormaPagoSriOpcion,
   GrupoProveedor,
   GrupoProveedorInput,
   PaginaCatalogo,
@@ -73,6 +76,25 @@ interface TipoRetencionDto extends RegistroDto {
   codigo_sri: string;
   porcentaje: number | string;
   nombre: string;
+}
+
+interface FormaPagoDto extends RegistroDto {
+  codigo: string;
+  nombre: string;
+  descripcion: string | null;
+  forma_pago_sri_id: number | null;
+  forma_pago_sri_codigo: string | null;
+  forma_pago_sri_nombre: string | null;
+  aplica_venta: boolean;
+  aplica_compra: boolean;
+  es_sistema: boolean;
+}
+
+interface FormaPagoSriDto {
+  id: number;
+  codigo: string;
+  nombre: string;
+  activo: boolean;
 }
 
 interface AgenteRetencionDto {
@@ -264,6 +286,36 @@ export const tiposRetencionApi = crearRecurso<TipoRetencionDto, TipoRetencion, T
     nombre: input.nombre,
   }),
 );
+
+export const formasPagoApi = crearRecurso<FormaPagoDto, FormaPago, FormaPagoInput>(
+  "/catalogos/formas-pago",
+  (dto) => ({
+    ...auditoriaDesde(dto),
+    codigo: dto.codigo,
+    nombre: dto.nombre,
+    descripcion: dto.descripcion,
+    formaPagoSriId: dto.forma_pago_sri_id,
+    formaPagoSriCodigo: dto.forma_pago_sri_codigo,
+    formaPagoSriNombre: dto.forma_pago_sri_nombre,
+    aplicaVenta: dto.aplica_venta,
+    aplicaCompra: dto.aplica_compra,
+    esSistema: dto.es_sistema,
+  }),
+  (input) => ({
+    codigo: input.codigo,
+    nombre: input.nombre,
+    descripcion: input.descripcion,
+    forma_pago_sri_id: input.formaPagoSriId,
+    aplica_venta: input.aplicaVenta,
+    aplica_compra: input.aplicaCompra,
+  }),
+);
+
+/** Opciones SRI de formas de pago (catálogo fijo del sistema, solo activas). */
+export async function listarFormasPagoSri(token: string): Promise<FormaPagoSriOpcion[]> {
+  const respuesta = await httpClient<{ data: FormaPagoSriDto[] }>("/formas-pago-sri/", { token });
+  return respuesta.data.filter((item) => item.activo).map((item) => ({ id: item.id, codigo: item.codigo, nombre: item.nombre }));
+}
 
 /** Interruptor EMPRESA AGENTE DE RETENCIÓN (configuración de la empresa). */
 export async function obtenerAgenteRetencion(token: string): Promise<boolean> {

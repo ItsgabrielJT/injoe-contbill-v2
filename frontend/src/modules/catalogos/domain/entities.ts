@@ -93,6 +93,34 @@ export interface TipoRetencionInput {
   nombre: string;
 }
 
+export interface FormaPago extends RegistroCatalogo {
+  codigo: string;
+  nombre: string;
+  descripcion: string | null;
+  formaPagoSriId: number | null;
+  formaPagoSriCodigo: string | null;
+  formaPagoSriNombre: string | null;
+  aplicaVenta: boolean;
+  aplicaCompra: boolean;
+  esSistema: boolean;
+}
+
+export interface FormaPagoInput {
+  codigo: string;
+  nombre: string;
+  descripcion: string | null;
+  formaPagoSriId: number;
+  aplicaVenta: boolean;
+  aplicaCompra: boolean;
+}
+
+/** Opción del catálogo SRI de formas de pago (solo lectura). */
+export interface FormaPagoSriOpcion {
+  id: number;
+  codigo: string;
+  nombre: string;
+}
+
 export interface ParametrosListaCatalogo {
   page: number;
   size: number;

@@ -73,6 +73,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/cobros", label: "Cobros", icon: Coins, section: "Cartera y tesorería" },
   { href: "/configuracion", label: "Configuración", icon: Settings, section: "Administración" },
   { href: "/tipos-credito", label: "Tipos de crédito", icon: CreditCard, section: "Administración" },
+  { href: "/formas-pago", label: "Formas de pago", icon: Wallet, section: "Administración" },
   { href: "/cuentas-bancarias", label: "Cuentas bancarias", icon: Landmark, section: "Administración" },
   { href: "/tipos-retencion", label: "Tipos de retención", icon: Percent, section: "Administración" },
 ];
