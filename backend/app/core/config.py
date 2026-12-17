@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     SRI_SIGN_SECRET_KEY: str = "admin123"
     SRI_ENVIRONMENT: str = "1"
     SRI_RETRY_INTERVAL_SECONDS: int = 60
+    SRI_AUTHORIZATION_URL: str = "https://cel.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline"
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
     SMTP_USER: str = ""

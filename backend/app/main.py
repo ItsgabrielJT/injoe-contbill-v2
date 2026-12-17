@@ -49,6 +49,11 @@ from app.modules.compras.domain.exceptions import (
     XmlInvalido,
 )
 from app.modules.compras.presentation.api.router import router as compras_router
+from app.modules.comprobantes_recibidos.infrastructure.job_runner import detener_jobs, reanudar_jobs
+from app.modules.comprobantes_recibidos.infrastructure.persistence import models as comprobantes_recibidos_models  # noqa: F401
+from app.modules.comprobantes_recibidos.presentation.api.errors import registrar_errores as registrar_errores_comprobantes
+from app.modules.comprobantes_recibidos.presentation.api.router import router as comprobantes_recibidos_router
+from app.modules.comprobantes_recibidos.presentation.api.limite_body import LimiteBodyComprobantes
 from app.modules.configuracion.presentation.api.router import configuracion_router, empresa_router, puntos_router
 from app.modules.facturacion.domain.exceptions import (
     BodegaRequerida,
@@ -237,7 +242,9 @@ from app.shared.domain.exceptions import (
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     iniciar_scheduler()
+    await reanudar_jobs()
     yield
+    await detener_jobs()
     detener_scheduler()
 
 
@@ -416,6 +423,9 @@ async def manejar_error_dominio(_request: Request, exc: ErrorDeDominio) -> JSONR
     )
 
 
+app.add_middleware(LimiteBodyComprobantes)
+registrar_errores_comprobantes(app)
+
 app.include_router(auth_router, prefix=settings.API_V1_STR)
 app.include_router(clientes_router, prefix=settings.API_V1_STR)
 app.include_router(servicios_router, prefix=settings.API_V1_STR)
@@ -448,6 +458,7 @@ app.include_router(cobros_router, prefix=settings.API_V1_STR)
 app.include_router(notas_venta_compra_router, prefix=settings.API_V1_STR)
 app.include_router(notas_credito_proveedor_router, prefix=settings.API_V1_STR)
 app.include_router(resumen_cartera_router, prefix=settings.API_V1_STR)
+app.include_router(comprobantes_recibidos_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/salud")
