@@ -14,6 +14,8 @@ export interface Proveedor {
   correoFiscal: string | null;
   notas: string | null;
   activo: boolean;
+  grupoProveedorId: number | null;
+  grupoProveedorNombre: string | null;
 }
 
 export interface PrecioProveedor {
@@ -40,4 +42,5 @@ export interface ProveedorInput {
   correo_fiscal?: string | null;
   notas?: string | null;
   activo?: boolean;
+  grupo_proveedor_id?: number | null;
 }

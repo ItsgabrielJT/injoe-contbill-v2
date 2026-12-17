@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from app.modules.proveedores.domain.entities import TipoPersona
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ class CrearProveedorCommand:
     correo_fiscal: str | None = None
     notas: str | None = None
     activo: bool = True
+    grupo_proveedor_id: int | None = None
 
 
 @dataclass(frozen=True)
@@ -41,6 +43,8 @@ class ActualizarProveedorCommand:
     correo_fiscal: str | None = None
     notas: str | None = None
     activo: bool | None = None
+    grupo_proveedor_id: int | None = None
+    cambiar_grupo: bool = False
 
 
 @dataclass(frozen=True)
@@ -49,6 +53,8 @@ class ListarProveedoresQuery:
     size: int = 10
     search: str | None = None
     activo: bool | None = None
+    condiciones: tuple[CondicionFiltro, ...] = ()
+    orden: str | None = None
 
 
 @dataclass(frozen=True)

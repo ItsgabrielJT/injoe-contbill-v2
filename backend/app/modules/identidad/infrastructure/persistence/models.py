@@ -22,6 +22,7 @@ class EmpresaModel(Base):
     zona_horaria: Mapped[str] = mapped_column(String(50), default="America/Guayaquil", nullable=False)
     entorno_sri: Mapped[str] = mapped_column(String(1), default="1", nullable=False)
     ruta_logo: Mapped[str | None] = mapped_column(String(255))
+    es_agente_retencion: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     activa: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     verificada: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     plan_suscripcion: Mapped[str] = mapped_column(String(50), default="basic", nullable=False)

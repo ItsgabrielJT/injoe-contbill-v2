@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, X } from "lucide-react";
 import { z } from "zod";
 import type { Proveedor, TipoPersona } from "@/modules/proveedores/domain/entities";
 import { Portal } from "@/shared/components/portal";
+import { SimpleSelect, type SimpleSelectOption } from "@/shared/components/simple-select";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
@@ -25,6 +26,7 @@ const schema = z.object({
   correo_fiscal: z.string(),
   notas: z.string(),
   activo: z.boolean(),
+  grupo_proveedor_id: z.number().nullable(),
 });
 
 export type ProveedorFormValues = z.infer<typeof schema>;
@@ -33,11 +35,12 @@ interface Props {
   abierto: boolean;
   cargando?: boolean;
   proveedor?: Proveedor | null;
+  grupos: SimpleSelectOption<number>[];
   onClose: () => void;
   onSubmit: (values: ProveedorFormValues) => Promise<void>;
 }
 
-export function ProveedorFormDrawer({ abierto, cargando, proveedor, onClose, onSubmit }: Props) {
+export function ProveedorFormDrawer({ abierto, cargando, proveedor, grupos, onClose, onSubmit }: Props) {
   const form = useForm<ProveedorFormValues>({
     resolver: zodResolver(schema),
     defaultValues: valores(proveedor),
@@ -82,6 +85,22 @@ export function ProveedorFormDrawer({ abierto, cargando, proveedor, onClose, onS
               </Campo>
               <Campo label="Razón social">
                 <Input {...form.register("razon_social")} />
+              </Campo>
+              <Campo label="GRUPO DE PROVEEDOR">
+                <Controller
+                  control={form.control}
+                  name="grupo_proveedor_id"
+                  render={({ field }) => (
+                    <SimpleSelect
+                      id="proveedor-grupo"
+                      options={grupos}
+                      value={field.value}
+                      onChange={(valor) => field.onChange(valor)}
+                      placeholder="SIN GRUPO"
+                      clearable
+                    />
+                  )}
+                />
               </Campo>
               <Campo label="Teléfono">
                 <Input {...form.register("telefono")} />
@@ -146,5 +165,6 @@ function valores(proveedor?: Proveedor | null): ProveedorFormValues {
     correo_fiscal: proveedor?.correoFiscal ?? "",
     notas: proveedor?.notas ?? "",
     activo: proveedor?.activo ?? true,
+    grupo_proveedor_id: proveedor?.grupoProveedorId ?? null,
   };
 }

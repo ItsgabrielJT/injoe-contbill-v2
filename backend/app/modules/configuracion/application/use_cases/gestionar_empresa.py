@@ -96,3 +96,15 @@ class EliminarLogoUseCase:
         actualizada = await self.repository.actualizar(empresa)
         eliminar_logo_local(empresa_id)
         return actualizada
+
+
+class ActualizarAgenteRetencionUseCase:
+    def __init__(self, repository: EmpresaConfigRepository) -> None:
+        self.repository = repository
+
+    async def execute(self, es_agente_retencion: bool, empresa_id: int) -> EmpresaConfig:
+        empresa = await self.repository.obtener(empresa_id)
+        if empresa is None:
+            raise EmpresaNoEncontrada()
+        empresa.es_agente_retencion = bool(es_agente_retencion)
+        return await self.repository.actualizar(empresa)

@@ -28,6 +28,8 @@ interface ProveedorDto {
   correo_fiscal: string | null;
   notas: string | null;
   activo: boolean;
+  grupo_proveedor_id?: number | null;
+  grupo_proveedor_nombre?: string | null;
 }
 
 interface PrecioDto {
@@ -64,6 +66,8 @@ function mapProveedor(dto: ProveedorDto): Proveedor {
     correoFiscal: dto.correo_fiscal,
     notas: dto.notas,
     activo: dto.activo,
+    grupoProveedorId: dto.grupo_proveedor_id ?? null,
+    grupoProveedorNombre: dto.grupo_proveedor_nombre ?? null,
   };
 }
 
@@ -82,11 +86,13 @@ function mapPrecio(dto: PrecioDto): PrecioProveedor {
 
 export async function listarProveedores(
   token: string,
-  params: { page: number; size: number; search?: string; activo?: boolean },
+  params: { page: number; size: number; search?: string; activo?: boolean; filters?: string; sort?: string },
 ): Promise<ListaProveedores> {
   const query = new URLSearchParams({ page: String(params.page), size: String(params.size) });
   if (params.search) query.set("search", params.search);
   if (params.activo !== undefined) query.set("activo", String(params.activo));
+  if (params.filters) query.set("filters", params.filters);
+  if (params.sort) query.set("sort", params.sort);
   const respuesta = await httpClient<ListaApi<ProveedorDto>>(`/proveedores/?${query}`, { token });
   return {
     data: respuesta.data.map(mapProveedor),
@@ -104,6 +110,12 @@ export async function crearProveedor(token: string, body: ProveedorInput): Promi
 
 export async function actualizarProveedor(token: string, id: number, body: ProveedorInput): Promise<Proveedor> {
   const respuesta = await httpClient<DataApi<ProveedorDto>>(`/proveedores/${id}`, { method: "PUT", token, body });
+  return mapProveedor(respuesta.data);
+}
+
+export async function cambiarEstadoProveedor(token: string, id: number, activo: boolean): Promise<Proveedor> {
+  const accion = activo ? "activar" : "desactivar";
+  const respuesta = await httpClient<DataApi<ProveedorDto>>(`/proveedores/${id}/${accion}`, { method: "PATCH", token });
   return mapProveedor(respuesta.data);
 }
 

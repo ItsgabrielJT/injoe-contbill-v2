@@ -10,6 +10,7 @@ from app.modules.proveedores.application.dto import (
     UpsertPrecioCommand,
 )
 from app.modules.proveedores.domain.entities import PrecioProveedor, Proveedor, TipoPersona
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 
 class ProveedorCreateRequest(BaseModel):
@@ -25,6 +26,7 @@ class ProveedorCreateRequest(BaseModel):
     correo_fiscal: str | None = None
     notas: str | None = None
     activo: bool = True
+    grupo_proveedor_id: int | None = Field(None, ge=1)
 
     def to_command(self) -> CrearProveedorCommand:
         return CrearProveedorCommand(**self.model_dump())
@@ -43,9 +45,16 @@ class ProveedorUpdateRequest(BaseModel):
     correo_fiscal: str | None = None
     notas: str | None = None
     activo: bool | None = None
+    grupo_proveedor_id: int | None = Field(None, ge=1)
 
     def to_command(self, proveedor_id: int) -> ActualizarProveedorCommand:
-        return ActualizarProveedorCommand(proveedor_id=proveedor_id, **self.model_dump())
+        datos = self.model_dump(exclude={"grupo_proveedor_id"})
+        return ActualizarProveedorCommand(
+            proveedor_id=proveedor_id,
+            **datos,
+            grupo_proveedor_id=self.grupo_proveedor_id,
+            cambiar_grupo="grupo_proveedor_id" in self.model_fields_set,
+        )
 
 
 class ProveedorResponse(BaseModel):
@@ -66,6 +75,8 @@ class ProveedorResponse(BaseModel):
     activo: bool
     creado_en: datetime | None = None
     actualizado_en: datetime | None = None
+    grupo_proveedor_id: int | None = None
+    grupo_proveedor_nombre: str | None = None
 
     @classmethod
     def from_domain(cls, proveedor: Proveedor) -> "ProveedorResponse":
@@ -87,6 +98,8 @@ class ProveedorResponse(BaseModel):
             activo=proveedor.activo,
             creado_en=proveedor.creado_en,
             actualizado_en=proveedor.actualizado_en,
+            grupo_proveedor_id=proveedor.grupo_proveedor_id,
+            grupo_proveedor_nombre=proveedor.grupo_proveedor_nombre,
         )
 
 
@@ -155,5 +168,14 @@ class PrecioProveedorListResponse(BaseModel):
     message: str = "Precios de compra"
 
 
-def listar_proveedores_query(page: int, size: int, search: str | None, activo: bool | None) -> ListarProveedoresQuery:
-    return ListarProveedoresQuery(page=page, size=size, search=search, activo=activo)
+def listar_proveedores_query(
+    page: int,
+    size: int,
+    search: str | None,
+    activo: bool | None,
+    condiciones: list[CondicionFiltro] | None = None,
+    orden: str | None = None,
+) -> ListarProveedoresQuery:
+    return ListarProveedoresQuery(
+        page=page, size=size, search=search, activo=activo, condiciones=tuple(condiciones or ()), orden=orden
+    )

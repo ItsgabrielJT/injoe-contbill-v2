@@ -62,6 +62,7 @@ class GuardarPuntoUseCase:
         guardado = await self.repository.guardar(punto)
         if command.punto_id is None and guardado.id:
             await self.repository.sembrar_formas_pago(tenant.empresa_id, guardado.id)
+            await self.repository.sembrar_catalogos(guardado.id)
             await self.repository.asignar_usuario(tenant.usuario_id, guardado.id)
         return guardado
 

@@ -1,6 +1,11 @@
 from app.shared.domain.exceptions import ErrorDeDominio
 
 
+class FiltroAvanzadoInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str) -> None:
+        super().__init__(mensaje)
+
+
 class ProveedorNoEncontrado(ErrorDeDominio):
     def __init__(self, mensaje: str = "Proveedor no encontrado") -> None:
         super().__init__(mensaje)
@@ -43,4 +48,9 @@ class RelacionDuplicada(ErrorDeDominio):
 
 class RecursoEnUso(ErrorDeDominio):
     def __init__(self, mensaje: str = "No se puede eliminar porque tiene registros asociados") -> None:
+        super().__init__(mensaje)
+
+
+class GrupoProveedorInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str = "El grupo de proveedor no existe en este punto de emisión") -> None:
         super().__init__(mensaje)

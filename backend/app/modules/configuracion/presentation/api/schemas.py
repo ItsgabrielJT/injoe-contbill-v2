@@ -107,3 +107,16 @@ class PuntoDataResponse(BaseModel):
 class PuntoListResponse(BaseModel):
     data: list[PuntoResponse]
     message: str = "Puntos de emisión"
+
+
+class AgenteRetencionRequest(BaseModel):
+    es_agente_retencion: bool
+
+
+class AgenteRetencionData(BaseModel):
+    es_agente_retencion: bool
+
+
+class AgenteRetencionResponse(BaseModel):
+    data: AgenteRetencionData
+    message: str

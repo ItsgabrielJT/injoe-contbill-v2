@@ -6,6 +6,7 @@ from sqlalchemy.orm import selectinload
 
 from app.modules.proveedores.application.dto import ListarProveedoresQuery
 from app.modules.proveedores.domain.entities import PrecioProveedor, Proveedor
+from app.modules.proveedores.infrastructure.persistence.filtros import condiciones_sql, orden_sql
 from app.modules.proveedores.infrastructure.persistence.models import (
     ProductoProveedorModel,
     ProveedorModel,
@@ -32,6 +33,7 @@ def _proveedor(model: ProveedorModel) -> Proveedor:
         activo=model.activo,
         creado_en=model.creado_en,
         actualizado_en=model.actualizado_en,
+        grupo_proveedor_id=model.grupo_proveedor_id,
     )
 
 
@@ -108,13 +110,15 @@ class SqlAlchemyProveedorRepository:
             )
         if query.activo is not None:
             stmt = stmt.where(ProveedorModel.activo == query.activo)
+        if query.condiciones:
+            stmt = stmt.where(*condiciones_sql(query.condiciones))
         total = (await self.session.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()
-        stmt = stmt.order_by(func.lower(ProveedorModel.nombres), ProveedorModel.id)
+        stmt = stmt.order_by(*orden_sql(query.orden))
         stmt = stmt.offset((query.page - 1) * query.size).limit(query.size)
         models = list((await self.session.execute(stmt)).scalars().all())
         return [_proveedor(model) for model in models], total
 
-    async def guardar(self, proveedor: Proveedor) -> Proveedor:
+    async def guardar(self, proveedor: Proveedor, *, confirmar: bool = True) -> Proveedor:
         if proveedor.id is None:
             model = ProveedorModel(empresa_id=proveedor.empresa_id, punto_emision_id=proveedor.punto_emision_id)
             self.session.add(model)
@@ -133,7 +137,11 @@ class SqlAlchemyProveedorRepository:
         model.correo_fiscal = proveedor.correo_fiscal
         model.notas = proveedor.notas
         model.activo = proveedor.activo
-        await self.session.commit()
+        model.grupo_proveedor_id = proveedor.grupo_proveedor_id
+        if confirmar:
+            await self.session.commit()
+        else:
+            await self.session.flush()
         await self.session.refresh(model)
         return _proveedor(model)
 

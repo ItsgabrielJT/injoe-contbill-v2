@@ -4,9 +4,10 @@ from app.modules.proveedores.application.dto import (
     ListarProveedoresQuery,
     CrearProveedorCommand,
 )
-from app.modules.proveedores.application.ports.repositorios import ProveedorRepository
+from app.modules.proveedores.application.ports.repositorios import GrupoProveedorReader, ProveedorRepository
 from app.modules.proveedores.domain.entities import Proveedor, identificacion_valida, nombre_valido
 from app.modules.proveedores.domain.exceptions import (
+    GrupoProveedorInvalido,
     IdentificacionDuplicada,
     IdentificacionInvalida,
     IdentificacionRequerida,
@@ -16,9 +17,34 @@ from app.modules.proveedores.domain.exceptions import (
 )
 
 
+async def _validar_grupo(grupos: GrupoProveedorReader | None, grupo_id: int | None, tenant: ContextoTenant) -> None:
+    """Falla cerrado: si llega un grupo y no hay lector, o el grupo no es del tenant, se rechaza."""
+    if grupo_id is None:
+        return
+    if grupos is None:
+        raise GrupoProveedorInvalido()
+    nombres = await grupos.nombres_por_id([grupo_id], tenant.empresa_id, tenant.punto_emision_id)
+    if grupo_id not in nombres:
+        raise GrupoProveedorInvalido()
+
+
+async def _completar_nombres_grupo(
+    grupos: GrupoProveedorReader | None, proveedores: list[Proveedor], tenant: ContextoTenant
+) -> None:
+    if grupos is None:
+        return
+    ids = sorted({item.grupo_proveedor_id for item in proveedores if item.grupo_proveedor_id is not None})
+    if not ids:
+        return
+    nombres = await grupos.nombres_por_id(ids, tenant.empresa_id, tenant.punto_emision_id)
+    for item in proveedores:
+        item.grupo_proveedor_nombre = nombres.get(item.grupo_proveedor_id) if item.grupo_proveedor_id else None
+
+
 class CrearProveedorUseCase:
-    def __init__(self, repository: ProveedorRepository) -> None:
+    def __init__(self, repository: ProveedorRepository, grupos: GrupoProveedorReader | None = None) -> None:
         self.repository = repository
+        self.grupos = grupos
 
     async def execute(self, command: CrearProveedorCommand, tenant: ContextoTenant) -> Proveedor:
         identificacion = command.identificacion.strip()
@@ -34,7 +60,8 @@ class CrearProveedorUseCase:
         )
         if existente:
             raise IdentificacionDuplicada()
-        return await self.repository.guardar(
+        await _validar_grupo(self.grupos, command.grupo_proveedor_id, tenant)
+        guardado = await self.repository.guardar(
             Proveedor(
                 id=None,
                 empresa_id=tenant.empresa_id,
@@ -51,13 +78,17 @@ class CrearProveedorUseCase:
                 correo_fiscal=command.correo_fiscal.strip() if command.correo_fiscal else None,
                 notas=command.notas.strip() if command.notas else None,
                 activo=command.activo,
+                grupo_proveedor_id=command.grupo_proveedor_id,
             )
         )
+        await _completar_nombres_grupo(self.grupos, [guardado], tenant)
+        return guardado
 
 
 class ActualizarProveedorUseCase:
-    def __init__(self, repository: ProveedorRepository) -> None:
+    def __init__(self, repository: ProveedorRepository, grupos: GrupoProveedorReader | None = None) -> None:
         self.repository = repository
+        self.grupos = grupos
 
     async def execute(self, command: ActualizarProveedorCommand, tenant: ContextoTenant) -> Proveedor:
         proveedor = await self.repository.obtener_por_id(command.proveedor_id, tenant.empresa_id, tenant.punto_emision_id)
@@ -97,26 +128,36 @@ class ActualizarProveedorUseCase:
             proveedor.notas = command.notas.strip() or None
         if command.activo is not None:
             proveedor.activo = command.activo
-        return await self.repository.guardar(proveedor)
+        if command.cambiar_grupo:
+            await _validar_grupo(self.grupos, command.grupo_proveedor_id, tenant)
+            proveedor.grupo_proveedor_id = command.grupo_proveedor_id
+        guardado = await self.repository.guardar(proveedor)
+        await _completar_nombres_grupo(self.grupos, [guardado], tenant)
+        return guardado
 
 
 class ObtenerProveedorUseCase:
-    def __init__(self, repository: ProveedorRepository) -> None:
+    def __init__(self, repository: ProveedorRepository, grupos: GrupoProveedorReader | None = None) -> None:
         self.repository = repository
+        self.grupos = grupos
 
     async def execute(self, proveedor_id: int, tenant: ContextoTenant) -> Proveedor:
         proveedor = await self.repository.obtener_por_id(proveedor_id, tenant.empresa_id, tenant.punto_emision_id)
         if proveedor is None:
             raise ProveedorNoEncontrado()
+        await _completar_nombres_grupo(self.grupos, [proveedor], tenant)
         return proveedor
 
 
 class ListarProveedoresUseCase:
-    def __init__(self, repository: ProveedorRepository) -> None:
+    def __init__(self, repository: ProveedorRepository, grupos: GrupoProveedorReader | None = None) -> None:
         self.repository = repository
+        self.grupos = grupos
 
     async def execute(self, query: ListarProveedoresQuery, tenant: ContextoTenant) -> tuple[list[Proveedor], int]:
-        return await self.repository.listar(tenant.empresa_id, tenant.punto_emision_id, query)
+        proveedores, total = await self.repository.listar(tenant.empresa_id, tenant.punto_emision_id, query)
+        await _completar_nombres_grupo(self.grupos, proveedores, tenant)
+        return proveedores, total
 
 
 class EliminarProveedorUseCase:
@@ -133,12 +174,15 @@ class EliminarProveedorUseCase:
 
 
 class CambiarEstadoProveedorUseCase:
-    def __init__(self, repository: ProveedorRepository) -> None:
+    def __init__(self, repository: ProveedorRepository, grupos: GrupoProveedorReader | None = None) -> None:
         self.repository = repository
+        self.grupos = grupos
 
     async def execute(self, proveedor_id: int, activo: bool, tenant: ContextoTenant) -> Proveedor:
         proveedor = await self.repository.obtener_por_id(proveedor_id, tenant.empresa_id, tenant.punto_emision_id)
         if proveedor is None:
             raise ProveedorNoEncontrado()
         proveedor.activo = activo
-        return await self.repository.guardar(proveedor)
+        guardado = await self.repository.guardar(proveedor)
+        await _completar_nombres_grupo(self.grupos, [guardado], tenant)
+        return guardado

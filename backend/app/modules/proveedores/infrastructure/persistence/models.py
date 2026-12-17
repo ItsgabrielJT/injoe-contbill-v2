@@ -41,6 +41,7 @@ class ProveedorModel(Base):
     activo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     actualizado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), onupdate=func.now())
+    grupo_proveedor_id: Mapped[int | None] = mapped_column(ForeignKey("grupos_proveedor.id"), index=True, nullable=True)
 
 
 class ProductoProveedorModel(Base):

@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.catalogos.public import sembrar_catalogos_punto
 from app.modules.configuracion.domain.entities import EmpresaConfig, PuntoEmisionConfig
 from app.modules.identidad.infrastructure.persistence.models import (
     EmpresaModel,
@@ -25,6 +26,7 @@ def _empresa(modelo: EmpresaModel) -> EmpresaConfig:
         idioma=modelo.idioma,
         zona_horaria=modelo.zona_horaria,
         ruta_logo=modelo.ruta_logo,
+        es_agente_retencion=modelo.es_agente_retencion,
     )
 
 
@@ -66,6 +68,7 @@ class SqlAlchemyEmpresaConfigRepository:
         modelo.sri_id = empresa.sri_id
         modelo.entorno_sri = empresa.entorno_sri
         modelo.ruta_logo = empresa.ruta_logo
+        modelo.es_agente_retencion = empresa.es_agente_retencion
         await self.session.commit()
         await self.session.refresh(modelo)
         return _empresa(modelo)
@@ -133,6 +136,10 @@ class SqlAlchemyPuntoConfigRepository:
         await self.session.delete(modelo)
         await self.session.commit()
         return True
+
+    async def sembrar_catalogos(self, punto_emision_id: int) -> None:
+        await sembrar_catalogos_punto(self.session, punto_emision_id)
+        await self.session.commit()
 
     async def sembrar_formas_pago(self, empresa_id: int, punto_emision_id: int) -> None:
         plantillas = [

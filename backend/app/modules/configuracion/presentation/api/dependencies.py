@@ -7,6 +7,7 @@ from app.core.database import get_db_session
 from app.modules.acceso.presentation.api.dependencies import get_payload_autenticado
 from app.modules.configuracion.application.dto import ContextoTenant
 from app.modules.configuracion.application.use_cases.gestionar_empresa import (
+    ActualizarAgenteRetencionUseCase,
     ActualizarEmpresaUseCase,
     ActualizarSriIdUseCase,
     EliminarLogoUseCase,
@@ -52,6 +53,10 @@ async def get_actualizar_empresa(repo: Annotated[SqlAlchemyEmpresaConfigReposito
 
 async def get_actualizar_sri_id(repo: Annotated[SqlAlchemyEmpresaConfigRepository, Depends(get_empresa_repo)]) -> ActualizarSriIdUseCase:
     return ActualizarSriIdUseCase(repo)
+
+
+async def get_actualizar_agente_retencion(repo: Annotated[SqlAlchemyEmpresaConfigRepository, Depends(get_empresa_repo)]) -> ActualizarAgenteRetencionUseCase:
+    return ActualizarAgenteRetencionUseCase(repo)
 
 
 async def get_subir_logo(repo: Annotated[SqlAlchemyEmpresaConfigRepository, Depends(get_empresa_repo)]) -> SubirLogoUseCase:

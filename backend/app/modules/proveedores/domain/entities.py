@@ -37,6 +37,8 @@ class Proveedor:
     activo: bool = True
     creado_en: datetime | None = None
     actualizado_en: datetime | None = None
+    grupo_proveedor_id: int | None = None
+    grupo_proveedor_nombre: str | None = None
 
 
 @dataclass

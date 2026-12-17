@@ -21,6 +21,7 @@ from app.modules.proveedores.application.use_cases.proveedores import (
     ListarProveedoresUseCase,
     ObtenerProveedorUseCase,
 )
+from app.modules.proveedores.infrastructure.grupos_reader import SqlAlchemyGrupoProveedorReader
 from app.modules.proveedores.infrastructure.persistence.repositories import (
     SqlAlchemyPrecioProveedorRepository,
     SqlAlchemyProveedorRepository,
@@ -43,6 +44,12 @@ async def get_proveedor_repository(
     return SqlAlchemyProveedorRepository(session)
 
 
+async def get_grupo_reader(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> SqlAlchemyGrupoProveedorReader:
+    return SqlAlchemyGrupoProveedorReader(session)
+
+
 async def get_precio_repository(
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> SqlAlchemyPrecioProveedorRepository:
@@ -63,26 +70,30 @@ async def get_servicio_repository(
 
 async def get_crear_proveedor_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
+    grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
 ) -> CrearProveedorUseCase:
-    return CrearProveedorUseCase(repository)
+    return CrearProveedorUseCase(repository, grupos)
 
 
 async def get_actualizar_proveedor_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
+    grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
 ) -> ActualizarProveedorUseCase:
-    return ActualizarProveedorUseCase(repository)
+    return ActualizarProveedorUseCase(repository, grupos)
 
 
 async def get_obtener_proveedor_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
+    grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
 ) -> ObtenerProveedorUseCase:
-    return ObtenerProveedorUseCase(repository)
+    return ObtenerProveedorUseCase(repository, grupos)
 
 
 async def get_listar_proveedores_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
+    grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
 ) -> ListarProveedoresUseCase:
-    return ListarProveedoresUseCase(repository)
+    return ListarProveedoresUseCase(repository, grupos)
 
 
 async def get_eliminar_proveedor_use_case(
@@ -93,8 +104,9 @@ async def get_eliminar_proveedor_use_case(
 
 async def get_cambiar_estado_proveedor_use_case(
     repository: Annotated[SqlAlchemyProveedorRepository, Depends(get_proveedor_repository)],
+    grupos: Annotated[SqlAlchemyGrupoProveedorReader, Depends(get_grupo_reader)],
 ) -> CambiarEstadoProveedorUseCase:
-    return CambiarEstadoProveedorUseCase(repository)
+    return CambiarEstadoProveedorUseCase(repository, grupos)
 
 
 async def get_listar_precios_producto_use_case(

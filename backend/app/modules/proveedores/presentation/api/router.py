@@ -43,6 +43,9 @@ from app.modules.proveedores.presentation.api.schemas import (
     listar_proveedores_query,
 )
 
+from app.shared.infrastructure.filtros.dependencias import parametro_filtros
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
+
 proveedores_router = APIRouter(prefix="/proveedores", tags=["proveedores"])
 producto_precios_router = APIRouter(prefix="/productos", tags=["proveedores"])
 servicio_precios_router = APIRouter(prefix="/servicios", tags=["proveedores"])
@@ -52,12 +55,14 @@ servicio_precios_router = APIRouter(prefix="/servicios", tags=["proveedores"])
 async def listar_proveedores(
     tenant: Annotated[ContextoTenant, Depends(get_tenant)],
     use_case: Annotated[ListarProveedoresUseCase, Depends(get_listar_proveedores_use_case)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=200),
     search: str | None = Query(None),
     activo: bool | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
 ) -> ProveedorListResponse:
-    query = listar_proveedores_query(page, size, search, activo)
+    query = listar_proveedores_query(page, size, search, activo, condiciones, sort)
     proveedores, total = await use_case.execute(query, tenant)
     pages = (total + size - 1) // size if size else 1
     return ProveedorListResponse(

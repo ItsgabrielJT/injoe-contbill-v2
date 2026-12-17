@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 
 from app.modules.configuracion.application.dto import ActualizarSriIdCommand, ContextoTenant
 from app.modules.configuracion.application.use_cases.gestionar_empresa import (
+    ActualizarAgenteRetencionUseCase,
     ActualizarEmpresaUseCase,
     ActualizarSriIdUseCase,
     ObtenerEmpresaUseCase,
@@ -15,6 +16,7 @@ from app.modules.configuracion.application.use_cases.gestionar_puntos import (
     ListarPuntosUseCase,
 )
 from app.modules.configuracion.presentation.api.dependencies import (
+    get_actualizar_agente_retencion,
     get_actualizar_empresa,
     get_actualizar_sri_id,
     get_eliminar_punto,
@@ -26,6 +28,9 @@ from app.modules.configuracion.presentation.api.dependencies import (
     get_tenant,
 )
 from app.modules.configuracion.presentation.api.schemas import (
+    AgenteRetencionData,
+    AgenteRetencionRequest,
+    AgenteRetencionResponse,
     EmpresaDataResponse,
     EmpresaResponse,
     EmpresaUpdateRequest,
@@ -41,6 +46,32 @@ from app.modules.configuracion.domain.exceptions import EmpresaNoEncontrada
 
 empresa_router = APIRouter(prefix="/empresa", tags=["configuración"])
 puntos_router = APIRouter(prefix="/puntos-emision", tags=["configuración"])
+configuracion_router = APIRouter(prefix="/configuracion", tags=["configuración"])
+
+
+@configuracion_router.get("/agente-retencion", response_model=AgenteRetencionResponse)
+async def obtener_agente_retencion(
+    tenant: Annotated[ContextoTenant, Depends(get_tenant)],
+    use_case: Annotated[ObtenerEmpresaUseCase, Depends(get_obtener_empresa)],
+) -> AgenteRetencionResponse:
+    empresa = await use_case.execute(tenant.empresa_id)
+    return AgenteRetencionResponse(
+        data=AgenteRetencionData(es_agente_retencion=empresa.es_agente_retencion),
+        message="Configuración de agente de retención obtenida",
+    )
+
+
+@configuracion_router.put("/agente-retencion", response_model=AgenteRetencionResponse)
+async def actualizar_agente_retencion(
+    request: AgenteRetencionRequest,
+    tenant: Annotated[ContextoTenant, Depends(get_tenant)],
+    use_case: Annotated[ActualizarAgenteRetencionUseCase, Depends(get_actualizar_agente_retencion)],
+) -> AgenteRetencionResponse:
+    empresa = await use_case.execute(request.es_agente_retencion, tenant.empresa_id)
+    return AgenteRetencionResponse(
+        data=AgenteRetencionData(es_agente_retencion=empresa.es_agente_retencion),
+        message="Configuración de agente de retención guardada",
+    )
 
 
 @empresa_router.get("/", response_model=EmpresaDataResponse)
