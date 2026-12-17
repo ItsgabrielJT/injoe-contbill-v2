@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.servicios.application.dto import ListarServiciosQuery
 from app.modules.servicios.domain.entities import Servicio
+from app.modules.servicios.infrastructure.persistence.filtros import condiciones_sql, orden_sql
 from app.modules.servicios.infrastructure.persistence.models import ServicioModel
 
 
@@ -67,12 +68,7 @@ class SqlAlchemyServicioRepository:
         model = result.scalar_one_or_none()
         return _servicio_desde_modelo(model) if model else None
 
-    async def listar(
-        self,
-        empresa_id: int,
-        punto_emision_id: int,
-        query: ListarServiciosQuery,
-    ) -> tuple[list[Servicio], int]:
+    def _filtrado(self, empresa_id: int, punto_emision_id: int, query: ListarServiciosQuery):
         stmt = select(ServicioModel).where(*self._alcance(empresa_id, punto_emision_id))
         if query.search:
             termino = f"%{query.search.strip()}%"
@@ -87,9 +83,20 @@ class SqlAlchemyServicioRepository:
             stmt = stmt.where(ServicioModel.categoria == query.categoria)
         if query.activo is not None:
             stmt = stmt.where(ServicioModel.activo == query.activo)
+        if query.condiciones:
+            stmt = stmt.where(*condiciones_sql(query.condiciones))
+        return stmt
+
+    async def listar(
+        self,
+        empresa_id: int,
+        punto_emision_id: int,
+        query: ListarServiciosQuery,
+    ) -> tuple[list[Servicio], int]:
+        stmt = self._filtrado(empresa_id, punto_emision_id, query)
 
         total = (await self.session.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()
-        stmt = stmt.order_by(func.lower(ServicioModel.nombre), ServicioModel.id)
+        stmt = stmt.order_by(*orden_sql(query.orden))
         stmt = stmt.offset((query.page - 1) * query.size).limit(query.size)
         models = list((await self.session.execute(stmt)).scalars().all())
         return [_servicio_desde_modelo(model) for model in models], total

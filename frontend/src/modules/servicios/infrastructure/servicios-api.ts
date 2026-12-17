@@ -69,7 +69,7 @@ function mapServicio(dto: ServicioApiDto): Servicio {
 
 export async function listarServicios(
   token: string,
-  params: { page: number; size: number; search?: string; categoria?: CategoriaServicio; activo?: boolean },
+  params: { page: number; size: number; search?: string; categoria?: CategoriaServicio; activo?: boolean; filters?: string; sort?: string },
 ): Promise<ListaServicios> {
   const query = new URLSearchParams({
     page: String(params.page),
@@ -83,6 +83,12 @@ export async function listarServicios(
   }
   if (params.activo !== undefined) {
     query.set("activo", String(params.activo));
+  }
+  if (params.filters) {
+    query.set("filters", params.filters);
+  }
+  if (params.sort) {
+    query.set("sort", params.sort);
   }
   const dto = await httpClient<ListaApi<ServicioApiDto>>(`/servicios/?${query.toString()}`, { token });
   return {

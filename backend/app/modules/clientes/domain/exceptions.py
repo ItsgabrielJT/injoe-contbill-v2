@@ -21,6 +21,11 @@ class CorreoRequerido(ErrorDeDominio):
         super().__init__(mensaje)
 
 
+class FiltroAvanzadoInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str) -> None:
+        super().__init__(mensaje)
+
+
 class NombresRequeridos(ErrorDeDominio):
     def __init__(self, mensaje: str = "Los nombres son obligatorios") -> None:
         super().__init__(mensaje)

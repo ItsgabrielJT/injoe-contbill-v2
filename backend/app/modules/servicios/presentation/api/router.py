@@ -26,6 +26,9 @@ from app.modules.servicios.presentation.api.schemas import (
     listar_servicios_query,
 )
 
+from app.shared.infrastructure.filtros.dependencias import parametro_filtros
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
+
 servicios_router = APIRouter(prefix="/servicios", tags=["servicios"])
 
 
@@ -33,13 +36,15 @@ servicios_router = APIRouter(prefix="/servicios", tags=["servicios"])
 async def listar_servicios(
     tenant: Annotated[ContextoTenant, Depends(get_tenant)],
     use_case: Annotated[ListarServiciosUseCase, Depends(get_listar_servicios_use_case)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=1000),
     search: str | None = Query(None),
     categoria: CategoriaServicio | None = Query(None),
     activo: bool | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
 ) -> ServicioListResponse:
-    query = listar_servicios_query(page, size, search, categoria, activo)
+    query = listar_servicios_query(page, size, search, categoria, activo, condiciones, sort)
     servicios, total = await use_case.execute(query, tenant)
     pages = (total + size - 1) // size if size else 1
     return ServicioListResponse(

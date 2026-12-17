@@ -26,6 +26,9 @@ from app.modules.clientes.presentation.api.schemas import (
     listar_clientes_query,
 )
 
+from app.shared.infrastructure.filtros.dependencias import parametro_filtros
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
+
 clientes_router = APIRouter(prefix="/clientes", tags=["clientes"])
 
 
@@ -33,13 +36,15 @@ clientes_router = APIRouter(prefix="/clientes", tags=["clientes"])
 async def listar_clientes(
     tenant: Annotated[ContextoTenant, Depends(get_tenant)],
     use_case: Annotated[ListarClientesUseCase, Depends(get_listar_clientes_use_case)],
+    condiciones: Annotated[list[CondicionFiltro], Depends(parametro_filtros)],
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=1000),
     search: str | None = Query(None),
     tipo_cliente: TipoCliente | None = Query(None),
     activo: bool | None = Query(None),
+    sort: str | None = Query(None, max_length=64),
 ) -> ClienteListResponse:
-    query = listar_clientes_query(page, size, search, tipo_cliente, activo)
+    query = listar_clientes_query(page, size, search, tipo_cliente, activo, condiciones, sort)
     clientes, total = await use_case.execute(query, tenant)
     pages = (total + size - 1) // size if size else 1
     return ClienteListResponse(

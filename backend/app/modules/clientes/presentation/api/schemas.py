@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 from app.modules.clientes.application.dto import ActualizarClienteCommand, CrearClienteCommand, ListarClientesQuery
 from app.modules.clientes.domain.entities import Cliente, TipoCliente
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 
 class ClienteCreateRequest(BaseModel):
@@ -134,6 +135,8 @@ def listar_clientes_query(
     search: str | None,
     tipo_cliente: TipoCliente | None,
     activo: bool | None,
+    condiciones: list[CondicionFiltro] | None = None,
+    orden: str | None = None,
 ) -> ListarClientesQuery:
     return ListarClientesQuery(
         page=page,
@@ -141,4 +144,6 @@ def listar_clientes_query(
         search=search,
         tipo_cliente=tipo_cliente,
         activo=activo,
+        condiciones=tuple(condiciones or ()),
+        orden=orden,
     )

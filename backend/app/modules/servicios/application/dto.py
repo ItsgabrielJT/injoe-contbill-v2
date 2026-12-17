@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from app.modules.servicios.domain.entities import CategoriaServicio, TipoImpuesto
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 
 @dataclass(frozen=True)
@@ -44,3 +45,5 @@ class ListarServiciosQuery:
     search: str | None = None
     categoria: CategoriaServicio | None = None
     activo: bool | None = None
+    condiciones: tuple[CondicionFiltro, ...] = ()
+    orden: str | None = None

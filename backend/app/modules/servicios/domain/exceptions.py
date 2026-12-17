@@ -1,6 +1,11 @@
 from app.shared.domain.exceptions import ErrorDeDominio
 
 
+class FiltroAvanzadoInvalido(ErrorDeDominio):
+    def __init__(self, mensaje: str) -> None:
+        super().__init__(mensaje)
+
+
 class ServicioNoEncontrado(ErrorDeDominio):
     def __init__(self, mensaje: str = "Servicio no encontrado") -> None:
         super().__init__(mensaje)

@@ -78,7 +78,7 @@ function mapCliente(dto: ClienteApiDto): Cliente {
 
 export async function listarClientes(
   token: string,
-  params: { page: number; size: number; search?: string; activo?: boolean },
+  params: { page: number; size: number; search?: string; activo?: boolean; filters?: string; sort?: string },
 ): Promise<ListaClientes> {
   const query = new URLSearchParams({
     page: String(params.page),
@@ -89,6 +89,12 @@ export async function listarClientes(
   }
   if (params.activo !== undefined) {
     query.set("activo", String(params.activo));
+  }
+  if (params.filters) {
+    query.set("filters", params.filters);
+  }
+  if (params.sort) {
+    query.set("sort", params.sort);
   }
   const dto = await httpClient<ListaApi<ClienteApiDto>>(`/clientes/?${query.toString()}`, { token });
   return {

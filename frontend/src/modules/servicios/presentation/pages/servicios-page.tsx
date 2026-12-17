@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { GridColDef } from "@mui/x-data-grid";
+import type { GridColDef, GridSortModel } from "@mui/x-data-grid";
+import { ordenServidor } from "@/shared/lib/orden-servidor";
 import { Briefcase, Pencil, Plus, Search, Trash2, Truck } from "lucide-react";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
 import {
   CATEGORIAS_SERVICIO,
+  TIPOS_IMPUESTO,
   etiquetaCategoria,
   etiquetaImpuesto,
   type CategoriaServicio,
@@ -27,10 +29,68 @@ import { PreciosProveedorPanel } from "@/modules/proveedores";
 import { BuscadorMultiple } from "@/modules/inventario/presentation/components/buscador-select";
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { MuiDataTable } from "@/shared/components/MuiDataTable";
+import {
+  AdvancedFilterChips,
+  AdvancedFilterPopover,
+  serializeConditions,
+  type AdvancedFilterCondition,
+  type AdvancedFilterField,
+} from "@/shared/components/data-table/advanced-filter";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { ApiError } from "@/shared/infrastructure/http/http-error";
 import { listarTodasLasPaginas } from "@/shared/lib/listar-todas-las-paginas";
+
+const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
+  { key: "codigo", label: "CÓDIGO", type: "text" },
+  { key: "nombre", label: "NOMBRE", type: "text" },
+  { key: "descripcion", label: "DESCRIPCIÓN", type: "text" },
+  {
+    key: "categoria",
+    label: "CATEGORÍA",
+    type: "enum",
+    options: CATEGORIAS_SERVICIO.map((item) => ({ value: item.value, label: item.label.toUpperCase() })),
+  },
+  {
+    key: "tipo_impuesto",
+    label: "IMPUESTO",
+    type: "enum",
+    options: TIPOS_IMPUESTO.map((item) => ({ value: item.value, label: item.label.toUpperCase() })),
+  },
+  { key: "precio_venta", label: "PRECIO", type: "number" },
+  { key: "peso", label: "PESO", type: "number" },
+  {
+    key: "aplica_iva",
+    label: "APLICA IVA",
+    type: "enum",
+    options: [
+      { value: "SI", label: "SI", tone: "success" },
+      { value: "NO", label: "NO", tone: "neutral" },
+    ],
+  },
+  {
+    key: "activo",
+    label: "ACTIVO",
+    type: "enum",
+    options: [
+      { value: "SI", label: "SI", tone: "success" },
+      { value: "NO", label: "NO", tone: "neutral" },
+    ],
+  },
+  { key: "creado_en", label: "CREADO EN", type: "date" },
+  { key: "actualizado_en", label: "ACTUALIZADO EN", type: "date" },
+];
+
+/** Campo de la columna MUI -> campo de la lista blanca del backend (orden del servidor). */
+const MAPA_ORDEN: Record<string, string> = {
+  codigo: "codigo",
+  nombre: "nombre",
+  descripcion: "descripcion",
+  categoria: "categoria",
+  precioVenta: "precio_venta",
+  tipoImpuesto: "tipo_impuesto",
+  activo: "activo",
+};
 
 function aInput(values: ServicioFormValues): ServicioInput {
   return {
@@ -72,6 +132,10 @@ export function ServiciosPage() {
   const [tab, setTab] = useState<"servicios" | "proveedores">("servicios");
   const [catalogoCostos, setCatalogoCostos] = useState<Servicio[]>([]);
   const [idsCostos, setIdsCostos] = useState<number[]>([]);
+  const [condiciones, setCondiciones] = useState<AdvancedFilterCondition[]>([]);
+  const filtrosParam = useMemo(() => serializeConditions(condiciones), [condiciones]);
+  const [modeloOrden, setModeloOrden] = useState<GridSortModel>([]);
+  const ordenParam = useMemo(() => ordenServidor(modeloOrden, MAPA_ORDEN), [modeloOrden]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(search), 400);
@@ -91,6 +155,8 @@ export function ServiciosPage() {
         search: debounced || undefined,
         categoria: categoria === "all" ? undefined : (categoria as CategoriaServicio),
         activo: estado === "all" ? undefined : estado === "active",
+        filters: filtrosParam,
+        sort: ordenParam,
       });
       setServicios(respuesta.data);
       setTotal(respuesta.total);
@@ -99,7 +165,7 @@ export function ServiciosPage() {
     } finally {
       setCargando(false);
     }
-  }, [categoria, debounced, estado, page, pageSize, token]);
+  }, [categoria, debounced, estado, filtrosParam, ordenParam, page, pageSize, token]);
 
   useEffect(() => {
     void cargar();
@@ -107,7 +173,7 @@ export function ServiciosPage() {
 
   useEffect(() => {
     setPage(0);
-  }, [debounced, categoria, estado]);
+  }, [debounced, categoria, estado, filtrosParam]);
 
   useEffect(() => {
     if (tab !== "proveedores" || !token) return;
@@ -190,6 +256,9 @@ export function ServiciosPage() {
         headerName: "Estado",
         minWidth: 110,
         valueGetter: (value) => (value ? "Activo" : "Inactivo"),
+        renderCell: (params) => (
+          <span className={params.value === "Activo" ? "chip chip--success" : "chip chip--neutral"}>{params.value}</span>
+        ),
       },
       {
         field: "acciones",
@@ -291,7 +360,13 @@ export function ServiciosPage() {
             </option>
           ))}
         </select>
+        <AdvancedFilterPopover fields={CAMPOS_AVANZADOS} conditions={condiciones} onChange={setCondiciones} />
       </div>
+      <AdvancedFilterChips
+        fields={CAMPOS_AVANZADOS}
+        conditions={condiciones}
+        onRemove={(index) => setCondiciones((actual) => actual.filter((_, i) => i !== index))}
+      />
 
       <MuiDataTable
         rows={servicios}
@@ -306,6 +381,12 @@ export function ServiciosPage() {
         onPageSizeChange={setPageSize}
         storageKey="contbill.servicios.columnas"
         showToolbar
+        className="tabla-columnas-fijas"
+        sortModel={modeloOrden}
+        onSortModelChange={(model) => {
+          setModeloOrden(model);
+          setPage(0);
+        }}
         mobileHiddenFields={["descripcion", "categoria", "activo"]}
       />
         </>

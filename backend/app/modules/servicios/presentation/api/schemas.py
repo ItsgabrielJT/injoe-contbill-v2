@@ -9,6 +9,7 @@ from app.modules.servicios.application.dto import (
     ListarServiciosQuery,
 )
 from app.modules.servicios.domain.entities import CategoriaServicio, Servicio, TipoImpuesto
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 
 class ServicioCreateRequest(BaseModel):
@@ -104,6 +105,8 @@ def listar_servicios_query(
     search: str | None,
     categoria: CategoriaServicio | None,
     activo: bool | None,
+    condiciones: list[CondicionFiltro] | None = None,
+    orden: str | None = None,
 ) -> ListarServiciosQuery:
     return ListarServiciosQuery(
         page=page,
@@ -111,4 +114,7 @@ def listar_servicios_query(
         search=search,
         categoria=categoria,
         activo=activo,
+        condiciones=tuple(condiciones or ()),
+        orden=orden,
     )
+

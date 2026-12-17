@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from app.modules.clientes.domain.entities import TipoCliente
+from app.shared.infrastructure.filtros.esquemas import CondicionFiltro
 
 
 @dataclass(frozen=True)
@@ -64,3 +65,5 @@ class ListarClientesQuery:
     search: str | None = None
     tipo_cliente: TipoCliente | None = None
     activo: bool | None = None
+    condiciones: tuple[CondicionFiltro, ...] = ()
+    orden: str | None = None

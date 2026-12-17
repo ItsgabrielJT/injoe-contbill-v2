@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { GridColDef } from "@mui/x-data-grid";
+import type { GridColDef, GridSortModel } from "@mui/x-data-grid";
+import { ordenServidor } from "@/shared/lib/orden-servidor";
 import { Pencil, Plus, Search, Trash2, Users } from "lucide-react";
 import { useSesionContext } from "@/modules/acceso/presentation/state/sesion-context";
 import type { Cliente, ClienteInput } from "@/modules/clientes/domain/entities";
@@ -14,9 +15,55 @@ import {
 import { ClienteFormDrawer, type ClienteFormValues } from "@/modules/clientes/presentation/forms/cliente-form-drawer";
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { MuiDataTable } from "@/shared/components/MuiDataTable";
+import {
+  AdvancedFilterChips,
+  AdvancedFilterPopover,
+  serializeConditions,
+  type AdvancedFilterCondition,
+  type AdvancedFilterField,
+} from "@/shared/components/data-table/advanced-filter";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { ApiError } from "@/shared/infrastructure/http/http-error";
+
+const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
+  { key: "identificacion", label: "CÉDULA / RUC", type: "text" },
+  { key: "nombres", label: "NOMBRES", type: "text" },
+  { key: "razon_social", label: "RAZÓN SOCIAL", type: "text" },
+  {
+    key: "tipo_cliente",
+    label: "TIPO DE CLIENTE",
+    type: "enum",
+    options: [
+      { value: "PERSONA_NATURAL", label: "PERSONA NATURAL" },
+      { value: "PERSONA_JURIDICA", label: "PERSONA JURÍDICA" },
+    ],
+  },
+  { key: "provincia", label: "PROVINCIA", type: "text" },
+  { key: "canton", label: "CANTÓN", type: "text" },
+  { key: "parroquia", label: "PARROQUIA", type: "text" },
+  { key: "correos", label: "CORREOS", type: "text" },
+  {
+    key: "activo",
+    label: "ACTIVO",
+    type: "enum",
+    options: [
+      { value: "SI", label: "SI", tone: "success" },
+      { value: "NO", label: "NO", tone: "neutral" },
+    ],
+  },
+  { key: "creado_en", label: "CREADO EN", type: "date" },
+  { key: "actualizado_en", label: "ACTUALIZADO EN", type: "date" },
+];
+
+/** Campo de la columna MUI -> campo de la lista blanca del backend (orden del servidor). */
+const MAPA_ORDEN: Record<string, string> = {
+  identificacion: "identificacion",
+  nombres: "nombres",
+  correoPrincipal: "correos",
+  tipoCliente: "tipo_cliente",
+  activo: "activo",
+};
 
 function aInput(values: ClienteFormValues): ClienteInput {
   return {
@@ -59,6 +106,10 @@ export function ClientesPage() {
   const [clienteEdicion, setClienteEdicion] = useState<Cliente | null>(null);
   const [clienteAEliminar, setClienteAEliminar] = useState<Cliente | null>(null);
   const [eliminando, setEliminando] = useState(false);
+  const [condiciones, setCondiciones] = useState<AdvancedFilterCondition[]>([]);
+  const filtrosParam = useMemo(() => serializeConditions(condiciones), [condiciones]);
+  const [modeloOrden, setModeloOrden] = useState<GridSortModel>([]);
+  const ordenParam = useMemo(() => ordenServidor(modeloOrden, MAPA_ORDEN), [modeloOrden]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(search), 400);
@@ -76,6 +127,8 @@ export function ClientesPage() {
         page: page + 1,
         size: pageSize,
         search: debounced || undefined,
+        filters: filtrosParam,
+        sort: ordenParam,
       });
       setClientes(respuesta.data);
       setTotal(respuesta.total);
@@ -84,7 +137,7 @@ export function ClientesPage() {
     } finally {
       setCargando(false);
     }
-  }, [debounced, page, pageSize, token]);
+  }, [debounced, filtrosParam, ordenParam, page, pageSize, token]);
 
   useEffect(() => {
     void cargar();
@@ -92,7 +145,7 @@ export function ClientesPage() {
 
   useEffect(() => {
     setPage(0);
-  }, [debounced]);
+  }, [debounced, filtrosParam]);
 
   async function guardarCliente(values: ClienteFormValues) {
     setGuardando(true);
@@ -139,7 +192,7 @@ export function ClientesPage() {
       { field: "identificacion", headerName: "Cédula / RUC", flex: 1, minWidth: 120 },
       { field: "nombres", headerName: "Nombres", flex: 1.4, minWidth: 150 },
       { field: "correoPrincipal", headerName: "Correo", flex: 1.2, minWidth: 160 },
-      { field: "telefonos", headerName: "Teléfono", flex: 1, minWidth: 120, valueGetter: (_value, row) => row.telefonos?.[0] ?? "" },
+      { field: "telefonos", headerName: "Teléfono", flex: 1, minWidth: 120, sortable: false, valueGetter: (_value, row) => row.telefonos?.[0] ?? "" },
       {
         field: "tipoCliente",
         headerName: "Tipo",
@@ -151,6 +204,9 @@ export function ClientesPage() {
         headerName: "Estado",
         minWidth: 110,
         valueGetter: (value) => (value ? "Activo" : "Inactivo"),
+        renderCell: (params) => (
+          <span className={params.value === "Activo" ? "chip chip--success" : "chip chip--neutral"}>{params.value}</span>
+        ),
       },
       {
         field: "acciones",
@@ -200,15 +256,23 @@ export function ClientesPage() {
         </Button>
       </div>
 
-      <div className="relative w-full sm:max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar por nombres, correo o cédula"
-          className="pl-10 w-full"
-        />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Buscar por nombres, correo o cédula"
+            className="pl-10 w-full"
+          />
+        </div>
+        <AdvancedFilterPopover fields={CAMPOS_AVANZADOS} conditions={condiciones} onChange={setCondiciones} />
       </div>
+      <AdvancedFilterChips
+        fields={CAMPOS_AVANZADOS}
+        conditions={condiciones}
+        onRemove={(index) => setCondiciones((actual) => actual.filter((_, i) => i !== index))}
+      />
 
       {error && <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div>}
       {exito && <div className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">{exito}</div>}
@@ -226,6 +290,12 @@ export function ClientesPage() {
         onPageSizeChange={setPageSize}
         storageKey="contbill.clientes.columnas"
         showToolbar
+        className="tabla-columnas-fijas"
+        sortModel={modeloOrden}
+        onSortModelChange={(model) => {
+          setModeloOrden(model);
+          setPage(0);
+        }}
         mobileHiddenFields={["correoPrincipal", "telefonos", "tipoCliente", "activo"]}
       />
 

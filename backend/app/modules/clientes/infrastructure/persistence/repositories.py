@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.clientes.application.dto import ListarClientesQuery
 from app.modules.clientes.domain.entities import Cliente
+from app.modules.clientes.infrastructure.persistence.filtros import condiciones_sql, orden_sql
 from app.modules.clientes.infrastructure.persistence.models import ClienteModel
 
 
@@ -103,9 +104,11 @@ class SqlAlchemyClienteRepository:
             stmt = stmt.where(ClienteModel.tipo_cliente == query.tipo_cliente)
         if query.activo is not None:
             stmt = stmt.where(ClienteModel.activo == query.activo)
+        if query.condiciones:
+            stmt = stmt.where(*condiciones_sql(query.condiciones))
 
         total = (await self.session.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()
-        stmt = stmt.order_by(func.lower(ClienteModel.nombres), ClienteModel.id)
+        stmt = stmt.order_by(*orden_sql(query.orden))
         stmt = stmt.offset((query.page - 1) * query.size).limit(query.size)
         models = list((await self.session.execute(stmt)).scalars().all())
         return [_cliente_desde_modelo(model) for model in models], total
