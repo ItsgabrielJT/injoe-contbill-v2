@@ -143,11 +143,11 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
       { id, input },
       {
         onSuccess: () => {
-          toast.success(aMayusculas(id === null ? `${etiqueta} CREADO` : `${etiqueta} ACTUALIZADO`) ?? "");
+          toast.success(aMayusculas(id === null ? `${etiqueta} creado` : `${etiqueta} actualizado`) ?? "");
           setModo(null);
           void invalidar();
         },
-        onError: (error) => toast.error(mensajeError(error, "NO SE PUDO GUARDAR")),
+        onError: (error) => toast.error(mensajeError(error, "No se pudo guardar")),
       },
     );
   }
@@ -157,10 +157,10 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
       { id: objetivo.id, activo: !objetivo.activo },
       {
         onSuccess: (actualizado) => {
-          toast.success(aMayusculas(`${etiqueta} ${actualizado.activo ? "ACTIVADO" : "DESACTIVADO"}`) ?? "");
+          toast.success(aMayusculas(`${etiqueta} ${actualizado.activo ? "Activado" : "Desactivado"}`) ?? "");
           void invalidar();
         },
-        onError: (error) => toast.error(mensajeError(error, "NO SE PUDO CAMBIAR EL ESTADO")),
+        onError: (error) => toast.error(mensajeError(error, "No se pudo cambiar el estado")),
       },
     );
   }
@@ -170,7 +170,7 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
     const eliminado = idSeleccionado;
     eliminar.mutate(eliminado, {
       onSuccess: () => {
-        toast.success(aMayusculas(`${etiqueta} ELIMINADO`) ?? "");
+        toast.success(aMayusculas(`${etiqueta} eliminado`) ?? "");
         setConfirmarAbierto(false);
         setIdSeleccionado(null);
         // El registro ya no existe en el listado: se descarta su detalle en caché antes de refrescar.
@@ -178,7 +178,7 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
         void invalidar();
       },
       onError: (error) => {
-        toast.error(mensajeError(error, "NO SE PUDO ELIMINAR"));
+        toast.error(mensajeError(error, "No se pudo eliminar"));
         setConfirmarAbierto(false);
       },
     });
@@ -194,7 +194,7 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
         <RowActions
           actions={[
             {
-              label: "EDITAR",
+              label: "Editar",
               icon: PencilIcon,
               onClick: () => {
                 setIdSeleccionado(row.original.id);
@@ -202,12 +202,12 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
               },
             },
             {
-              label: row.original.activo ? "DESACTIVAR" : "ACTIVAR",
+              label: row.original.activo ? "Desactivar" : "Activar",
               icon: PowerIcon,
               onClick: () => manejarEstado(row.original),
             },
             {
-              label: "ELIMINAR",
+              label: "Eliminar",
               icon: Trash2Icon,
               tone: "danger",
               onClick: () => {
@@ -230,8 +230,8 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <Tabs value={vista} onValueChange={(valor) => setVista(valor === "auditoria" ? "auditoria" : "listado")} className="flex min-h-0 flex-1 flex-col gap-4">
         <TabsList>
-          <TabsTrigger value="listado">LISTADO</TabsTrigger>
-          <TabsTrigger value="auditoria">AUDITORÍA</TabsTrigger>
+          <TabsTrigger value="listado">Listado</TabsTrigger>
+          <TabsTrigger value="auditoria">Auditoría</TabsTrigger>
         </TabsList>
         <TabsContent value="listado" className="flex min-h-0 flex-1 flex-col pt-4">
           <DataTable<T>
@@ -244,8 +244,8 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
             exportConfig={{ endpoint: `${recurso.ruta}/exportar`, formatParam: "formato" }}
             getRowId={(row) => String(row.id)}
             uppercaseSearch
-            searchPlaceholder="BUSCAR"
-            emptyTitle="SIN REGISTROS"
+            searchPlaceholder="Buscar"
+            emptyTitle="Sin registros"
             onRowClick={(row) => {
               setIdSeleccionado(row.id);
               setDrawerAbierto(true);
@@ -273,8 +273,8 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
             fetcher={obtenerAuditoria}
             getRowId={(row) => String(row.id)}
             uppercaseSearch
-            searchPlaceholder="BUSCAR"
-            emptyTitle="SIN REGISTROS"
+            searchPlaceholder="Buscar"
+            emptyTitle="Sin registros"
           />
         </TabsContent>
       </Tabs>
@@ -286,7 +286,7 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
         descripcion={etiqueta}
         registro={registro}
         cargando={detalle.isPending && idSeleccionado !== null}
-        error={detalle.isError ? mensajeError(detalle.error, "NO SE PUDO CARGAR EL REGISTRO") : null}
+        error={detalle.isError ? mensajeError(detalle.error, "No se pudo cargar el registro") : null}
         campos={campos}
         cambiandoEstado={cambiarEstado.isPending}
         onEditar={() => {
@@ -305,7 +305,7 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
       <CatalogoFormModal
         abierto={modalAbierto}
         onCerrar={() => setModo(null)}
-        titulo={modo === "editar" ? `EDITAR ${etiqueta}` : `NUEVO ${etiqueta}`}
+        titulo={modo === "editar" ? `Editar ${etiqueta}` : `Nuevo ${etiqueta}`}
         formId={`formulario-${tableId}`}
         guardando={guardar.isPending}
         tamano={tamanoModal}
@@ -324,13 +324,13 @@ export function CatalogoPanel<T extends RegistroCatalogo, I>({
         onOpenChange={(siguiente) => {
           if (!siguiente) setConfirmarAbierto(false);
         }}
-        title={`ELIMINAR ${etiqueta}`}
+        title={`Eliminar ${etiqueta}`}
         description={aMayusculas(
           registro
-            ? `¿SEGURO QUE DESEA ELIMINAR ${nombreRegistro(registro)}? EL REGISTRO DEJARÁ DE LISTARSE.`
-            : "¿SEGURO QUE DESEA ELIMINAR EL REGISTRO? DEJARÁ DE LISTARSE.",
+            ? `¿seguro que desea eliminar ${nombreRegistro(registro)}? El registro dejará de listarse.`
+            : "¿seguro que desea eliminar el registro? dejará de listarse.",
         ) ?? ""}
-        confirmLabel="ELIMINAR"
+        confirmLabel="Eliminar"
         tone="danger"
         loading={eliminar.isPending}
         onConfirm={confirmarEliminar}

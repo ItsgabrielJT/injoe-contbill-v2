@@ -68,24 +68,24 @@ export function EditarCronogramaModal({ abierto, onCerrar, referencia, documento
       const cambio = cambioDe(cuota);
       if (cambio === null) continue;
       if (cambio.monto !== null && (!PATRON_MONTO.test(cambio.monto) || Number(cambio.monto) <= 0)) {
-        setError("EL MONTO DE CADA CUOTA DEBE SER MAYOR A CERO");
+        setError("El monto de cada cuota debe ser mayor a cero");
         return;
       }
       cambios.push(cambio);
     }
     if (cambios.length === 0) {
-      setError("NO HAY CAMBIOS QUE GUARDAR");
+      setError("No hay cambios que guardar");
       return;
     }
     if (!cuadra) {
-      setError("LA SUMA DE LAS CUOTAS DEBE IGUALAR EL TOTAL DEL DOCUMENTO");
+      setError("La suma de las cuotas debe igualar el total del documento");
       return;
     }
     try {
       for (const cambio of cambios) {
         await editar.mutateAsync(cambio);
       }
-      toast.success("CRONOGRAMA ACTUALIZADO");
+      toast.success("Cronograma actualizado");
       onCerrar();
     } catch (fallo) {
       setError(mensajeErrorCxc(fallo));
@@ -98,22 +98,22 @@ export function EditarCronogramaModal({ abierto, onCerrar, referencia, documento
       onOpenChange={(siguiente) => {
         if (!siguiente) onCerrar();
       }}
-      title={`EDITAR CRONOGRAMA ${documento.cabecera.numeroDocumento}`}
-      description={`CUOTAS: ${documento.cuotas.length} · TOTAL DEL DOCUMENTO: ${formatearDinero(documento.cabecera.total)}`}
+      title={`Editar cronograma ${documento.cabecera.numeroDocumento}`}
+      description={`Cuotas: ${documento.cuotas.length} · total del documento: ${formatearDinero(documento.cabecera.total)}`}
       size="lg"
       footer={
         <>
           <AppButton variant="outline" onClick={onCerrar} disabled={editar.isPending}>
-            CANCELAR
+            Cancelar
           </AppButton>
           <AppButton onClick={() => void guardar()} loading={editar.isPending}>
-            GUARDAR
+            Guardar
           </AppButton>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        {error ? <InfoPanel title="NO SE PUDO GUARDAR" tone="warning">{error}</InfoPanel> : null}
+        {error ? <InfoPanel title="No se pudo guardar" tone="warning">{error}</InfoPanel> : null}
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -135,7 +135,7 @@ export function EditarCronogramaModal({ abierto, onCerrar, referencia, documento
                     <td className="px-2 py-2">
                       <input
                         type="date"
-                        aria-label={`FECHA VENCE CUOTA ${cuota.numeroCuota}`}
+                        aria-label={`Fecha vence cuota ${cuota.numeroCuota}`}
                         disabled={bloqueada}
                         value={borrador?.fecha ?? ""}
                         onChange={(evento) => actualizar(cuota.id, "fecha", evento.target.value)}
@@ -158,7 +158,7 @@ export function EditarCronogramaModal({ abierto, onCerrar, referencia, documento
           </table>
         </div>
         <p className="text-sm">
-          {`SUMA DEL CRONOGRAMA: ${formatearDinero(sumaCronograma)} · TOTAL: ${formatearDinero(documento.cabecera.total)} (${formatearNumero(documento.cuotas.length, 0)} CUOTAS)`}
+          {`Suma del cronograma: ${formatearDinero(sumaCronograma)} · total: ${formatearDinero(documento.cabecera.total)} (${formatearNumero(documento.cuotas.length, 0)} cuotas)`}
         </p>
       </div>
     </AppModal>

@@ -59,40 +59,40 @@ function aConsulta(params: DataTableQueryParams): ConsultaCompras {
 const proveedorFilter: AsyncSelectFilterDef<ProveedorOpcion> = {
   type: "async-select",
   key: "proveedor_id",
-  label: "PROVEEDOR",
+  label: "Proveedor",
   fetcher: (search) => comprasApi.buscarProveedores(search),
   getValue: (proveedor) => proveedor.id,
   getLabel: (proveedor) => `${proveedor.identificacion} · ${proveedor.nombre}`,
   queryKey: [COMPRAS_KEY, "filtro-proveedores"],
-  placeholder: "BUSCAR PROVEEDOR (3+ CARACTERES)…",
+  placeholder: "Buscar proveedor (3+ caracteres)…",
 };
 
 const FILTROS: FilterDef[] = [
-  { type: "select", key: "estado", label: "ESTADO", options: ESTADO_COMPRA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { type: "select", key: "estado", label: "Estado", options: ESTADO_COMPRA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
   proveedorFilter,
-  { type: "date", key: "emision_desde", label: "EMISIÓN DESDE" },
-  { type: "date", key: "emision_hasta", label: "EMISIÓN HASTA" },
+  { type: "date", key: "emision_desde", label: "Emisión desde" },
+  { type: "date", key: "emision_hasta", label: "Emisión hasta" },
 ];
 
 /** Campos del filtro avanzado: claves = lista blanca del backend de compras. */
 const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
-  { key: "numero", label: "NÚM. DOCUMENTO", type: "text" },
-  { key: "proveedor", label: "PROVEEDOR", type: "text" },
-  { key: "identificacion", label: "IDENTIFICACIÓN", type: "text" },
-  { key: "fecha_emision", label: "FECHA EMISIÓN", type: "date" },
-  { key: "fecha_autorizacion", label: "FECHA AUTORIZA SRI", type: "date" },
-  { key: "tipo_compra", label: "TIPO COMPRA", type: "text" },
-  { key: "tipo_credito", label: "TIPO CRÉDITO", type: "text" },
+  { key: "numero", label: "Núm. documento", type: "text" },
+  { key: "proveedor", label: "Proveedor", type: "text" },
+  { key: "identificacion", label: "Identificación", type: "text" },
+  { key: "fecha_emision", label: "Fecha emisión", type: "date" },
+  { key: "fecha_autorizacion", label: "Fecha autoriza SRI", type: "date" },
+  { key: "tipo_compra", label: "Tipo compra", type: "text" },
+  { key: "tipo_credito", label: "Tipo crédito", type: "text" },
   { key: "porcentaje", label: "%", type: "text" },
-  { key: "subtotal", label: "SUBTOTAL", type: "number" },
-  { key: "imponible", label: "IMPONIBLE", type: "number" },
-  { key: "imponible_0", label: "IMPONIBLE 0%", type: "number" },
+  { key: "subtotal", label: "Subtotal", type: "number" },
+  { key: "imponible", label: "Imponible", type: "number" },
+  { key: "imponible_0", label: "Imponible 0%", type: "number" },
   { key: "iva", label: "I.V.A.", type: "number" },
-  { key: "total", label: "TOTAL", type: "number" },
-  { key: "pagado", label: "PAGADO", type: "number" },
-  { key: "retencion", label: "RETENCIÓN", type: "number" },
-  { key: "saldo", label: "SALDO", type: "number" },
-  { key: "estado", label: "ESTADO", type: "enum", options: ESTADO_COMPRA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "total", label: "Total", type: "number" },
+  { key: "pagado", label: "Pagado", type: "number" },
+  { key: "retencion", label: "Retención", type: "number" },
+  { key: "saldo", label: "Saldo", type: "number" },
+  { key: "estado", label: "Estado", type: "enum", options: ESTADO_COMPRA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
 ];
 
 function textoOpcional(valor: string | null | undefined): string {
@@ -134,7 +134,7 @@ function columnasCompras(
       id: "numero",
       accessorFn: (row) => row.numeroDocumento,
       header: "NÚM. DOCUMENTO",
-      meta: { label: "NÚM. DOCUMENTO", exportKey: "numero_documento", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">TOTALES</span> },
+      meta: { label: "NÚM. DOCUMENTO", exportKey: "numero_documento", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">Totales</span> },
       cell: ({ row }) => <span className="whitespace-nowrap font-medium">{row.original.numeroDocumento}</span>,
     },
     {
@@ -276,11 +276,11 @@ function columnasCompras(
           <div onClick={(event) => event.stopPropagation()}>
             <RowActions
               actions={[
-                { label: "VER", icon: EyeIcon, onClick: () => onAbrir(row.original) },
+                { label: "Ver", icon: EyeIcon, onClick: () => onAbrir(row.original) },
                 ...(borrador
                   ? [
-                      { label: "EDITAR", icon: PencilIcon, onClick: () => onEditar(row.original) },
-                      { label: "ELIMINAR", icon: Trash2Icon, tone: "danger" as const, onClick: () => onEliminar(row.original) },
+                      { label: "Editar", icon: PencilIcon, onClick: () => onEditar(row.original) },
+                      { label: "Eliminar", icon: Trash2Icon, tone: "danger" as const, onClick: () => onEliminar(row.original) },
                     ]
                   : []),
               ]}
@@ -321,11 +321,11 @@ export function ComprasTableSection({ toolbarActions, onAbrir, onEditar, onElimi
       exportConfig={{ endpoint: COMPRAS_EXPORTAR_ENDPOINT, formatParam: "formato" }}
       getRowId={(row) => String(row.id)}
       uppercaseSearch
-      searchPlaceholder="BUSCAR POR NÚMERO, PROVEEDOR O IDENTIFICACIÓN"
+      searchPlaceholder="Buscar por número, proveedor o identificación"
       onRowClick={onAbrir}
       toolbarActions={toolbarActions}
-      emptyTitle="SIN COMPRAS"
-      emptyDescription="NO HAY COMPRAS QUE COINCIDAN CON LA BÚSQUEDA O LOS FILTROS."
+      emptyTitle="Sin compras"
+      emptyDescription="No hay compras que coincidan con la búsqueda o los filtros."
     />
   );
 }

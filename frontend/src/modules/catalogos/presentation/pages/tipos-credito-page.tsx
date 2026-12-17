@@ -14,26 +14,26 @@ const COLUMNAS = [
   columnaCatalogo<TipoCredito>("cuotas", "CUOTAS", (registro) => registro.cuotas),
   columnaCatalogo<TipoCredito>("periodicidad", "PERIODICIDAD", (registro) => registro.periodicidad),
   columnaCatalogo<TipoCredito>("orden", "ORDEN", (registro) => registro.orden),
-  columnaCatalogo<TipoCredito>("aplica_venta", "VENTA", (registro) => (registro.aplicaVenta ? "SI" : "NO"), (registro) => textoSiNo(registro.aplicaVenta)),
-  columnaCatalogo<TipoCredito>("aplica_compra", "COMPRA", (registro) => (registro.aplicaCompra ? "SI" : "NO"), (registro) => textoSiNo(registro.aplicaCompra)),
+  columnaCatalogo<TipoCredito>("aplica_venta", "VENTA", (registro) => (registro.aplicaVenta ? "Si" : "No"), (registro) => textoSiNo(registro.aplicaVenta)),
+  columnaCatalogo<TipoCredito>("aplica_compra", "COMPRA", (registro) => (registro.aplicaCompra ? "Si" : "No"), (registro) => textoSiNo(registro.aplicaCompra)),
   columnaEstado<TipoCredito>(),
 ];
 
 const CAMPOS_FILTRO = [
-  { key: "nombre", label: "NOMBRE", type: "text" as const },
-  { key: "cuotas", label: "CUOTAS", type: "number" as const },
+  { key: "nombre", label: "Nombre", type: "text" as const },
+  { key: "cuotas", label: "Cuotas", type: "number" as const },
   {
     key: "periodicidad",
-    label: "PERIODICIDAD",
+    label: "Periodicidad",
     type: "enum" as const,
     options: [
-      { value: "MENSUAL", label: "MENSUAL" },
-      { value: "SEMANAL", label: "SEMANAL" },
+      { value: "MENSUAL", label: "Mensual" },
+      { value: "SEMANAL", label: "Semanal" },
     ],
   },
-  { key: "orden", label: "ORDEN", type: "number" as const },
-  { key: "aplica_venta", label: "VENTA", type: "enum" as const, options: SI_NO },
-  { key: "aplica_compra", label: "COMPRA", type: "enum" as const, options: SI_NO },
+  { key: "orden", label: "Orden", type: "number" as const },
+  { key: "aplica_venta", label: "Venta", type: "enum" as const, options: SI_NO },
+  { key: "aplica_compra", label: "Compra", type: "enum" as const, options: SI_NO },
 ];
 
 /** Página de TIPOS DE CRÉDITO (catálogo con cuotas, periodicidad y aplicación en venta y compra). */
@@ -41,24 +41,24 @@ export function TiposCreditoPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
-        title="TIPOS DE CRÉDITO"
-        description="CUOTAS, PERIODICIDAD Y APLICACIÓN EN VENTA Y COMPRA DE CADA TIPO DE CRÉDITO."
+        title="Tipos de crédito"
+        description="Cuotas, periodicidad y aplicación en venta y compra de cada tipo de crédito."
       />
       <Suspense fallback={null}>
         <CatalogoPanel<TipoCredito, TipoCreditoInput>
           tableId="catalogos-tipos-credito"
-          etiqueta="TIPO DE CRÉDITO"
+          etiqueta="Tipo de crédito"
           recurso={tiposCreditoApi}
           columnas={COLUMNAS}
           camposFiltro={CAMPOS_FILTRO}
           conAcciones
           campos={(registro) => [
-            { etiqueta: "NOMBRE", valor: registro.nombre },
-            { etiqueta: "CUOTAS", valor: registro.cuotas },
-            { etiqueta: "PERIODICIDAD", valor: registro.periodicidad },
-            { etiqueta: "ORDEN", valor: registro.orden },
-            { etiqueta: "APLICA EN VENTA", valor: textoSiNo(registro.aplicaVenta) },
-            { etiqueta: "APLICA EN COMPRA", valor: textoSiNo(registro.aplicaCompra) },
+            { etiqueta: "Nombre", valor: registro.nombre },
+            { etiqueta: "Cuotas", valor: registro.cuotas },
+            { etiqueta: "Periodicidad", valor: registro.periodicidad },
+            { etiqueta: "Orden", valor: registro.orden },
+            { etiqueta: "Aplica en venta", valor: textoSiNo(registro.aplicaVenta) },
+            { etiqueta: "Aplica en compra", valor: textoSiNo(registro.aplicaCompra) },
           ]}
           nombreRegistro={(registro) => registro.nombre}
           formulario={(props) => <TipoCreditoForm {...props} />}

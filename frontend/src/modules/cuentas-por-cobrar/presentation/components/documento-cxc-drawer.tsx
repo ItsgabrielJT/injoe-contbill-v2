@@ -40,51 +40,51 @@ export function DocumentoCxcDrawer({ documento, onCerrar }: Readonly<DocumentoCx
   const titulo = datos ? `${tipoDocumentoLabel(datos.cabecera.tipoDocumento)} ${datos.cabecera.numeroDocumento}` : "DOCUMENTO";
 
   return (
-    <AppDrawer open={documento !== null} onOpenChange={(siguiente) => (siguiente ? undefined : onCerrar())} title={titulo} description="CUENTAS POR COBRAR" width="xl">
-      {consulta.isPending && documento !== null ? <p className="text-sm text-muted-foreground">CARGANDO DOCUMENTO…</p> : null}
-      {consulta.isError ? <p className="text-sm text-destructive">NO SE PUDO CARGAR EL DOCUMENTO.</p> : null}
+    <AppDrawer open={documento !== null} onOpenChange={(siguiente) => (siguiente ? undefined : onCerrar())} title={titulo} description="Cuentas por cobrar" width="xl">
+      {consulta.isPending && documento !== null ? <p className="text-sm text-muted-foreground">Cargando documento…</p> : null}
+      {consulta.isError ? <p className="text-sm text-destructive">No se pudo cargar el documento.</p> : null}
       {datos && documento ? (
-        <div className="flex flex-col gap-4 uppercase">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <DocumentStatusChip tone={estadoInfo(datos.kpis.estadoCartera).tone} label={estadoInfo(datos.kpis.estadoCartera).label} />
             {datos.editable ? (
               <AppButton size="sm" variant="outline" leftIcon={<PencilIcon className="h-4 w-4" />} onClick={() => setEditarAbierto(true)}>
-                EDITAR CRONOGRAMA
+                Editar cronograma
               </AppButton>
             ) : null}
             {datos.kpis.saldo > 0 && datos.cabecera.estado !== "CANCELADA" ? (
               <AppButton size="sm" leftIcon={<CoinsIcon className="h-4 w-4" />} onClick={() => setCobrarAbierto(true)}>
-                COBRAR
+                Cobrar
               </AppButton>
             ) : null}
             <Link href={`/facturacion?factura=${datos.cabecera.documentoId}`} className="inline-flex h-8 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted">
               <ReceiptIcon className="h-4 w-4" />
-              VER FACTURA
+              Ver factura
             </Link>
           </div>
 
-          <SectionCard dense title="DATOS DEL DOCUMENTO">
+          <SectionCard dense title="Datos del documento">
             <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <Dato etiqueta="CLIENTE" valor={`${datos.cabecera.cliente.nombre} · ${datos.cabecera.cliente.identificacion}`} />
-              <Dato etiqueta="FECHA EMISIÓN" valor={formatearFecha(datos.cabecera.fechaEmision) || TEXTO_VACIO} />
-              <Dato etiqueta="FECHA VENCIMIENTO" valor={formatearFecha(datos.cabecera.fechaVencimiento) || TEXTO_VACIO} />
-              <Dato etiqueta="TIPO CRÉDITO" valor={datos.cabecera.tipoCredito ?? "CONTADO"} />
-              <Dato etiqueta="PERIODICIDAD" valor={datos.cabecera.periodicidad ?? TEXTO_VACIO} />
-              <Dato etiqueta="TOTAL DOCTO" valor={formatearDinero(datos.cabecera.total)} />
+              <Dato etiqueta="Cliente" valor={`${datos.cabecera.cliente.nombre} · ${datos.cabecera.cliente.identificacion}`} />
+              <Dato etiqueta="Fecha emisión" valor={formatearFecha(datos.cabecera.fechaEmision) || TEXTO_VACIO} />
+              <Dato etiqueta="Fecha vencimiento" valor={formatearFecha(datos.cabecera.fechaVencimiento) || TEXTO_VACIO} />
+              <Dato etiqueta="Tipo crédito" valor={datos.cabecera.tipoCredito ?? "CONTADO"} />
+              <Dato etiqueta="Periodicidad" valor={datos.cabecera.periodicidad ?? TEXTO_VACIO} />
+              <Dato etiqueta="Total docto" valor={formatearDinero(datos.cabecera.total)} />
             </dl>
             <dl className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <Dato etiqueta="CUOTAS" valor={String(datos.kpis.cuotas)} />
-              <Dato etiqueta="VENCIDAS" valor={String(datos.kpis.cuotasVencidas)} />
-              <Dato etiqueta="PAGADAS" valor={String(datos.kpis.cuotasPagadas)} />
-              <Dato etiqueta="$ PAGADO" valor={formatearDinero(datos.kpis.pagado)} />
-              <Dato etiqueta="$ RETENCIÓN" valor={formatearDinero(datos.kpis.retencion)} />
-              <Dato etiqueta="$ SALDO" valor={formatearDinero(datos.kpis.saldo)} />
+              <Dato etiqueta="Cuotas" valor={String(datos.kpis.cuotas)} />
+              <Dato etiqueta="Vencidas" valor={String(datos.kpis.cuotasVencidas)} />
+              <Dato etiqueta="Pagadas" valor={String(datos.kpis.cuotasPagadas)} />
+              <Dato etiqueta="$ pagado" valor={formatearDinero(datos.kpis.pagado)} />
+              <Dato etiqueta="$ retención" valor={formatearDinero(datos.kpis.retencion)} />
+              <Dato etiqueta="$ saldo" valor={formatearDinero(datos.kpis.saldo)} />
             </dl>
           </SectionCard>
 
-          <SectionCard dense title="CUOTAS">
+          <SectionCard dense title="Cuotas">
             {datos.cuotas.length === 0 ? (
-              <p className="text-sm text-muted-foreground">SIN CUOTAS.</p>
+              <p className="text-sm text-muted-foreground">Sin cuotas.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -123,7 +123,7 @@ export function DocumentoCxcDrawer({ documento, onCerrar }: Readonly<DocumentoCx
             )}
           </SectionCard>
 
-          <SectionCard dense title="COBROS APLICADOS">
+          <SectionCard dense title="Cobros aplicados">
             <PagosAplicadosTable
               pagos={datos.cobrosAplicados.map(
                 (cobro): PagoAplicadoFila => ({
@@ -140,9 +140,9 @@ export function DocumentoCxcDrawer({ documento, onCerrar }: Readonly<DocumentoCx
             />
           </SectionCard>
 
-          <SectionCard dense title="HISTORIAL DE CAMBIOS">
+          <SectionCard dense title="Historial de cambios">
             {datos.cambios.length === 0 ? (
-              <p className="text-sm text-muted-foreground">SIN CAMBIOS EN EL CRONOGRAMA.</p>
+              <p className="text-sm text-muted-foreground">Sin cambios en el cronograma.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -173,9 +173,9 @@ export function DocumentoCxcDrawer({ documento, onCerrar }: Readonly<DocumentoCx
             )}
           </SectionCard>
 
-          <SectionCard dense title="AUDITORÍA">
+          <SectionCard dense title="Auditoría">
             {datos.auditoria.length === 0 ? (
-              <p className="text-sm text-muted-foreground">SIN REGISTROS.</p>
+              <p className="text-sm text-muted-foreground">Sin registros.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">

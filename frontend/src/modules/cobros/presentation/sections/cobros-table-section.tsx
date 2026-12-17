@@ -56,25 +56,25 @@ function aConsulta(params: DataTableQueryParams): ConsultaCobros {
 const clienteFilter: AsyncSelectFilterDef<ClienteOpcionCobro> = {
   type: "async-select",
   key: "cliente_id",
-  label: "CLIENTE",
+  label: "Cliente",
   fetcher: (search) => cobrosApi.buscarClientes(search),
   getValue: (cliente) => cliente.id,
   getLabel: (cliente) => `${cliente.identificacion} · ${cliente.nombre}`,
   queryKey: [COBROS_KEY, "filtro-clientes"],
-  placeholder: "BUSCAR CLIENTE (3+ CARACTERES)…",
+  placeholder: "Buscar cliente (3+ caracteres)…",
 };
 
 /** Campos del filtro avanzado: claves = lista blanca del backend de cobros. */
 const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
-  { key: "numero", label: "NÚMERO", type: "number" },
-  { key: "cliente_nombre", label: "CLIENTE", type: "text" },
-  { key: "identificacion", label: "IDENTIFICACIÓN", type: "text" },
-  { key: "fecha", label: "FECHA", type: "date" },
-  { key: "total", label: "$ TOTAL", type: "number" },
-  { key: "estado", label: "ESTADO", type: "enum", options: ESTADO_COBRO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
-  { key: "forma_pago", label: "FORMAS DE COBRO", type: "text" },
-  { key: "cuenta_bancaria", label: "CUENTA BANCARIA", type: "text" },
-  { key: "numero_documento", label: "DOCUMENTOS", type: "text" },
+  { key: "numero", label: "Número", type: "number" },
+  { key: "cliente_nombre", label: "Cliente", type: "text" },
+  { key: "identificacion", label: "Identificación", type: "text" },
+  { key: "fecha", label: "Fecha", type: "date" },
+  { key: "total", label: "$ total", type: "number" },
+  { key: "estado", label: "Estado", type: "enum", options: ESTADO_COBRO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "forma_pago", label: "Formas de cobro", type: "text" },
+  { key: "cuenta_bancaria", label: "Cuenta bancaria", type: "text" },
+  { key: "numero_documento", label: "Documentos", type: "text" },
 ];
 
 function textoOpcional(valor: string | null | undefined): string {
@@ -115,7 +115,7 @@ function columnasCobros(onAbrir: (fila: FilaCobro) => void): DataTableColumn<Fil
       id: "numero",
       accessorFn: (row) => row.numero,
       header: "NÚMERO",
-      meta: { label: "NÚMERO", exportKey: "numero", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">TOTALES</span> },
+      meta: { label: "NÚMERO", exportKey: "numero", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">Totales</span> },
       cell: ({ row }) => <span className="whitespace-nowrap font-medium tabular-nums">{numeroFormateado(row.original.numero)}</span>,
     },
     {
@@ -260,7 +260,7 @@ function columnasCobros(onAbrir: (fila: FilaCobro) => void): DataTableColumn<Fil
       meta: { label: "ACCIONES", hideable: false, exportable: false },
       cell: ({ row }) => (
         <div onClick={(event) => event.stopPropagation()}>
-          <RowActions actions={[{ label: "VER", icon: EyeIcon, onClick: () => onAbrir(row.original) }]} />
+          <RowActions actions={[{ label: "Ver", icon: EyeIcon, onClick: () => onAbrir(row.original) }]} />
         </div>
       ),
     },
@@ -282,25 +282,25 @@ export function CobrosTableSection({ toolbarActions, onAbrir }: Readonly<CobrosT
 
   const filtros: FilterDef[] = useMemo(
     () => [
-      { type: "select", key: "estado", label: "ESTADO", options: ESTADO_COBRO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+      { type: "select", key: "estado", label: "Estado", options: ESTADO_COBRO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
       clienteFilter,
       {
         type: "select",
         key: "forma_pago_id",
-        label: "FORMA DE COBRO",
+        label: "Forma de cobro",
         options: (formas.data ?? []).map((forma) => ({ value: String(forma.id), label: forma.nombre })),
       },
       {
         type: "select",
         key: "cuenta_bancaria_id",
-        label: "CUENTA BANCARIA",
+        label: "Cuenta bancaria",
         options: (cuentas.data ?? []).map((cuenta) => ({
           value: String(cuenta.id),
-          label: `${cuenta.banco ?? "SIN BANCO"} · ${cuenta.numero}`,
+          label: `${cuenta.banco ?? "Sin banco"} · ${cuenta.numero}`,
         })),
       },
-      { type: "date", key: "fecha_desde", label: "FECHA DESDE" },
-      { type: "date", key: "fecha_hasta", label: "FECHA HASTA" },
+      { type: "date", key: "fecha_desde", label: "Fecha desde" },
+      { type: "date", key: "fecha_hasta", label: "Fecha hasta" },
     ],
     [formas.data, cuentas.data],
   );
@@ -330,11 +330,11 @@ export function CobrosTableSection({ toolbarActions, onAbrir }: Readonly<CobrosT
       exportConfig={{ endpoint: COBROS_EXPORTAR_ENDPOINT, formatParam: "formato" }}
       getRowId={(row) => String(row.id)}
       uppercaseSearch
-      searchPlaceholder="BUSCAR POR NÚMERO, CLIENTE O IDENTIFICACIÓN"
+      searchPlaceholder="Buscar por número, cliente o identificación"
       onRowClick={onAbrir}
       toolbarActions={toolbarActions}
-      emptyTitle="SIN COBROS"
-      emptyDescription="NO HAY COBROS QUE COINCIDAN CON LA BÚSQUEDA O LOS FILTROS."
+      emptyTitle="Sin cobros"
+      emptyDescription="No hay cobros que coincidan con la búsqueda o los filtros."
     />
   );
 }

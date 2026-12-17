@@ -91,8 +91,8 @@ export function AuditoriaCobrosSection() {
       fetcher={obtenerAuditoria}
       getRowId={(row) => `${row.cobroId}`}
       uppercaseSearch
-      searchPlaceholder="BUSCAR POR NÚMERO"
-      emptyTitle="SIN REGISTROS DE AUDITORÍA"
+      searchPlaceholder="Buscar por número"
+      emptyTitle="Sin registros de auditoría"
     />
   );
 }

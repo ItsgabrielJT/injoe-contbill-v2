@@ -56,25 +56,25 @@ function aConsulta(params: DataTableQueryParams): ConsultaPagos {
 const proveedorFilter: AsyncSelectFilterDef<ProveedorOpcionPago> = {
   type: "async-select",
   key: "proveedor_id",
-  label: "PROVEEDOR",
+  label: "Proveedor",
   fetcher: (search) => pagosApi.buscarProveedores(search),
   getValue: (proveedor) => proveedor.id,
   getLabel: (proveedor) => `${proveedor.identificacion} · ${proveedor.nombre}`,
   queryKey: [PAGOS_KEY, "filtro-proveedores"],
-  placeholder: "BUSCAR PROVEEDOR (3+ CARACTERES)…",
+  placeholder: "Buscar proveedor (3+ caracteres)…",
 };
 
 /** Campos del filtro avanzado: claves = lista blanca del backend de pagos. */
 const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
-  { key: "numero", label: "NÚMERO", type: "number" },
-  { key: "proveedor_nombre", label: "PROVEEDOR", type: "text" },
-  { key: "identificacion", label: "IDENTIFICACIÓN", type: "text" },
-  { key: "fecha", label: "FECHA", type: "date" },
-  { key: "total", label: "$ TOTAL", type: "number" },
-  { key: "estado", label: "ESTADO", type: "enum", options: ESTADO_PAGO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
-  { key: "forma_pago", label: "FORMAS DE PAGO", type: "text" },
-  { key: "cuenta_bancaria", label: "CUENTA BANCARIA", type: "text" },
-  { key: "numero_documento", label: "DOCUMENTOS", type: "text" },
+  { key: "numero", label: "Número", type: "number" },
+  { key: "proveedor_nombre", label: "Proveedor", type: "text" },
+  { key: "identificacion", label: "Identificación", type: "text" },
+  { key: "fecha", label: "Fecha", type: "date" },
+  { key: "total", label: "$ total", type: "number" },
+  { key: "estado", label: "Estado", type: "enum", options: ESTADO_PAGO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "forma_pago", label: "Formas de pago", type: "text" },
+  { key: "cuenta_bancaria", label: "Cuenta bancaria", type: "text" },
+  { key: "numero_documento", label: "Documentos", type: "text" },
 ];
 
 function textoOpcional(valor: string | null | undefined): string {
@@ -115,7 +115,7 @@ function columnasPagos(onAbrir: (fila: FilaPago) => void): DataTableColumn<FilaP
       id: "numero",
       accessorFn: (row) => row.numero,
       header: "NÚMERO",
-      meta: { label: "NÚMERO", exportKey: "numero", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">TOTALES</span> },
+      meta: { label: "NÚMERO", exportKey: "numero", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">Totales</span> },
       cell: ({ row }) => <span className="whitespace-nowrap font-medium tabular-nums">{numeroFormateado(row.original.numero)}</span>,
     },
     {
@@ -252,7 +252,7 @@ function columnasPagos(onAbrir: (fila: FilaPago) => void): DataTableColumn<FilaP
       meta: { label: "ACCIONES", hideable: false, exportable: false },
       cell: ({ row }) => (
         <div onClick={(event) => event.stopPropagation()}>
-          <RowActions actions={[{ label: "VER", icon: EyeIcon, onClick: () => onAbrir(row.original) }]} />
+          <RowActions actions={[{ label: "Ver", icon: EyeIcon, onClick: () => onAbrir(row.original) }]} />
         </div>
       ),
     },
@@ -274,25 +274,25 @@ export function PagosTableSection({ toolbarActions, onAbrir }: Readonly<PagosTab
 
   const filtros: FilterDef[] = useMemo(
     () => [
-      { type: "select", key: "estado", label: "ESTADO", options: ESTADO_PAGO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+      { type: "select", key: "estado", label: "Estado", options: ESTADO_PAGO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
       proveedorFilter,
       {
         type: "select",
         key: "forma_pago_id",
-        label: "FORMA DE PAGO",
+        label: "Forma de pago",
         options: (formas.data ?? []).map((forma) => ({ value: String(forma.id), label: forma.nombre })),
       },
       {
         type: "select",
         key: "cuenta_bancaria_id",
-        label: "CUENTA BANCARIA",
+        label: "Cuenta bancaria",
         options: (cuentas.data ?? []).map((cuenta) => ({
           value: String(cuenta.id),
-          label: `${cuenta.banco ?? "SIN BANCO"} · ${cuenta.numero}`,
+          label: `${cuenta.banco ?? "Sin banco"} · ${cuenta.numero}`,
         })),
       },
-      { type: "date", key: "fecha_desde", label: "FECHA DESDE" },
-      { type: "date", key: "fecha_hasta", label: "FECHA HASTA" },
+      { type: "date", key: "fecha_desde", label: "Fecha desde" },
+      { type: "date", key: "fecha_hasta", label: "Fecha hasta" },
     ],
     [formas.data, cuentas.data],
   );
@@ -322,11 +322,11 @@ export function PagosTableSection({ toolbarActions, onAbrir }: Readonly<PagosTab
       exportConfig={{ endpoint: PAGOS_EXPORTAR_ENDPOINT, formatParam: "formato" }}
       getRowId={(row) => String(row.id)}
       uppercaseSearch
-      searchPlaceholder="BUSCAR POR NÚMERO, PROVEEDOR O IDENTIFICACIÓN"
+      searchPlaceholder="Buscar por número, proveedor o identificación"
       onRowClick={onAbrir}
       toolbarActions={toolbarActions}
-      emptyTitle="SIN PAGOS"
-      emptyDescription="NO HAY PAGOS QUE COINCIDAN CON LA BÚSQUEDA O LOS FILTROS."
+      emptyTitle="Sin pagos"
+      emptyDescription="No hay pagos que coincidan con la búsqueda o los filtros."
     />
   );
 }

@@ -11,19 +11,19 @@ import type { Banco, CuentaBancaria, CuentaBancariaInput } from "@/modules/catal
 import type { FormularioCatalogoProps } from "../components/catalogo-panel";
 
 const esquema = z.object({
-  bancoId: z.number({ required_error: "EL BANCO ES OBLIGATORIO" }).int().positive("EL BANCO ES OBLIGATORIO"),
-  numeroCuenta: z.string().trim().min(1, "EL NÚMERO DE CUENTA ES OBLIGATORIO").max(50, "MÁXIMO 50 CARACTERES"),
+  bancoId: z.number({ required_error: "El banco es obligatorio" }).int().positive("El banco es obligatorio"),
+  numeroCuenta: z.string().trim().min(1, "El número de cuenta es obligatorio").max(50, "Máximo 50 caracteres"),
   tipo: z.enum(["AHORROS", "CORRIENTE"]),
   saldo: z
     .string()
-    .refine((valor) => valor === "" || /^-?\d+(\.\d{1,2})?$/.test(valor), "MONTO INVÁLIDO"),
+    .refine((valor) => valor === "" || /^-?\d+(\.\d{1,2})?$/.test(valor), "Monto inválido"),
 });
 
 type Valores = z.infer<typeof esquema>;
 
 const OPCIONES_TIPO = [
-  { value: "AHORROS" as const, label: "AHORROS" },
-  { value: "CORRIENTE" as const, label: "CORRIENTE" },
+  { value: "AHORROS" as const, label: "Ahorros" },
+  { value: "CORRIENTE" as const, label: "Corriente" },
 ];
 
 interface Props extends FormularioCatalogoProps<CuentaBancaria, CuentaBancariaInput> {
@@ -60,7 +60,7 @@ export function CuentaBancariaForm({ formId, registro, bancos, onSubmit }: Reado
         }),
       )}
     >
-      <FormField label="BANCO" htmlFor="cuenta-bancaria-banco" required error={errores.bancoId?.message}>
+      <FormField label="Banco" htmlFor="cuenta-bancaria-banco" required error={errores.bancoId?.message}>
         <Controller
           control={control}
           name="bancoId"
@@ -70,14 +70,14 @@ export function CuentaBancariaForm({ formId, registro, bancos, onSubmit }: Reado
               options={opcionesBanco}
               value={field.value || null}
               onChange={(valor) => field.onChange(valor ?? 0)}
-              placeholder="SELECCIONAR BANCO"
+              placeholder="Seleccionar banco"
               ariaInvalid={Boolean(errores.bancoId)}
             />
           )}
         />
       </FormField>
-      <TextField id="cuenta-bancaria-numero" label="NÚMERO DE CUENTA" required maxLength={50} error={errores.numeroCuenta?.message} {...register("numeroCuenta")} />
-      <FormField label="TIPO" htmlFor="cuenta-bancaria-tipo" required error={errores.tipo?.message}>
+      <TextField id="cuenta-bancaria-numero" label="Número de cuenta" required maxLength={50} error={errores.numeroCuenta?.message} {...register("numeroCuenta")} />
+      <FormField label="Tipo" htmlFor="cuenta-bancaria-tipo" required error={errores.tipo?.message}>
         <Controller
           control={control}
           name="tipo"
@@ -94,7 +94,7 @@ export function CuentaBancariaForm({ formId, registro, bancos, onSubmit }: Reado
           )}
         />
       </FormField>
-      <FormField label="SALDO" htmlFor="cuenta-bancaria-saldo" error={errores.saldo?.message}>
+      <FormField label="Saldo" htmlFor="cuenta-bancaria-saldo" error={errores.saldo?.message}>
         <Controller
           control={control}
           name="saldo"

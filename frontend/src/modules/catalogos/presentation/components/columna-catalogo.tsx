@@ -30,13 +30,13 @@ export function columnaEstado<T extends RegistroCatalogo>(): DataTableColumn<T> 
   return columnaCatalogo<T>(
     "activo",
     "ESTADO",
-    (registro) => (registro.activo ? "SI" : "NO"),
+    (registro) => (registro.activo ? "Si" : "No"),
     (registro) => <StatusBadge active={registro.activo} />,
   );
 }
 
 export function textoSiNo(valor: boolean): string {
-  return valor ? "SÍ" : "NO";
+  return valor ? "Sí" : "NO";
 }
 
 /** Columnas de AUDITORÍA (incluye eliminados). Los ids son los campos de orden del backend. */

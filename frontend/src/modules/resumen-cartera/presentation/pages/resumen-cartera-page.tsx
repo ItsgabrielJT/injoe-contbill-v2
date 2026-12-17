@@ -23,14 +23,14 @@ export function ResumenCarteraPage({ tipo }: Readonly<ResumenCarteraPageProps>) 
   const { terceroId, abrir, cerrar } = useTerceroUrl();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 uppercase">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
         title={tituloResumen(tipo)}
-        description="SALDOS, VENCIMIENTOS Y ESTADO DE CUENTA POR TERCERO A LA FECHA DE CORTE."
+        description="Saldos, vencimientos y estado de cuenta por tercero a la fecha de corte."
       />
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="resumen-fecha-corte">FECHA DE CORTE</Label>
+          <Label htmlFor="resumen-fecha-corte">Fecha de corte</Label>
           <Input
             id="resumen-fecha-corte"
             type="date"
@@ -41,7 +41,7 @@ export function ResumenCarteraPage({ tipo }: Readonly<ResumenCarteraPageProps>) 
         </div>
         <div className="flex items-center gap-2 pb-2">
           <Switch id="resumen-solo-con-saldo" checked={soloConSaldo} onCheckedChange={(valor) => setSoloConSaldo(valor)} />
-          <Label htmlFor="resumen-solo-con-saldo">SOLO CON SALDO</Label>
+          <Label htmlFor="resumen-solo-con-saldo">Solo con saldo</Label>
         </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col">

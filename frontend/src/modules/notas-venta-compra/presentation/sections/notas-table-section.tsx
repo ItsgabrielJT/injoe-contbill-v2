@@ -53,35 +53,35 @@ function aConsulta(params: DataTableQueryParams): ConsultaNotas {
 const proveedorFilter: AsyncSelectFilterDef<ProveedorOpcionNota> = {
   type: "async-select",
   key: "proveedor_id",
-  label: "PROVEEDOR",
+  label: "Proveedor",
   fetcher: (search) => notasVentaCompraApi.buscarProveedores(search),
   getValue: (proveedor) => proveedor.id,
   getLabel: (proveedor) => `${proveedor.identificacion} · ${proveedor.nombre}`,
   queryKey: [NOTAS_KEY, "filtro-proveedores"],
-  placeholder: "BUSCAR PROVEEDOR (3+ CARACTERES)…",
+  placeholder: "Buscar proveedor (3+ caracteres)…",
 };
 
 const FILTROS: FilterDef[] = [
-  { type: "select", key: "estado", label: "ESTADO", options: ESTADO_NOTA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { type: "select", key: "estado", label: "Estado", options: ESTADO_NOTA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
   proveedorFilter,
-  { type: "date", key: "emision_desde", label: "EMISIÓN DESDE" },
-  { type: "date", key: "emision_hasta", label: "EMISIÓN HASTA" },
+  { type: "date", key: "emision_desde", label: "Emisión desde" },
+  { type: "date", key: "emision_hasta", label: "Emisión hasta" },
 ];
 
 /** Campos del filtro avanzado: claves = lista blanca del backend de notas de venta en compras. */
 const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
-  { key: "numero", label: "NÚMERO", type: "text" },
-  { key: "proveedor", label: "PROVEEDOR", type: "text" },
-  { key: "identificacion", label: "IDENTIFICACIÓN", type: "text" },
-  { key: "fecha_emision", label: "FECHA EMISIÓN", type: "date" },
-  { key: "fecha_autorizacion", label: "FECHA AUTORIZA SRI", type: "date" },
-  { key: "subtotal", label: "SUBTOTAL", type: "number" },
-  { key: "descuento", label: "DESCUENTO", type: "number" },
-  { key: "total", label: "TOTAL", type: "number" },
-  { key: "pagado", label: "PAGADO", type: "number" },
-  { key: "saldo", label: "SALDO", type: "number" },
-  { key: "stock", label: "STOCK", type: "text" },
-  { key: "estado", label: "ESTADO", type: "enum", options: ESTADO_NOTA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "numero", label: "Número", type: "text" },
+  { key: "proveedor", label: "Proveedor", type: "text" },
+  { key: "identificacion", label: "Identificación", type: "text" },
+  { key: "fecha_emision", label: "Fecha emisión", type: "date" },
+  { key: "fecha_autorizacion", label: "Fecha autoriza SRI", type: "date" },
+  { key: "subtotal", label: "Subtotal", type: "number" },
+  { key: "descuento", label: "Descuento", type: "number" },
+  { key: "total", label: "Total", type: "number" },
+  { key: "pagado", label: "Pagado", type: "number" },
+  { key: "saldo", label: "Saldo", type: "number" },
+  { key: "stock", label: "Stock", type: "text" },
+  { key: "estado", label: "Estado", type: "enum", options: ESTADO_NOTA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
 ];
 
 function pieMonto(valor: number | undefined) {
@@ -134,7 +134,7 @@ function columnasNotas(
       id: "numero",
       accessorFn: (row) => row.numeroNota,
       header: "NÚMERO",
-      meta: { label: "NÚMERO", exportKey: "numero_nota", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">TOTALES</span> },
+      meta: { label: "NÚMERO", exportKey: "numero_nota", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">Totales</span> },
       cell: ({ row }) => <span className="whitespace-nowrap font-medium">{row.original.numeroNota}</span>,
     },
     {
@@ -182,7 +182,7 @@ function columnasNotas(
       header: "DESCUENTO",
       enableSorting: false,
       meta: {
-        label: "DESCUENTO",
+        label: "Descuento",
         exportKey: "descuento",
         footer: (summary: Record<string, number> | undefined) => (summary?.descuento === undefined ? null : pieMonto(summary.descuento)),
       },
@@ -235,11 +235,11 @@ function columnasNotas(
           <div onClick={(event) => event.stopPropagation()}>
             <RowActions
               actions={[
-                { label: "VER", icon: EyeIcon, onClick: () => onAbrir(row.original) },
+                { label: "Ver", icon: EyeIcon, onClick: () => onAbrir(row.original) },
                 ...(borrador
                   ? [
-                      { label: "EDITAR", icon: PencilIcon, onClick: () => onEditar(row.original) },
-                      { label: "ELIMINAR", icon: Trash2Icon, tone: "danger" as const, onClick: () => onEliminar(row.original) },
+                      { label: "Editar", icon: PencilIcon, onClick: () => onEditar(row.original) },
+                      { label: "Eliminar", icon: Trash2Icon, tone: "danger" as const, onClick: () => onEliminar(row.original) },
                     ]
                   : []),
               ]}
@@ -280,11 +280,11 @@ export function NotasTableSection({ toolbarActions, onAbrir, onEditar, onElimina
       exportConfig={{ endpoint: NOTAS_EXPORTAR_ENDPOINT, formatParam: "formato" }}
       getRowId={(row) => String(row.id)}
       uppercaseSearch
-      searchPlaceholder="BUSCAR POR NÚMERO, PROVEEDOR O AUTORIZACIÓN"
+      searchPlaceholder="Buscar por número, proveedor o autorización"
       onRowClick={onAbrir}
       toolbarActions={toolbarActions}
-      emptyTitle="SIN NOTAS DE VENTA EN COMPRAS"
-      emptyDescription="NO HAY NOTAS QUE COINCIDAN CON LA BÚSQUEDA O LOS FILTROS."
+      emptyTitle="Sin notas de venta en compras"
+      emptyDescription="No hay notas que coincidan con la búsqueda o los filtros."
     />
   );
 }

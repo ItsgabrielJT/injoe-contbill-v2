@@ -57,22 +57,22 @@ export function CatalogoDetalleDrawer<T extends RegistroCatalogo>({
         registro ? (
           <div className="flex w-full flex-wrap justify-end gap-2">
             <AppButton variant="outline" leftIcon={<PencilIcon className="h-4 w-4" />} onClick={onEditar}>
-              EDITAR
+              Editar
             </AppButton>
             <AppButton variant="secondary" loading={cambiandoEstado} onClick={onCambiarEstado}>
-              {registro.activo ? "DESACTIVAR" : "ACTIVAR"}
+              {registro.activo ? "Desactivar" : "Activar"}
             </AppButton>
             <AppButton variant="danger" leftIcon={<Trash2Icon className="h-4 w-4" />} onClick={onEliminar}>
-              ELIMINAR
+              Eliminar
             </AppButton>
           </div>
         ) : undefined
       }
     >
-      {cargando ? <p className="text-sm uppercase text-muted-foreground">CARGANDO…</p> : null}
+      {cargando ? <p className="text-sm text-muted-foreground">Cargando…</p> : null}
       {error ? (
         <Alert variant="destructive">
-          <AlertDescription className="uppercase">{error}</AlertDescription>
+          <AlertDescription className="">{error}</AlertDescription>
         </Alert>
       ) : null}
       {!cargando && registro ? (
@@ -85,7 +85,7 @@ export function CatalogoDetalleDrawer<T extends RegistroCatalogo>({
               const vacio = campo.valor === null || campo.valor === undefined || campo.valor === "";
               return (
                 <div key={campo.etiqueta} className="flex flex-col gap-0.5">
-                  <dt className="text-xs uppercase text-muted-foreground">{campo.etiqueta}</dt>
+                  <dt className="text-xs text-muted-foreground">{campo.etiqueta}</dt>
                   <dd className="text-sm uppercase text-foreground">{vacio ? "—" : campo.valor}</dd>
                 </div>
               );

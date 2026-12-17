@@ -21,36 +21,36 @@ const COLUMNAS = [
 const CAMPOS_FILTRO = [
   {
     key: "tipo",
-    label: "TIPO",
+    label: "Tipo",
     type: "enum" as const,
     options: [
-      { value: "RENTA", label: "RENTA" },
+      { value: "RENTA", label: "Renta" },
       { value: "IVA", label: "IVA" },
     ],
   },
-  { key: "codigo_sri", label: "CÓDIGO SRI", type: "text" as const },
-  { key: "nombre", label: "NOMBRE", type: "text" as const },
-  { key: "porcentaje", label: "PORCENTAJE", type: "number" as const },
+  { key: "codigo_sri", label: "Código SRI", type: "text" as const },
+  { key: "nombre", label: "Nombre", type: "text" as const },
+  { key: "porcentaje", label: "Porcentaje", type: "number" as const },
 ];
 
 /** Página de TIPOS DE RETENCIÓN, con el interruptor de empresa agente de retención arriba. */
 export function TiposRetencionPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <PageHeader title="TIPOS DE RETENCIÓN" description="RETENCIONES DE RENTA E IVA CON SU CÓDIGO SRI Y PORCENTAJE." />
+      <PageHeader title="Tipos de retención" description="Retenciones de renta e IVA con su código SRI y porcentaje." />
       <AgenteRetencionSwitch />
       <Suspense fallback={null}>
         <CatalogoPanel<TipoRetencion, TipoRetencionInput>
           tableId="catalogos-tipos-retencion"
-          etiqueta="TIPO DE RETENCIÓN"
+          etiqueta="Tipo de retención"
           recurso={tiposRetencionApi}
           columnas={COLUMNAS}
           camposFiltro={CAMPOS_FILTRO}
           campos={(registro) => [
-            { etiqueta: "TIPO", valor: registro.tipo },
-            { etiqueta: "CÓDIGO SRI", valor: registro.codigoSri },
-            { etiqueta: "PORCENTAJE", valor: formatearPorcentaje(registro.porcentaje) },
-            { etiqueta: "NOMBRE", valor: registro.nombre },
+            { etiqueta: "Tipo", valor: registro.tipo },
+            { etiqueta: "Código SRI", valor: registro.codigoSri },
+            { etiqueta: "Porcentaje", valor: formatearPorcentaje(registro.porcentaje) },
+            { etiqueta: "Nombre", valor: registro.nombre },
           ]}
           nombreRegistro={(registro) => registro.nombre}
           formulario={(props) => <TipoRetencionForm {...props} />}

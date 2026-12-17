@@ -9,8 +9,8 @@ import type { GrupoProveedor, GrupoProveedorInput } from "@/modules/catalogos/do
 import type { FormularioCatalogoProps } from "../components/catalogo-panel";
 
 const esquema = z.object({
-  nombre: z.string().trim().min(1, "EL NOMBRE ES OBLIGATORIO").max(150, "MÁXIMO 150 CARACTERES"),
-  descripcion: z.string().trim().max(1000, "MÁXIMO 1000 CARACTERES"),
+  nombre: z.string().trim().min(1, "El nombre es obligatorio").max(150, "Máximo 150 caracteres"),
+  descripcion: z.string().trim().max(1000, "Máximo 1000 caracteres"),
 });
 
 type Valores = z.infer<typeof esquema>;
@@ -31,8 +31,8 @@ export function GrupoProveedorForm({ formId, registro, onSubmit }: FormularioCat
         onSubmit({ nombre: valores.nombre, descripcion: valores.descripcion || null }),
       )}
     >
-      <TextField id="grupo-proveedor-nombre" label="NOMBRE" required maxLength={150} error={errores.nombre?.message} {...register("nombre")} />
-      <TextareaField id="grupo-proveedor-descripcion" label="DESCRIPCIÓN" maxLength={1000} error={errores.descripcion?.message} {...register("descripcion")} />
+      <TextField id="grupo-proveedor-nombre" label="Nombre" required maxLength={150} error={errores.nombre?.message} {...register("nombre")} />
+      <TextareaField id="grupo-proveedor-descripcion" label="Descripción" maxLength={1000} error={errores.descripcion?.message} {...register("descripcion")} />
     </form>
   );
 }

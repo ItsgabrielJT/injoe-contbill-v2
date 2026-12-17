@@ -104,8 +104,8 @@ export function AuditoriaNotasCreditoSection() {
       fetcher={obtenerAuditoria}
       getRowId={(row) => `${row.id}`}
       uppercaseSearch
-      searchPlaceholder="BUSCAR POR NÚM. N/C"
-      emptyTitle="SIN REGISTROS DE AUDITORÍA"
+      searchPlaceholder="Buscar por núm. N/C"
+      emptyTitle="Sin registros de auditoría"
     />
   );
 }

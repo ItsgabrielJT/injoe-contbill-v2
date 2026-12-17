@@ -11,18 +11,18 @@ import type { TipoCredito, TipoCreditoInput } from "@/modules/catalogos/domain/e
 import type { FormularioCatalogoProps } from "../components/catalogo-panel";
 
 const esquema = z.object({
-  nombre: z.string().trim().min(1, "EL NOMBRE ES OBLIGATORIO").max(100, "MÁXIMO 100 CARACTERES"),
+  nombre: z.string().trim().min(1, "El nombre es obligatorio").max(100, "Máximo 100 caracteres"),
   cuotas: z
     .string()
     .trim()
-    .regex(/^\d+$/, "INGRESE UN NÚMERO ENTERO")
-    .refine((valor) => Number(valor) >= 1 && Number(valor) <= 360, "ENTRE 1 Y 360 CUOTAS"),
+    .regex(/^\d+$/, "Ingrese un número entero")
+    .refine((valor) => Number(valor) >= 1 && Number(valor) <= 360, "Entre 1 y 360 cuotas"),
   periodicidad: z.enum(["MENSUAL", "SEMANAL"]),
   orden: z
     .string()
     .trim()
-    .regex(/^\d+$/, "INGRESE UN NÚMERO ENTERO")
-    .refine((valor) => Number(valor) >= 0 && Number(valor) <= 9999, "ENTRE 0 Y 9999"),
+    .regex(/^\d+$/, "Ingrese un número entero")
+    .refine((valor) => Number(valor) >= 0 && Number(valor) <= 9999, "Entre 0 y 9999"),
   aplicaVenta: z.boolean(),
   aplicaCompra: z.boolean(),
 });
@@ -30,8 +30,8 @@ const esquema = z.object({
 type Valores = z.infer<typeof esquema>;
 
 const OPCIONES_PERIODICIDAD = [
-  { value: "MENSUAL" as const, label: "MENSUAL" },
-  { value: "SEMANAL" as const, label: "SEMANAL" },
+  { value: "MENSUAL" as const, label: "Mensual" },
+  { value: "SEMANAL" as const, label: "Semanal" },
 ];
 
 function valoresIniciales(registro: TipoCredito | null): Valores {
@@ -69,10 +69,10 @@ export function TipoCreditoForm({ formId, registro, onSubmit }: FormularioCatalo
       )}
     >
       <div className="sm:col-span-2">
-        <TextField id="tipo-credito-nombre" label="NOMBRE" required maxLength={100} error={errores.nombre?.message} {...register("nombre")} />
+        <TextField id="tipo-credito-nombre" label="Nombre" required maxLength={100} error={errores.nombre?.message} {...register("nombre")} />
       </div>
-      <TextField id="tipo-credito-cuotas" label="CUOTAS" required inputMode="numeric" error={errores.cuotas?.message} {...register("cuotas")} />
-      <FormField label="PERIODICIDAD" htmlFor="tipo-credito-periodicidad" required error={errores.periodicidad?.message}>
+      <TextField id="tipo-credito-cuotas" label="Cuotas" required inputMode="numeric" error={errores.cuotas?.message} {...register("cuotas")} />
+      <FormField label="Periodicidad" htmlFor="tipo-credito-periodicidad" required error={errores.periodicidad?.message}>
         <Controller
           control={control}
           name="periodicidad"
@@ -89,9 +89,9 @@ export function TipoCreditoForm({ formId, registro, onSubmit }: FormularioCatalo
           )}
         />
       </FormField>
-      <TextField id="tipo-credito-orden" label="ORDEN" inputMode="numeric" error={errores.orden?.message} {...register("orden")} />
+      <TextField id="tipo-credito-orden" label="Orden" inputMode="numeric" error={errores.orden?.message} {...register("orden")} />
       <div className="flex flex-col gap-4">
-        <FormField label="APLICA EN VENTA" htmlFor="tipo-credito-venta">
+        <FormField label="Aplica en venta" htmlFor="tipo-credito-venta">
           <Controller
             control={control}
             name="aplicaVenta"
@@ -100,7 +100,7 @@ export function TipoCreditoForm({ formId, registro, onSubmit }: FormularioCatalo
             )}
           />
         </FormField>
-        <FormField label="APLICA EN COMPRA" htmlFor="tipo-credito-compra">
+        <FormField label="Aplica en compra" htmlFor="tipo-credito-compra">
           <Controller
             control={control}
             name="aplicaCompra"

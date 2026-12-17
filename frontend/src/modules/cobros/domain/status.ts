@@ -1,6 +1,7 @@
 /* Etiquetas, tonos y reglas de formas de cobro. Funciones puras. Texto del sistema en MAYÚSCULAS. */
 import type { DocumentStatusTone } from "@/shared/lib/document-status";
 import type { EstadoCobro } from "./entities";
+import { aFormatoOracion } from "@/shared/lib/formato";
 
 export interface EtiquetaTono {
   label: string;
@@ -8,34 +9,34 @@ export interface EtiquetaTono {
 }
 
 export const ESTADO_COBRO_OPCIONES: readonly { value: EstadoCobro; label: string }[] = [
-  { value: "PROCESADO", label: "PROCESADO" },
-  { value: "ANULADO", label: "ANULADO" },
+  { value: "PROCESADO", label: "Procesado" },
+  { value: "ANULADO", label: "Anulado" },
 ];
 
 const ESTADO_INFO: Record<EstadoCobro, EtiquetaTono> = {
-  PROCESADO: { label: "PROCESADO", tone: "success" },
-  ANULADO: { label: "ANULADO", tone: "danger" },
+  PROCESADO: { label: "Procesado", tone: "success" },
+  ANULADO: { label: "Anulado", tone: "danger" },
 };
 
 /** Estado del cobro. Valor desconocido: se muestra tal cual, tono neutral. */
 export function estadoCobroInfo(estado: string): EtiquetaTono {
   return (ESTADO_INFO as Record<string, EtiquetaTono | undefined>)[estado] ?? {
-    label: estado.toUpperCase(),
+    label: aFormatoOracion(estado),
     tone: "neutral",
   };
 }
 
 const CUOTA_INFO: Record<string, EtiquetaTono> = {
-  PENDIENTE: { label: "PENDIENTE", tone: "info" },
-  PARCIAL: { label: "PARCIAL", tone: "warning" },
-  VENCIDA: { label: "VENCIDA", tone: "danger" },
-  PAGADA: { label: "PAGADA", tone: "success" },
-  ANULADA: { label: "ANULADA", tone: "danger" },
+  PENDIENTE: { label: "Pendiente", tone: "info" },
+  PARCIAL: { label: "Parcial", tone: "warning" },
+  VENCIDA: { label: "Vencida", tone: "danger" },
+  PAGADA: { label: "Pagada", tone: "success" },
+  ANULADA: { label: "Anulada", tone: "danger" },
 };
 
 /** Estado de cuota (CxC). Valor desconocido: tono neutral. */
 export function estadoCuotaCobroInfo(estado: string): EtiquetaTono {
-  return CUOTA_INFO[estado] ?? { label: estado.toUpperCase(), tone: "neutral" };
+  return CUOTA_INFO[estado] ?? { label: aFormatoOracion(estado), tone: "neutral" };
 }
 
 /** Códigos de forma de cobro (espejo de las reglas del backend de cobros). */

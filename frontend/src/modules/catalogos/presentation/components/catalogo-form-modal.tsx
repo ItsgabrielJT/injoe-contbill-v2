@@ -27,10 +27,10 @@ export function CatalogoFormModal({ abierto, onCerrar, titulo, formId, guardando
       footer={
         <>
           <AppButton variant="outline" onClick={onCerrar} disabled={guardando}>
-            CANCELAR
+            Cancelar
           </AppButton>
           <AppButton type="submit" form={formId} loading={guardando}>
-            GUARDAR
+            Guardar
           </AppButton>
         </>
       }

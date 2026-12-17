@@ -23,18 +23,18 @@ const COLUMNAS_CUENTAS = [
 ];
 
 const CAMPOS_FILTRO_CUENTAS = [
-  { key: "banco_nombre", label: "BANCO", type: "text" as const },
-  { key: "numero_cuenta", label: "NÚMERO DE CUENTA", type: "text" as const },
+  { key: "banco_nombre", label: "Banco", type: "text" as const },
+  { key: "numero_cuenta", label: "Número de cuenta", type: "text" as const },
   {
     key: "tipo",
-    label: "TIPO",
+    label: "Tipo",
     type: "enum" as const,
     options: [
-      { value: "AHORROS", label: "AHORROS" },
-      { value: "CORRIENTE", label: "CORRIENTE" },
+      { value: "AHORROS", label: "Ahorros" },
+      { value: "CORRIENTE", label: "Corriente" },
     ],
   },
-  { key: "saldo", label: "SALDO", type: "number" as const },
+  { key: "saldo", label: "Saldo", type: "number" as const },
 ];
 
 const COLUMNAS_BANCOS = [
@@ -42,7 +42,7 @@ const COLUMNAS_BANCOS = [
   columnaEstado<Banco>(),
 ];
 
-const CAMPOS_FILTRO_BANCOS = [{ key: "nombre", label: "NOMBRE", type: "text" as const }];
+const CAMPOS_FILTRO_BANCOS = [{ key: "nombre", label: "Nombre", type: "text" as const }];
 
 /** Página de CUENTAS BANCARIAS con pestañas CUENTAS BANCARIAS y BANCOS. */
 export function CuentasBancariasPage() {
@@ -51,27 +51,27 @@ export function CuentasBancariasPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <PageHeader title="CUENTAS BANCARIAS" description="CUENTAS DE LA EMPRESA Y EL CATÁLOGO DE BANCOS." />
+      <PageHeader title="Cuentas bancarias" description="Cuentas de la empresa y el catálogo de bancos." />
       <Tabs value={pestana} onValueChange={(valor) => setPestana(valor === "bancos" ? "bancos" : "cuentas")} className="flex min-h-0 flex-1 flex-col gap-4">
         <TabsList>
-          <TabsTrigger value="cuentas">CUENTAS BANCARIAS</TabsTrigger>
-          <TabsTrigger value="bancos">BANCOS</TabsTrigger>
+          <TabsTrigger value="cuentas">Cuentas bancarias</TabsTrigger>
+          <TabsTrigger value="bancos">Bancos</TabsTrigger>
         </TabsList>
         <TabsContent value="cuentas" className="flex min-h-0 flex-1 flex-col pt-4">
           <Suspense fallback={null}>
             <CatalogoPanel<CuentaBancaria, CuentaBancariaInput>
               tableId="catalogos-cuentas-bancarias"
               urlPrefix="c_"
-              etiqueta="CUENTA BANCARIA"
+              etiqueta="Cuenta bancaria"
               recurso={cuentasBancariasApi}
               columnas={COLUMNAS_CUENTAS}
               camposFiltro={CAMPOS_FILTRO_CUENTAS}
               conAcciones
               campos={(registro) => [
-                { etiqueta: "BANCO", valor: registro.bancoNombre },
-                { etiqueta: "NÚMERO DE CUENTA", valor: registro.numeroCuenta },
-                { etiqueta: "TIPO", valor: registro.tipo },
-                { etiqueta: "SALDO", valor: formatearDinero(registro.saldo) },
+                { etiqueta: "Banco", valor: registro.bancoNombre },
+                { etiqueta: "Número de cuenta", valor: registro.numeroCuenta },
+                { etiqueta: "Tipo", valor: registro.tipo },
+                { etiqueta: "Saldo", valor: formatearDinero(registro.saldo) },
               ]}
               nombreRegistro={(registro) => `${registro.bancoNombre ?? ""} ${registro.numeroCuenta}`}
               formulario={(props) => <CuentaBancariaForm {...props} bancos={bancos.data ?? []} />}
@@ -83,12 +83,12 @@ export function CuentasBancariasPage() {
             <CatalogoPanel<Banco, BancoInput>
               tableId="catalogos-bancos"
               urlPrefix="b_"
-              etiqueta="BANCO"
+              etiqueta="Banco"
               recurso={bancosApi}
               columnas={COLUMNAS_BANCOS}
               camposFiltro={CAMPOS_FILTRO_BANCOS}
               conAcciones
-              campos={(registro) => [{ etiqueta: "NOMBRE", valor: registro.nombre }]}
+              campos={(registro) => [{ etiqueta: "Nombre", valor: registro.nombre }]}
               nombreRegistro={(registro) => registro.nombre}
               formulario={(props) => <BancoForm {...props} />}
             />

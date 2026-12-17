@@ -21,7 +21,7 @@ import { hoyLocal, inicioAnioLocal } from "../../domain/fechas";
 import { resumenCarteraApi } from "../../infrastructure/resumen-cartera-api";
 
 const TEXTO_VACIO = "—";
-const MENSAJE_PDF_ERROR = "NO SE PUDO DESCARGAR EL ESTADO DE CUENTA. INTÉNTELO DE NUEVO.";
+const MENSAJE_PDF_ERROR = "No se pudo descargar el estado de cuenta. inténtelo de nuevo.";
 
 function Kpi({ etiqueta, valor }: Readonly<{ etiqueta: string; valor: number }>) {
   return (
@@ -62,7 +62,7 @@ export function EstadoCuentaDrawer({ tipo, terceroId, onCerrar }: Readonly<Estad
   });
 
   const datos = consulta.data;
-  const nombre = datos ? aMayusculas(datos.tercero.nombre) ?? datos.tercero.nombre : "ESTADO DE CUENTA";
+  const nombre = datos ? aMayusculas(datos.tercero.nombre) ?? datos.tercero.nombre : "Estado de cuenta";
   const esProveedor = tipo === "proveedores";
 
   async function descargarPdf() {
@@ -82,14 +82,14 @@ export function EstadoCuentaDrawer({ tipo, terceroId, onCerrar }: Readonly<Estad
       open={terceroId !== null}
       onOpenChange={(siguiente) => (siguiente ? undefined : onCerrar())}
       title={nombre}
-      description="ESTADO DE CUENTA"
+      description="Estado de cuenta"
       width="xl"
     >
-      <div className="flex flex-col gap-4 uppercase">
-        <SectionCard dense title="RANGO DE FECHAS">
+      <div className="flex flex-col gap-4">
+        <SectionCard dense title="Rango de fechas">
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="estado-cuenta-desde">FECHA DESDE</Label>
+              <Label htmlFor="estado-cuenta-desde">Fecha desde</Label>
               <Input
                 id="estado-cuenta-desde"
                 type="date"
@@ -100,7 +100,7 @@ export function EstadoCuentaDrawer({ tipo, terceroId, onCerrar }: Readonly<Estad
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="estado-cuenta-hasta">FECHA HASTA</Label>
+              <Label htmlFor="estado-cuenta-hasta">Fecha hasta</Label>
               <Input
                 id="estado-cuenta-hasta"
                 type="date"
@@ -119,36 +119,36 @@ export function EstadoCuentaDrawer({ tipo, terceroId, onCerrar }: Readonly<Estad
               leftIcon={<DownloadIcon className="h-4 w-4" aria-hidden="true" />}
               onClick={() => void descargarPdf()}
             >
-              DESCARGAR PDF
+              Descargar PDF
             </AppButton>
           </div>
-          {!rangoValido ? <p className="mt-3 text-sm text-destructive">LA FECHA DESDE NO PUEDE SER POSTERIOR A LA FECHA HASTA.</p> : null}
+          {!rangoValido ? <p className="mt-3 text-sm text-destructive">La fecha desde no puede ser posterior a la fecha hasta.</p> : null}
         </SectionCard>
 
-        {consulta.isPending && rangoValido ? <p className="text-sm text-muted-foreground">CARGANDO ESTADO DE CUENTA…</p> : null}
-        {consulta.isError ? <p className="text-sm text-destructive">NO SE PUDO CARGAR EL ESTADO DE CUENTA.</p> : null}
+        {consulta.isPending && rangoValido ? <p className="text-sm text-muted-foreground">Cargando estado de cuenta…</p> : null}
+        {consulta.isError ? <p className="text-sm text-destructive">No se pudo cargar el estado de cuenta.</p> : null}
 
         {datos ? (
           <>
-            <SectionCard dense title="DATOS DEL TERCERO">
+            <SectionCard dense title="Datos del tercero">
               <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Dato etiqueta="NOMBRE" valor={datos.tercero.nombre} />
-                <Dato etiqueta="IDENTIFICACIÓN" valor={textoOpcional(datos.tercero.identificacion)} />
-                <Dato etiqueta="TELÉFONO" valor={textoOpcional(datos.tercero.telefono)} />
-                <Dato etiqueta="E-MAIL" valor={textoOpcional(datos.tercero.correo)} />
+                <Dato etiqueta="Nombre" valor={datos.tercero.nombre} />
+                <Dato etiqueta="Identificación" valor={textoOpcional(datos.tercero.identificacion)} />
+                <Dato etiqueta="Teléfono" valor={textoOpcional(datos.tercero.telefono)} />
+                <Dato etiqueta="E-mail" valor={textoOpcional(datos.tercero.correo)} />
               </dl>
             </SectionCard>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Kpi etiqueta="SALDO INICIAL" valor={datos.saldoInicial} />
-              <Kpi etiqueta="CARGOS" valor={datos.cargos} />
-              <Kpi etiqueta="ABONOS" valor={datos.abonos} />
-              <Kpi etiqueta="SALDO FINAL" valor={datos.saldoFinal} />
+              <Kpi etiqueta="Saldo inicial" valor={datos.saldoInicial} />
+              <Kpi etiqueta="Cargos" valor={datos.cargos} />
+              <Kpi etiqueta="Abonos" valor={datos.abonos} />
+              <Kpi etiqueta="Saldo final" valor={datos.saldoFinal} />
             </div>
 
-            <SectionCard dense title="MOVIMIENTOS">
+            <SectionCard dense title="Movimientos">
               {datos.movimientos.length === 0 ? (
-                <p className="text-sm text-muted-foreground">SIN MOVIMIENTOS EN EL RANGO.</p>
+                <p className="text-sm text-muted-foreground">Sin movimientos en el rango.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -192,9 +192,9 @@ export function EstadoCuentaDrawer({ tipo, terceroId, onCerrar }: Readonly<Estad
               )}
             </SectionCard>
 
-            <SectionCard dense title="CUOTAS PENDIENTES">
+            <SectionCard dense title="Cuotas pendientes">
               {datos.cuotasPendientes.length === 0 ? (
-                <p className="text-sm text-muted-foreground">SIN CUOTAS PENDIENTES A LA FECHA HASTA.</p>
+                <p className="text-sm text-muted-foreground">Sin cuotas pendientes a la fecha hasta.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">

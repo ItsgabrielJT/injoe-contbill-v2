@@ -82,7 +82,7 @@ export function ComprasPage() {
       { id: modo === "editar" ? idEditado : null, input },
       {
         onSuccess: (guardada) => {
-          toast.success(modo === "editar" ? "BORRADOR ACTUALIZADO" : "BORRADOR CREADO");
+          toast.success(modo === "editar" ? "Borrador actualizado" : "Borrador creado");
           cerrarFormulario();
           if (modo === "crear") abrir(guardada.id);
         },
@@ -97,7 +97,7 @@ export function ComprasPage() {
       { id: compra.id, datos },
       {
         onSuccess: () => {
-          toast.success("COMPRA PROCESADA");
+          toast.success("Compra procesada");
           setProcesarAbierto(false);
         },
         onError: (error) => toast.error(mensajeErrorCompra(error)),
@@ -111,7 +111,7 @@ export function ComprasPage() {
       { id: compra.id, lineas },
       {
         onSuccess: () => {
-          toast.success("PRODUCTOS INGRESADOS AL STOCK");
+          toast.success("Productos ingresados al stock");
           setIngresarAbierto(false);
         },
         onError: (error) => toast.error(mensajeErrorCompra(error)),
@@ -126,7 +126,7 @@ export function ComprasPage() {
       { id: compra.id, datos },
       {
         onSuccess: () => {
-          toast.success("DETALLES ACTUALIZADOS");
+          toast.success("Detalles actualizados");
           setDetallesAbierto(false);
         },
         onError: (error) => setErrorDetalles(mensajeErrorCompra(error)),
@@ -141,7 +141,7 @@ export function ComprasPage() {
       { id: compra.id, motivo },
       {
         onSuccess: () => {
-          toast.success("COMPRA ANULADA");
+          toast.success("Compra anulada");
           setAnularAbierto(false);
         },
         onError: (error) => setErrorAnular(mensajeErrorCompra(error)),
@@ -154,7 +154,7 @@ export function ComprasPage() {
     const id = eliminarFila.id;
     acciones.eliminar.mutate(id, {
       onSuccess: () => {
-        toast.success("BORRADOR ELIMINADO");
+        toast.success("Borrador eliminado");
         setEliminarFila(null);
         if (compraId === id) cerrar();
       },
@@ -168,11 +168,11 @@ export function ComprasPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
-        title="COMPRAS"
-        description="BORRADORES, COMPRAS PROCESADAS, RETENCIONES, INGRESO DE STOCK Y ANULACIONES."
+        title="Compras"
+        description="Borradores, compras procesadas, retenciones, ingreso de stock y anulaciones."
         actions={
           <AppButton variant="outline" leftIcon={<UploadIcon className="h-4 w-4" />} onClick={() => setImportarAbierto(true)}>
-            IMPORTAR XML/RIDE
+            Importar xml/ride
           </AppButton>
         }
       />
@@ -182,9 +182,9 @@ export function ComprasPage() {
         className="flex min-h-0 flex-1 flex-col gap-4"
       >
         <TabsList>
-          <TabsTrigger value="listado">LISTADO</TabsTrigger>
-          <TabsTrigger value="auditoria">AUDITORÍA</TabsTrigger>
-          <TabsTrigger value="homologaciones">HOMOLOGACIONES</TabsTrigger>
+          <TabsTrigger value="listado">Listado</TabsTrigger>
+          <TabsTrigger value="auditoria">Auditoría</TabsTrigger>
+          <TabsTrigger value="homologaciones">Homologaciones</TabsTrigger>
         </TabsList>
         <TabsContent value="listado" className="flex min-h-0 flex-1 flex-col pt-4">
           <ComprasTableSection
@@ -193,7 +193,7 @@ export function ComprasPage() {
             onEliminar={(fila) => setEliminarFila({ id: fila.id, numeroDocumento: fila.numeroDocumento })}
             toolbarActions={
               <AppButton leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => setModo("crear")}>
-                NUEVO BORRADOR
+                Nuevo borrador
               </AppButton>
             }
           />
@@ -210,7 +210,7 @@ export function ComprasPage() {
         <ImportarCompraModal
           onCerrar={() => setImportarAbierto(false)}
           onImportada={(nueva) => {
-            toast.success("COMPRA IMPORTADA");
+            toast.success("Compra importada");
             setImportarAbierto(false);
             abrir(nueva.id);
           }}
@@ -248,15 +248,15 @@ export function ComprasPage() {
         onOpenChange={(siguiente) => {
           if (!siguiente) cerrarFormulario();
         }}
-        title={modo === "editar" ? "EDITAR BORRADOR DE COMPRA" : "NUEVO BORRADOR DE COMPRA"}
+        title={modo === "editar" ? "Editar borrador de compra" : "Nuevo borrador de compra"}
         size="xl"
         footer={
           <>
             <AppButton variant="outline" onClick={cerrarFormulario} disabled={acciones.guardar.isPending}>
-              CANCELAR
+              Cancelar
             </AppButton>
             <AppButton type="submit" form={FORM_ID} loading={acciones.guardar.isPending}>
-              GUARDAR
+              Guardar
             </AppButton>
           </>
         }
@@ -319,11 +319,11 @@ export function ComprasPage() {
           <VoidReasonDialog
             open={anularAbierto}
             onOpenChange={setAnularAbierto}
-            title="ANULAR COMPRA"
-            description={`SE ANULARÁ LA COMPRA ${compra.numeroDocumento}. SE REVERTIRÁ EL INGRESO DE STOCK Y SE ANULARÁN LAS CUOTAS POR PAGAR.`}
-            confirmLabel="ANULAR"
-            warning="NO SE PUEDE ANULAR SI TIENE PAGOS O NOTAS DE CRÉDITO VIGENTES."
-            reasonLabel="MOTIVO DE ANULACIÓN"
+            title="Anular compra"
+            description={`Se anulará la compra ${compra.numeroDocumento}. Se revertirá el ingreso de stock y se anularán las cuotas por pagar.`}
+            confirmLabel="Anular"
+            warning="No se puede anular si tiene pagos o notas de crédito vigentes."
+            reasonLabel="Motivo de anulación"
             idPrefix="anular-compra"
             loading={acciones.anular.isPending}
             error={errorAnular}
@@ -337,9 +337,9 @@ export function ComprasPage() {
         onOpenChange={(siguiente) => {
           if (!siguiente) setEliminarFila(null);
         }}
-        title="ELIMINAR BORRADOR"
-        description={`¿SEGURO QUE DESEA ELIMINAR EL BORRADOR ${eliminarFila?.numeroDocumento ?? ""}? EL REGISTRO DEJARÁ DE LISTARSE.`}
-        confirmLabel="ELIMINAR"
+        title="Eliminar borrador"
+        description={`¿Seguro que desea eliminar el borrador ${eliminarFila?.numeroDocumento ?? ""}? El registro dejará de listarse.`}
+        confirmLabel="Eliminar"
         tone="danger"
         loading={acciones.eliminar.isPending}
         onConfirm={confirmarEliminar}

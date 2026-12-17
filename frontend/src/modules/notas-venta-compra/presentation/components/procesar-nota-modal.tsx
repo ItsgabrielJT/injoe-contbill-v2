@@ -15,8 +15,8 @@ const esquema = z.object({
   numeroAutorizacion: z
     .string()
     .trim()
-    .regex(PATRON_AUTORIZACION, "LA AUTORIZACIÓN DEBE TENER 10, 37 O 49 DÍGITOS"),
-  fechaAutorizacion: z.string().regex(PATRON_FECHA, "INGRESE LA FECHA DE AUTORIZACIÓN"),
+    .regex(PATRON_AUTORIZACION, "La autorización debe tener 10, 37 o 49 dígitos"),
+  fechaAutorizacion: z.string().regex(PATRON_FECHA, "Ingrese la fecha de autorización"),
   fechaVencimiento: z.string(),
   fechaPago: z.string(),
 });
@@ -50,16 +50,16 @@ export function ProcesarNotaModal({ abierto, onCerrar, numeroNota, guardando, on
           onCerrar();
         }
       }}
-      title={`PROCESAR NOTA ${numeroNota}`}
-      description="AUTORIZACIÓN DEL SRI Y FECHAS. AL PROCESAR SE CREAN LAS CUOTAS POR PAGAR."
+      title={`Procesar nota ${numeroNota}`}
+      description="Autorización del SRI y fechas. al procesar se crean las cuotas por pagar."
       size="sm"
       footer={
         <>
           <AppButton variant="outline" onClick={onCerrar} disabled={guardando}>
-            CANCELAR
+            Cancelar
           </AppButton>
           <AppButton type="submit" form={FORM_ID} loading={guardando}>
-            PROCESAR
+            Procesar
           </AppButton>
         </>
       }
@@ -79,10 +79,10 @@ export function ProcesarNotaModal({ abierto, onCerrar, numeroNota, guardando, on
       >
         <TextField
           id="procesar-nota-autorizacion"
-          label="NÚM. AUTORIZACIÓN SRI"
+          label="Núm. autorización SRI"
           required
           inputMode="numeric"
-          hint="10, 37 O 49 DÍGITOS"
+          hint="10, 37 o 49 dígitos"
           error={errores.numeroAutorizacion?.message}
           {...register("numeroAutorizacion")}
         />
@@ -92,11 +92,11 @@ export function ProcesarNotaModal({ abierto, onCerrar, numeroNota, guardando, on
           {errores.fechaAutorizacion ? <span className="text-xs text-destructive">{errores.fechaAutorizacion.message}</span> : null}
         </label>
         <label htmlFor="procesar-nota-vencimiento" className="grid gap-1.5 text-sm font-medium">
-          FECHA DE VENCIMIENTO
+          Fecha de vencimiento
           <input id="procesar-nota-vencimiento" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm font-normal" {...register("fechaVencimiento")} />
         </label>
         <label htmlFor="procesar-nota-pago" className="grid gap-1.5 text-sm font-medium">
-          FECHA DE PAGO
+          Fecha de pago
           <input id="procesar-nota-pago" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm font-normal" {...register("fechaPago")} />
         </label>
       </form>

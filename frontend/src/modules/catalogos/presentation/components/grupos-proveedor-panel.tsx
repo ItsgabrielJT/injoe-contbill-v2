@@ -12,7 +12,7 @@ export function GruposProveedorPanel() {
     <CatalogoPanel<GrupoProveedor, GrupoProveedorInput>
       tableId="catalogos-grupos-proveedor"
       urlPrefix="g_"
-      etiqueta="GRUPO DE PROVEEDOR"
+      etiqueta="Grupo de proveedor"
       recurso={gruposProveedorApi}
       columnas={[
         columnaCatalogo<GrupoProveedor>("codigo", "CÓDIGO", (registro) => registro.codigo),
@@ -21,14 +21,14 @@ export function GruposProveedorPanel() {
         columnaEstado<GrupoProveedor>(),
       ]}
       camposFiltro={[
-        { key: "codigo", label: "CÓDIGO", type: "text" },
-        { key: "nombre", label: "NOMBRE", type: "text" },
-        { key: "descripcion", label: "DESCRIPCIÓN", type: "text" },
+        { key: "codigo", label: "Código", type: "text" },
+        { key: "nombre", label: "Nombre", type: "text" },
+        { key: "descripcion", label: "Descripción", type: "text" },
       ]}
       campos={(registro) => [
-        { etiqueta: "CÓDIGO", valor: registro.codigo },
-        { etiqueta: "NOMBRE", valor: registro.nombre },
-        { etiqueta: "DESCRIPCIÓN", valor: registro.descripcion },
+        { etiqueta: "Código", valor: registro.codigo },
+        { etiqueta: "Nombre", valor: registro.nombre },
+        { etiqueta: "Descripción", valor: registro.descripcion },
       ]}
       nombreRegistro={(registro) => registro.nombre}
       formulario={(props) => <GrupoProveedorForm {...props} />}

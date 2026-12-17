@@ -7,7 +7,7 @@ import { notasCreditoProveedorApi } from "../../infrastructure/notas-credito-pro
 import type { AsignacionNc, NotaCreditoInput } from "../../domain/entities";
 import { NOTAS_CREDITO_KEY } from "../../domain/query-keys";
 
-const ERROR_GENERICO = "NO SE PUDO COMPLETAR LA OPERACIÓN. INTÉNTELO DE NUEVO.";
+const ERROR_GENERICO = "No se pudo completar la operación. inténtelo de nuevo.";
 
 /** Mensaje del backend (en MAYÚSCULAS) o genérico si el error no viene de la API. */
 export function mensajeErrorNc(error: unknown): string {

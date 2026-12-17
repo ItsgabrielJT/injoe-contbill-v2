@@ -7,7 +7,7 @@ const PagosPage = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">CARGANDO PAGOS…</div>
+      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">Cargando pagos…</div>
     ),
   },
 );

@@ -30,7 +30,7 @@ export function NuevaNotaCreditoModal({ abierto, onCerrar, detalle = null, compr
       { id: detalle?.id ?? null, input },
       {
         onSuccess: (guardada) => {
-          toast.success(editando ? "BORRADOR ACTUALIZADO" : "BORRADOR CREADO");
+          toast.success(editando ? "Borrador actualizado" : "Borrador creado");
           onCerrar();
           onGuardada?.(guardada.id);
         },
@@ -45,16 +45,16 @@ export function NuevaNotaCreditoModal({ abierto, onCerrar, detalle = null, compr
       onOpenChange={(siguiente) => {
         if (!siguiente && !acciones.guardar.isPending) onCerrar();
       }}
-      title={editando ? "EDITAR BORRADOR DE N/C" : "NUEVA NOTA DE CRÉDITO"}
-      description="LA N/C SE APLICA A LAS CUOTAS DE LA COMPRA AL PROCESARLA."
+      title={editando ? "Editar borrador de N/C" : "Nueva nota de crédito"}
+      description="La N/C se aplica a las cuotas de la compra al procesarla."
       size="xl"
       footer={
         <>
           <AppButton variant="outline" onClick={onCerrar} disabled={acciones.guardar.isPending}>
-            CANCELAR
+            Cancelar
           </AppButton>
           <AppButton type="submit" form={FORM_ID} loading={acciones.guardar.isPending}>
-            GUARDAR
+            Guardar
           </AppButton>
         </>
       }

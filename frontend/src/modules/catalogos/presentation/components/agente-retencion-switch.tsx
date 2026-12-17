@@ -37,11 +37,11 @@ export function AgenteRetencionSwitch() {
     guardar.mutate(pendiente, {
       onSuccess: (valor) => {
         queryClient.setQueryData(CLAVE, valor);
-        toast.success(valor ? "EMPRESA MARCADA COMO AGENTE DE RETENCIÓN" : "EMPRESA YA NO ES AGENTE DE RETENCIÓN");
+        toast.success(valor ? "Empresa marcada como agente de retención" : "Empresa ya no es agente de retención");
         setPendiente(null);
       },
       onError: (error) => {
-        const texto = error instanceof ApiError ? error.message : "NO SE PUDO GUARDAR LA CONFIGURACIÓN";
+        const texto = error instanceof ApiError ? error.message : "No se pudo guardar la configuración";
         toast.error(aMayusculas(texto) ?? "");
         setPendiente(null);
       },
@@ -52,13 +52,13 @@ export function AgenteRetencionSwitch() {
     <>
       <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium uppercase text-foreground">EMPRESA AGENTE DE RETENCIÓN</p>
-          <p className="text-xs uppercase text-muted-foreground">INDICA SI LA EMPRESA ACTÚA COMO AGENTE DE RETENCIÓN.</p>
+          <p className="text-sm font-medium text-foreground">Empresa agente de retención</p>
+          <p className="text-xs text-muted-foreground">Indica si la empresa actúa como agente de retención.</p>
         </div>
         <div className="flex items-center gap-3">
           <StatusBadge active={activo} activeLabel="SÍ" inactiveLabel="NO" />
           <Switch
-            aria-label="EMPRESA AGENTE DE RETENCIÓN"
+            aria-label="Empresa agente de retención"
             checked={activo}
             disabled={consulta.isPending || guardar.isPending || token === ""}
             onCheckedChange={(valor) => setPendiente(valor)}
@@ -70,13 +70,13 @@ export function AgenteRetencionSwitch() {
         onOpenChange={(siguiente) => {
           if (!siguiente) setPendiente(null);
         }}
-        title="EMPRESA AGENTE DE RETENCIÓN"
+        title="Empresa agente de retención"
         description={
           pendiente
-            ? "¿CONFIRMA QUE LA EMPRESA ES AGENTE DE RETENCIÓN?"
-            : "¿CONFIRMA QUE LA EMPRESA DEJA DE SER AGENTE DE RETENCIÓN?"
+            ? "¿confirma que la empresa es agente de retención?"
+            : "¿confirma que la empresa deja de ser agente de retención?"
         }
-        confirmLabel="CONFIRMAR"
+        confirmLabel="Confirmar"
         loading={guardar.isPending}
         onConfirm={confirmar}
       />

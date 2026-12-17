@@ -15,9 +15,9 @@ const PATRON_AUTORIZACION = /^(\d{10}|\d{37}|\d{49})$/;
 const FORM_ID = "formulario-detalles-nota";
 
 const esquema = z.object({
-  notas: z.string().max(1000, "MÁXIMO 1000 CARACTERES"),
-  numeroAutorizacion: z.string().trim().refine((valor) => valor === "" || PATRON_AUTORIZACION.test(valor), "LA AUTORIZACIÓN DEBE TENER 10, 37 O 49 DÍGITOS"),
-  fechaAutorizacion: z.string().refine((valor) => valor === "" || PATRON_FECHA.test(valor), "FECHA NO VÁLIDA"),
+  notas: z.string().max(1000, "Máximo 1000 caracteres"),
+  numeroAutorizacion: z.string().trim().refine((valor) => valor === "" || PATRON_AUTORIZACION.test(valor), "La autorización debe tener 10, 37 o 49 dígitos"),
+  fechaAutorizacion: z.string().refine((valor) => valor === "" || PATRON_FECHA.test(valor), "Fecha no válida"),
 });
 
 type Valores = z.infer<typeof esquema>;
@@ -49,16 +49,16 @@ export function EditarDetallesNotaModal({ abierto, onCerrar, detalle, guardando,
       onOpenChange={(siguiente) => {
         if (!siguiente && !guardando) onCerrar();
       }}
-      title={`EDITAR DETALLES DE LA NOTA ${detalle.numeroNota}`}
-      description="NOTAS, AUTORIZACIÓN DEL SRI Y SU FECHA. LAS CUOTAS NO CAMBIAN."
+      title={`Editar detalles de la nota ${detalle.numeroNota}`}
+      description="Notas, autorización del SRI y su fecha. las cuotas no cambian."
       size="md"
       footer={
         <>
           <AppButton variant="outline" onClick={onCerrar} disabled={guardando}>
-            CANCELAR
+            Cancelar
           </AppButton>
           <AppButton type="submit" form={FORM_ID} loading={guardando}>
-            GUARDAR
+            Guardar
           </AppButton>
         </>
       }
@@ -75,22 +75,22 @@ export function EditarDetallesNotaModal({ abierto, onCerrar, detalle, guardando,
           }),
         )}
       >
-        {error ? <InfoPanel title="NO SE PUDO GUARDAR" tone="warning">{error}</InfoPanel> : null}
+        {error ? <InfoPanel title="No se pudo guardar" tone="warning">{error}</InfoPanel> : null}
         <TextField
           id="detalles-nota-autorizacion"
-          label="NÚM. AUTORIZACIÓN SRI"
+          label="Núm. autorización SRI"
           uppercase
           inputMode="numeric"
-          hint="10, 37 O 49 DÍGITOS"
+          hint="10, 37 o 49 dígitos"
           error={errores.numeroAutorizacion?.message}
           {...register("numeroAutorizacion")}
         />
         <label htmlFor="detalles-nota-fecha" className="grid gap-1.5 text-sm font-medium">
-          FECHA DE AUTORIZACIÓN SRI
+          Fecha de autorización SRI
           <input id="detalles-nota-fecha" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm font-normal" {...register("fechaAutorizacion")} />
           {errores.fechaAutorizacion ? <span className="text-xs text-destructive">{errores.fechaAutorizacion.message}</span> : null}
         </label>
-        <TextareaField id="detalles-nota-notas" label="NOTAS" uppercase rows={3} maxLength={1000} error={errores.notas?.message} {...register("notas")} />
+        <TextareaField id="detalles-nota-notas" label="Notas" uppercase rows={3} maxLength={1000} error={errores.notas?.message} {...register("notas")} />
       </form>
     </AppModal>
   );

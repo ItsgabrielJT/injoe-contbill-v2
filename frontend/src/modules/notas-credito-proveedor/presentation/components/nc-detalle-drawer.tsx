@@ -14,6 +14,7 @@ import { formatearDinero, formatearFecha, formatearFechaHora, formatearNumero } 
 import type { DetalleNc } from "../../domain/entities";
 import { estadoNcInfo, tipoNcLabel } from "../../domain/status";
 import { notasCreditoProveedorApi } from "../../infrastructure/notas-credito-proveedor-api";
+import { aFormatoOracion } from "@/shared/lib/formato";
 
 const TEXTO_VACIO = "—";
 
@@ -50,7 +51,7 @@ function Seccion({ titulo, children }: Readonly<{ titulo: string; children: Reac
 /** Resumen legible de una asignación guardada por el backend (pares clave: valor). */
 function resumenAsignacion(registro: Record<string, unknown>): string {
   return Object.entries(registro)
-    .map(([clave, valor]) => `${clave.toUpperCase()}: ${String(valor ?? TEXTO_VACIO)}`)
+    .map(([clave, valor]) => `${aFormatoOracion(clave)}: ${String(valor ?? TEXTO_VACIO)}`)
     .join(" · ");
 }
 
@@ -67,13 +68,13 @@ export function NcDetalleDrawer({
   onAnular,
   onEliminar,
 }: Readonly<NcDetalleDrawerProps>) {
-  const titulo = detalle ? `N/C ${detalle.numero}` : "NOTA DE CRÉDITO";
+  const titulo = detalle ? `N/C ${detalle.numero}` : "Nota de crédito";
 
   async function descargar(accion: () => Promise<void>) {
     try {
       await accion();
     } catch (fallo) {
-      toast.error(isApiError(fallo) ? fallo.message.toUpperCase() : "NO SE PUDO GENERAR EL PDF");
+      toast.error(isApiError(fallo) ? aFormatoOracion(fallo.message) : "No se pudo generar el PDF");
     }
   }
 
@@ -83,36 +84,36 @@ export function NcDetalleDrawer({
   const aplicadoTotal = detalle?.cuotas.reduce((suma, cuota) => suma + cuota.monto, 0) ?? 0;
 
   return (
-    <AppDrawer open={abierto} onOpenChange={(siguiente) => (siguiente ? undefined : onCerrar())} title={titulo} description="NOTA DE CRÉDITO DE PROVEEDOR" width="xl">
-      {cargando ? <p className="text-sm text-muted-foreground">CARGANDO NOTA DE CRÉDITO…</p> : null}
+    <AppDrawer open={abierto} onOpenChange={(siguiente) => (siguiente ? undefined : onCerrar())} title={titulo} description="Nota de crédito de proveedor" width="xl">
+      {cargando ? <p className="text-sm text-muted-foreground">Cargando nota de crédito…</p> : null}
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {detalle ? (
-        <div className="flex flex-col gap-4 uppercase">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
             {estado ? <DocumentStatusChip tone={estado.tone} label={estado.label} /> : null}
             {detalle.banderas.puedeProcesar ? (
               <AppButton size="sm" leftIcon={<CheckIcon className="h-4 w-4" />} onClick={onProcesar}>
-                PROCESAR
+                Procesar
               </AppButton>
             ) : null}
             {detalle.banderas.puedeReasignar ? (
               <AppButton size="sm" variant="outline" leftIcon={<RefreshCwIcon className="h-4 w-4" />} onClick={onReasignar}>
-                REASIGNAR
+                Reasignar
               </AppButton>
             ) : null}
             {detalle.banderas.puedeEditar ? (
               <AppButton size="sm" variant="outline" leftIcon={<PencilIcon className="h-4 w-4" />} onClick={onEditar}>
-                EDITAR
+                Editar
               </AppButton>
             ) : null}
             {detalle.banderas.puedeAnular ? (
               <AppButton size="sm" variant="danger" leftIcon={<BanIcon className="h-4 w-4" />} onClick={onAnular}>
-                ANULAR
+                Anular
               </AppButton>
             ) : null}
             {detalle.banderas.puedeEliminar ? (
               <AppButton size="sm" variant="danger" leftIcon={<Trash2Icon className="h-4 w-4" />} onClick={onEliminar}>
-                ELIMINAR
+                Eliminar
               </AppButton>
             ) : null}
             <AppButton size="sm" variant="outline" leftIcon={<FileTextIcon className="h-4 w-4" />} onClick={() => void descargar(() => notasCreditoProveedorApi.descargarPdf(detalle.id))}>
@@ -123,35 +124,35 @@ export function NcDetalleDrawer({
               className="inline-flex h-8 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
             >
               <ReceiptIcon className="h-4 w-4" />
-              VER COMPRA
+              Ver compra
             </Link>
           </div>
 
-          <SectionCard dense title="DATOS DE LA NOTA">
+          <SectionCard dense title="Datos de la nota">
             <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <Dato etiqueta="COMPRA" valor={detalle.compra.numero ?? TEXTO_VACIO} />
-              <Dato etiqueta="PROVEEDOR" valor={`${detalle.proveedor.nombre} · ${detalle.proveedor.identificacion}`} />
-              <Dato etiqueta="FECHA EMISIÓN" valor={formatearFecha(detalle.fechaEmision) || TEXTO_VACIO} />
-              <Dato etiqueta="TIPO N/C" valor={tipoNcLabel(detalle.tipo)} />
-              <Dato etiqueta="NÚM. AUTORIZACIÓN" valor={detalle.numeroAutorizacion ?? TEXTO_VACIO} />
-              <Dato etiqueta="CLAVE DE ACCESO" valor={detalle.claveAcceso ?? TEXTO_VACIO} />
-              <Dato etiqueta="CÓDIGO DE MOTIVO" valor={detalle.motivoCodigo ?? TEXTO_VACIO} />
-              <Dato etiqueta="MOTIVO" valor={detalle.motivo ?? TEXTO_VACIO} />
-              <Dato etiqueta="OBSERVACIÓN" valor={detalle.observacion ?? TEXTO_VACIO} />
+              <Dato etiqueta="Compra" valor={detalle.compra.numero ?? TEXTO_VACIO} />
+              <Dato etiqueta="Proveedor" valor={`${detalle.proveedor.nombre} · ${detalle.proveedor.identificacion}`} />
+              <Dato etiqueta="Fecha emisión" valor={formatearFecha(detalle.fechaEmision) || TEXTO_VACIO} />
+              <Dato etiqueta="Tipo N/C" valor={tipoNcLabel(detalle.tipo)} />
+              <Dato etiqueta="Núm. autorización" valor={detalle.numeroAutorizacion ?? TEXTO_VACIO} />
+              <Dato etiqueta="Clave de acceso" valor={detalle.claveAcceso ?? TEXTO_VACIO} />
+              <Dato etiqueta="Código de motivo" valor={detalle.motivoCodigo ?? TEXTO_VACIO} />
+              <Dato etiqueta="Motivo" valor={detalle.motivo ?? TEXTO_VACIO} />
+              <Dato etiqueta="Observación" valor={detalle.observacion ?? TEXTO_VACIO} />
             </dl>
             <dl className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <Dato etiqueta="SUBTOTAL" valor={formatearDinero(detalle.totales.subtotal)} />
+              <Dato etiqueta="Subtotal" valor={formatearDinero(detalle.totales.subtotal)} />
               <Dato etiqueta="I.V.A. (%)" valor={formatearDinero(detalle.totales.iva)} />
-              <Dato etiqueta="TOTAL" valor={formatearDinero(detalle.totales.total)} />
-              <Dato etiqueta="APLICADO" valor={formatearDinero(aplicadoTotal)} />
-              <Dato etiqueta="APLICADO EL" valor={formatearFechaHora(detalle.aplicadoEn) || TEXTO_VACIO} />
-              <Dato etiqueta="PROCESADO POR" valor={detalle.procesado.por ?? TEXTO_VACIO} />
+              <Dato etiqueta="Total" valor={formatearDinero(detalle.totales.total)} />
+              <Dato etiqueta="Aplicado" valor={formatearDinero(aplicadoTotal)} />
+              <Dato etiqueta="Aplicado el" valor={formatearFechaHora(detalle.aplicadoEn) || TEXTO_VACIO} />
+              <Dato etiqueta="Procesado por" valor={detalle.procesado.por ?? TEXTO_VACIO} />
             </dl>
           </SectionCard>
 
-          <Seccion titulo="ÍTEMS">
+          <Seccion titulo="Ítems">
             {detalle.items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">SIN ÍTEMS.</p>
+              <p className="text-sm text-muted-foreground">Sin ítems.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -180,38 +181,38 @@ export function NcDetalleDrawer({
             )}
           </Seccion>
 
-          <Seccion titulo="SALIDA POR DEVOLUCIÓN">
+          <Seccion titulo="Salida por devolución">
             {movimientosSalida.length === 0 ? (
-              <p className="text-sm text-muted-foreground">SIN SALIDAS POR DEVOLUCIÓN.</p>
+              <p className="text-sm text-muted-foreground">Sin salidas por devolución.</p>
             ) : (
               <div className="flex flex-col gap-3">
                 {movimientosSalida.map((movimiento) => (
                   <div key={movimiento.id} className="flex flex-col gap-1 text-sm">
-                    <span className="font-medium break-words">{`${movimiento.descripcion} · BODEGA: ${movimiento.bodegaNombre ?? TEXTO_VACIO}`}</span>
+                    <span className="font-medium break-words">{`${movimiento.descripcion} · bodega: ${movimiento.bodegaNombre ?? TEXTO_VACIO}`}</span>
                   </div>
                 ))}
               </div>
             )}
           </Seccion>
 
-          <Seccion titulo="REVERSO">
+          <Seccion titulo="Reverso">
             {movimientosReverso.length === 0 ? (
-              <p className="text-sm text-muted-foreground">SIN REVERSOS DE INVENTARIO.</p>
+              <p className="text-sm text-muted-foreground">Sin reversos de inventario.</p>
             ) : (
               <div className="flex flex-col gap-3">
                 {movimientosReverso.map((movimiento) => (
                   <div key={movimiento.id} className="flex flex-col gap-1 text-sm">
-                    <span className="font-medium break-words">{`${movimiento.descripcion} · BODEGA: ${movimiento.bodegaNombre ?? TEXTO_VACIO}`}</span>
-                    {movimiento.motivo ? <span className="text-muted-foreground">{`MOTIVO: ${movimiento.motivo}`}</span> : null}
+                    <span className="font-medium break-words">{`${movimiento.descripcion} · bodega: ${movimiento.bodegaNombre ?? TEXTO_VACIO}`}</span>
+                    {movimiento.motivo ? <span className="text-muted-foreground">{`Motivo: ${movimiento.motivo}`}</span> : null}
                   </div>
                 ))}
               </div>
             )}
           </Seccion>
 
-          <Seccion titulo="CUOTAS DESCONTADAS">
+          <Seccion titulo="Cuotas descontadas">
             {detalle.cuotas.length === 0 ? (
-              <p className="text-sm text-muted-foreground">SIN CUOTAS DESCONTADAS. SE APLICAN AL PROCESAR.</p>
+              <p className="text-sm text-muted-foreground">Sin cuotas descontadas. se aplican al procesar.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -236,31 +237,31 @@ export function NcDetalleDrawer({
             )}
           </Seccion>
 
-          <Seccion titulo="HISTORIAL DE REASIGNACIONES">
+          <Seccion titulo="Historial de reasignaciones">
             {detalle.reasignaciones.length === 0 ? (
-              <p className="text-sm text-muted-foreground">SIN REASIGNACIONES.</p>
+              <p className="text-sm text-muted-foreground">Sin reasignaciones.</p>
             ) : (
               <div className="flex flex-col gap-3">
                 {detalle.reasignaciones.map((cambio, indice) => (
                   <div key={`${cambio.cambiadoEn}-${indice}`} className="flex flex-col gap-1 text-sm">
-                    <span className="font-medium">{`${formatearFechaHora(cambio.cambiadoEn)} · USUARIO: ${cambio.cambiadoPor ?? TEXTO_VACIO}`}</span>
-                    <span className="text-muted-foreground">{`ANTES: ${cambio.antes.map(resumenAsignacion).join(" | ") || TEXTO_VACIO}`}</span>
-                    <span className="text-muted-foreground">{`DESPUÉS: ${cambio.despues.map(resumenAsignacion).join(" | ") || TEXTO_VACIO}`}</span>
+                    <span className="font-medium">{`${formatearFechaHora(cambio.cambiadoEn)} · usuario: ${cambio.cambiadoPor ?? TEXTO_VACIO}`}</span>
+                    <span className="text-muted-foreground">{`Antes: ${cambio.antes.map(resumenAsignacion).join(" | ") || TEXTO_VACIO}`}</span>
+                    <span className="text-muted-foreground">{`Después: ${cambio.despues.map(resumenAsignacion).join(" | ") || TEXTO_VACIO}`}</span>
                   </div>
                 ))}
               </div>
             )}
           </Seccion>
 
-          <Seccion titulo="ANULACIÓN">
+          <Seccion titulo="Anulación">
             {detalle.anulacion ? (
               <dl className="grid gap-3 sm:grid-cols-3">
-                <Dato etiqueta="MOTIVO" valor={detalle.anulacion.motivo} />
-                <Dato etiqueta="USUARIO" valor={detalle.anulacion.usuario ?? TEXTO_VACIO} />
-                <Dato etiqueta="FECHA" valor={formatearFechaHora(detalle.anulacion.fecha) || TEXTO_VACIO} />
+                <Dato etiqueta="Motivo" valor={detalle.anulacion.motivo} />
+                <Dato etiqueta="Usuario" valor={detalle.anulacion.usuario ?? TEXTO_VACIO} />
+                <Dato etiqueta="Fecha" valor={formatearFechaHora(detalle.anulacion.fecha) || TEXTO_VACIO} />
               </dl>
             ) : (
-              <p className="text-sm text-muted-foreground">LA NOTA NO ESTÁ ANULADA.</p>
+              <p className="text-sm text-muted-foreground">La nota no está anulada.</p>
             )}
           </Seccion>
 

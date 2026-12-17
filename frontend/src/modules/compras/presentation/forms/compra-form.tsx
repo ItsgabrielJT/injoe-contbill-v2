@@ -30,6 +30,7 @@ import { COMPRAS_KEY } from "../../domain/query-keys";
 import { TIPO_IMPUESTO_OPCIONES } from "../../domain/status";
 import { comprasApi } from "../../infrastructure/compras-api";
 import { mensajeErrorCompra } from "../hooks/use-compras";
+import { aFormatoOracion } from "@/shared/lib/formato";
 
 const TIPOS_IMPUESTO = ["0", "5", "15", "no_objeto", "exento_iva"] as const;
 const PATRON_DECIMAL = /^\d+(\.\d{1,2})?$/;
@@ -41,37 +42,37 @@ const itemEsquema = z
     productoId: z.number().nullable(),
     servicioId: z.number().nullable(),
     nombre: z.string(),
-    codigo: z.string().max(50, "MÁXIMO 50 CARACTERES"),
-    descripcion: z.string().max(500, "MÁXIMO 500 CARACTERES"),
+    codigo: z.string().max(50, "Máximo 50 caracteres"),
+    descripcion: z.string().max(500, "Máximo 500 caracteres"),
     bodegaId: z.number().nullable(),
-    cantidad: z.string().refine((valor) => PATRON_DECIMAL.test(valor) && Number(valor) > 0, "CANTIDAD MAYOR A CERO"),
-    precioUnitario: z.string().refine((valor) => PATRON_DECIMAL.test(valor), "PRECIO NO VÁLIDO"),
+    cantidad: z.string().refine((valor) => PATRON_DECIMAL.test(valor) && Number(valor) > 0, "Cantidad mayor a cero"),
+    precioUnitario: z.string().refine((valor) => PATRON_DECIMAL.test(valor), "Precio no válido"),
     descuentoPorcentaje: z
       .string()
-      .refine((valor) => valor === "" || (PATRON_DECIMAL.test(valor) && Number(valor) <= 100), "DESCUENTO ENTRE 0 Y 100"),
+      .refine((valor) => valor === "" || (PATRON_DECIMAL.test(valor) && Number(valor) <= 100), "Descuento entre 0 y 100"),
     tipoImpuesto: z.enum(TIPOS_IMPUESTO),
   })
   .refine((item) => item.productoId !== null || item.servicioId !== null, {
-    message: "SELECCIONE UN PRODUCTO O SERVICIO",
+    message: "Seleccione un producto o servicio",
     path: ["nombre"],
   });
 
 const esquema = z.object({
-  numeroDocumento: z.string().trim().min(1, "EL NÚMERO DE DOCUMENTO ES OBLIGATORIO").max(40, "MÁXIMO 40 CARACTERES"),
-  proveedorId: z.number().nullable().refine((valor) => Boolean(valor), "SELECCIONE UN PROVEEDOR"),
+  numeroDocumento: z.string().trim().min(1, "El número de documento es obligatorio").max(40, "Máximo 40 caracteres"),
+  proveedorId: z.number().nullable().refine((valor) => Boolean(valor), "Seleccione un proveedor"),
   proveedorNombre: z.string(),
-  fechaEmision: z.string().regex(PATRON_FECHA, "LA FECHA DE EMISIÓN ES OBLIGATORIA"),
+  fechaEmision: z.string().regex(PATRON_FECHA, "La fecha de emisión es obligatoria"),
   fechaVencimiento: z.string(),
   fechaPago: z.string(),
   tipoCreditoId: z.number().nullable(),
   sustentoTributarioId: z.number().nullable(),
   bodegaId: z.number().nullable(),
   formaPagoId: z.number().nullable(),
-  numeroAutorizacion: z.string().max(60, "MÁXIMO 60 CARACTERES"),
-  notas: z.string().max(1000, "MÁXIMO 1000 CARACTERES"),
-  terminos: z.string().max(1000, "MÁXIMO 1000 CARACTERES"),
+  numeroAutorizacion: z.string().max(60, "Máximo 60 caracteres"),
+  notas: z.string().max(1000, "Máximo 1000 caracteres"),
+  terminos: z.string().max(1000, "Máximo 1000 caracteres"),
   retencionesIds: z.array(z.number()),
-  items: z.array(itemEsquema).min(1, "AGREGUE AL MENOS UN ÍTEM").max(200, "MÁXIMO 200 ÍTEMS"),
+  items: z.array(itemEsquema).min(1, "Agregue al menos un ítem").max(200, "Máximo 200 ítems"),
 });
 
 type Valores = z.infer<typeof esquema>;
@@ -281,18 +282,18 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
       className="flex flex-col gap-4"
       onSubmit={handleSubmit((datos) => onSubmit(aEntrada(datos)))}
     >
-      <SectionCard title="DATOS DEL DOCUMENTO">
+      <SectionCard title="Datos del documento">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <TextField
             id="compra-numero"
-            label="NÚM. DOCUMENTO"
+            label="Núm. documento"
             required
             uppercase
             maxLength={40}
             error={errores.numeroDocumento?.message}
             {...register("numeroDocumento")}
           />
-          <FormField label="PROVEEDOR" htmlFor="compra-proveedor" required error={errores.proveedorId?.message}>
+          <FormField label="Proveedor" htmlFor="compra-proveedor" required error={errores.proveedorId?.message}>
             <Controller
               control={control}
               name="proveedorId"
@@ -306,7 +307,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                   getValue={(proveedor) => proveedor.id}
                   getLabel={(proveedor) => `${proveedor.identificacion} · ${proveedor.nombre}`}
                   queryKey={[COMPRAS_KEY, "proveedores-formulario"]}
-                  placeholder="BUSCAR PROVEEDOR (3+ CARACTERES)…"
+                  placeholder="Buscar proveedor (3+ caracteres)…"
                   ariaInvalid={Boolean(errores.proveedorId)}
                   onChange={(proveedor) => {
                     field.onChange(proveedor?.id ?? null);
@@ -316,7 +317,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
               )}
             />
           </FormField>
-          <FormField label="SUSTENTO TRIBUTARIO" htmlFor="compra-sustento">
+          <FormField label="Sustento tributario" htmlFor="compra-sustento">
             <Controller
               control={control}
               name="sustentoTributarioId"
@@ -325,23 +326,23 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                   id="compra-sustento"
                   options={opcionesSelect(catalogoSustentos.data)}
                   value={field.value}
-                  placeholder="SELECCIONE"
+                  placeholder="Seleccione"
                   clearable
                   onChange={field.onChange}
                 />
               )}
             />
           </FormField>
-          <FormField label="FECHA EMISIÓN" htmlFor="compra-emision" required error={errores.fechaEmision?.message}>
+          <FormField label="Fecha emisión" htmlFor="compra-emision" required error={errores.fechaEmision?.message}>
             <input id="compra-emision" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm" {...register("fechaEmision")} />
           </FormField>
-          <FormField label="FECHA VENCIMIENTO" htmlFor="compra-vencimiento">
+          <FormField label="Fecha vencimiento" htmlFor="compra-vencimiento">
             <input id="compra-vencimiento" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm" {...register("fechaVencimiento")} />
           </FormField>
-          <FormField label="FECHA DE PAGO" htmlFor="compra-pago">
+          <FormField label="Fecha de pago" htmlFor="compra-pago">
             <input id="compra-pago" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm" {...register("fechaPago")} />
           </FormField>
-          <FormField label="TIPO DE CRÉDITO" htmlFor="compra-credito">
+          <FormField label="Tipo de crédito" htmlFor="compra-credito">
             <Controller
               control={control}
               name="tipoCreditoId"
@@ -350,14 +351,14 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                   id="compra-credito"
                   options={opcionesSelect(catalogoTiposCredito.data)}
                   value={field.value}
-                  placeholder="CONTADO"
+                  placeholder="Contado"
                   clearable
                   onChange={field.onChange}
                 />
               )}
             />
           </FormField>
-          <FormField label="BODEGA" htmlFor="compra-bodega">
+          <FormField label="Bodega" htmlFor="compra-bodega">
             <Controller
               control={control}
               name="bodegaId"
@@ -366,14 +367,14 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                   id="compra-bodega"
                   options={opcionesSelect(catalogoBodegas.data)}
                   value={field.value}
-                  placeholder="SELECCIONE"
+                  placeholder="Seleccione"
                   clearable
                   onChange={field.onChange}
                 />
               )}
             />
           </FormField>
-          <FormField label="FORMA DE PAGO" htmlFor="compra-forma-pago">
+          <FormField label="Forma de pago" htmlFor="compra-forma-pago">
             <Controller
               control={control}
               name="formaPagoId"
@@ -382,7 +383,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                   id="compra-forma-pago"
                   options={opcionesSelect(catalogoFormasPago.data)}
                   value={field.value}
-                  placeholder="SELECCIONE"
+                  placeholder="Seleccione"
                   clearable
                   onChange={field.onChange}
                 />
@@ -391,23 +392,23 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
           </FormField>
           <TextField
             id="compra-autorizacion"
-            label="NÚM. AUTORIZACIÓN"
+            label="Núm. autorización"
             uppercase
             maxLength={60}
             error={errores.numeroAutorizacion?.message}
             {...register("numeroAutorizacion")}
           />
           <div className="sm:col-span-2 lg:col-span-1">
-            <TextareaField id="compra-notas" label="NOTAS" uppercase rows={2} maxLength={1000} error={errores.notas?.message} {...register("notas")} />
+            <TextareaField id="compra-notas" label="Notas" uppercase rows={2} maxLength={1000} error={errores.notas?.message} {...register("notas")} />
           </div>
           <div className="sm:col-span-2 lg:col-span-2">
-            <TextareaField id="compra-terminos" label="TÉRMINOS" uppercase rows={2} maxLength={1000} error={errores.terminos?.message} {...register("terminos")} />
+            <TextareaField id="compra-terminos" label="Términos" uppercase rows={2} maxLength={1000} error={errores.terminos?.message} {...register("terminos")} />
           </div>
         </div>
       </SectionCard>
 
       <SectionCard
-        title="ÍTEMS"
+        title="Ítems"
         required
         actions={
           <AppButton
@@ -417,7 +418,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
             leftIcon={<PlusIcon className="h-4 w-4" />}
             onClick={() => append({ ...ITEM_VACIO })}
           >
-            AGREGAR ÍTEM
+            Agregar ítem
           </AppButton>
         }
       >
@@ -428,7 +429,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
             const errorItem = errores.items?.[indice];
             return (
               <div key={campo.id} className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1.2fr_1.2fr_auto]">
-                <FormField label="PRODUCTO / SERVICIO" htmlFor={`compra-item-${indice}`} required error={errorItem?.nombre?.message}>
+                <FormField label="Producto / servicio" htmlFor={`compra-item-${indice}`} required error={errorItem?.nombre?.message}>
                   <AsyncSelect<ItemCatalogoCompra>
                     id={`compra-item-${indice}`}
                     value={claveCatalogo(item)}
@@ -438,12 +439,12 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                     getValue={(catalogo) => `${catalogo.tipo === "PRODUCTO" ? "P" : "S"}-${catalogo.id}`}
                     getLabel={(catalogo) => `${catalogo.codigo ? `${catalogo.codigo} · ` : ""}${catalogo.nombre}`}
                     queryKey={[COMPRAS_KEY, "items-formulario", proveedorId]}
-                    placeholder="BUSCAR (3+ CARACTERES)…"
+                    placeholder="Buscar (3+ caracteres)…"
                     ariaInvalid={Boolean(errorItem?.nombre)}
                     onChange={(catalogo) => seleccionarItem(indice, catalogo)}
                   />
                 </FormField>
-                <FormField label="CANTIDAD" htmlFor={`compra-cantidad-${indice}`} required error={errorItem?.cantidad?.message}>
+                <FormField label="Cantidad" htmlFor={`compra-cantidad-${indice}`} required error={errorItem?.cantidad?.message}>
                   <Controller
                     control={control}
                     name={`items.${indice}.cantidad`}
@@ -452,7 +453,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                     )}
                   />
                 </FormField>
-                <FormField label="PRECIO UNITARIO" htmlFor={`compra-precio-${indice}`} required error={errorItem?.precioUnitario?.message}>
+                <FormField label="Precio unitario" htmlFor={`compra-precio-${indice}`} required error={errorItem?.precioUnitario?.message}>
                   <Controller
                     control={control}
                     name={`items.${indice}.precioUnitario`}
@@ -461,7 +462,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                     )}
                   />
                 </FormField>
-                <FormField label="DESCUENTO %" htmlFor={`compra-descuento-${indice}`} error={errorItem?.descuentoPorcentaje?.message}>
+                <FormField label="Descuento %" htmlFor={`compra-descuento-${indice}`} error={errorItem?.descuentoPorcentaje?.message}>
                   <Controller
                     control={control}
                     name={`items.${indice}.descuentoPorcentaje`}
@@ -470,7 +471,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                     )}
                   />
                 </FormField>
-                <FormField label="IMPUESTO" htmlFor={`compra-impuesto-${indice}`} required>
+                <FormField label="Impuesto" htmlFor={`compra-impuesto-${indice}`} required>
                   <Controller
                     control={control}
                     name={`items.${indice}.tipoImpuesto`}
@@ -486,7 +487,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                     )}
                   />
                 </FormField>
-                <FormField label="BODEGA" htmlFor={`compra-item-bodega-${indice}`}>
+                <FormField label="Bodega" htmlFor={`compra-item-bodega-${indice}`}>
                   <Controller
                     control={control}
                     name={`items.${indice}.bodegaId`}
@@ -495,7 +496,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                         id={`compra-item-bodega-${indice}`}
                         options={opcionesSelect(catalogoBodegas.data)}
                         value={field.value}
-                        placeholder="SIN BODEGA"
+                        placeholder="Sin bodega"
                         clearable
                         onChange={field.onChange}
                       />
@@ -507,16 +508,16 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                     type="button"
                     variant="ghost"
                     size="sm"
-                    aria-label="QUITAR ÍTEM"
+                    aria-label="Quitar ítem"
                     onClick={() => remove(indice)}
                     disabled={fields.length <= 1}
                     leftIcon={<Trash2Icon className="h-4 w-4" />}
                   >
-                    QUITAR
+                    Quitar
                   </AppButton>
                 </div>
                 <div className="sm:col-span-2 lg:col-span-7 text-xs text-muted-foreground">
-                  {item.codigo ? `CÓDIGO: ${item.codigo}` : "SIN CÓDIGO"}
+                  {item.codigo ? `Código: ${item.codigo}` : "Sin código"}
                 </div>
               </div>
             );
@@ -524,7 +525,7 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
         </div>
       </SectionCard>
 
-      <SectionCard title="RETENCIONES">
+      <SectionCard title="Retenciones">
         {catalogoRetenciones.data && catalogoRetenciones.data.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {catalogoRetenciones.data.map((tipo) => (
@@ -543,18 +544,18 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
                       )
                     }
                   />
-                  <span className="text-sm">{tipo.nombre.toUpperCase()}</span>
+                  <span className="text-sm">{aFormatoOracion(tipo.nombre)}</span>
                 </div>
               </FormField>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">NO HAY TIPOS DE RETENCIÓN ACTIVOS.</p>
+          <p className="text-sm text-muted-foreground">No hay tipos de retención activos.</p>
         )}
         <div className="mt-4 flex flex-col gap-2">
-          <h4 className="text-sm font-semibold">VISTA PREVIA DE RETENCIONES</h4>
+          <h4 className="text-sm font-semibold">Vista previa de retenciones</h4>
           {previa.isError ? (
-            <InfoPanel title="AVISO DE LA VISTA PREVIA" tone="warning">
+            <InfoPanel title="Aviso de la vista previa" tone="warning">
               {mensajeErrorCompra(previa.error)}
             </InfoPanel>
           ) : previa.data && previa.data.retenciones.length > 0 ? (
@@ -562,17 +563,17 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
               {previa.data.retenciones.map((ret) => (
                 <li key={ret.tipoRetencionId} className="flex justify-between gap-4">
                   <span>{`${ret.tipo ?? ""} · ${ret.porcentaje}%`}</span>
-                  <span className="tabular-nums">{`BASE ${formatearDinero(ret.baseImponible)} · RETENIDO ${formatearDinero(ret.valorRetenido)}`}</span>
+                  <span className="tabular-nums">{`Base ${formatearDinero(ret.baseImponible)} · retenido ${formatearDinero(ret.valorRetenido)}`}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">SIN RETENCIONES SELECCIONADAS.</p>
+            <p className="text-sm text-muted-foreground">Sin retenciones seleccionadas.</p>
           )}
         </div>
       </SectionCard>
 
-      <SectionCard title="CRONOGRAMA DE CUOTAS" dense>
+      <SectionCard title="Cronograma de cuotas" dense>
         {previa.data && previa.data.cronograma.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -599,15 +600,15 @@ export function CompraForm({ formId, detalle, onSubmit }: Readonly<CompraFormPro
             </table>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">COMPLETE PROVEEDOR, FECHA E ÍTEMS PARA VER EL CRONOGRAMA.</p>
+          <p className="text-sm text-muted-foreground">Complete proveedor, fecha e ítems para ver el cronograma.</p>
         )}
         {previa.data ? (
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-5">
-            <div><dt className="text-muted-foreground">SUBTOTAL</dt><dd className="tabular-nums">{formatearDinero(previa.data.totales.subtotal)}</dd></div>
+            <div><dt className="text-muted-foreground">Subtotal</dt><dd className="tabular-nums">{formatearDinero(previa.data.totales.subtotal)}</dd></div>
             <div><dt className="text-muted-foreground">I.V.A.</dt><dd className="tabular-nums">{formatearDinero(previa.data.totales.iva)}</dd></div>
-            <div><dt className="text-muted-foreground">TOTAL</dt><dd className="tabular-nums">{formatearDinero(previa.data.totales.total)}</dd></div>
-            <div><dt className="text-muted-foreground">RETENCIÓN</dt><dd className="tabular-nums">{formatearDinero(totalRetenido)}</dd></div>
-            <div><dt className="text-muted-foreground">NETO A PAGAR</dt><dd className="font-semibold tabular-nums">{formatearDinero(netoPorPagar ?? 0)}</dd></div>
+            <div><dt className="text-muted-foreground">Total</dt><dd className="tabular-nums">{formatearDinero(previa.data.totales.total)}</dd></div>
+            <div><dt className="text-muted-foreground">Retención</dt><dd className="tabular-nums">{formatearDinero(totalRetenido)}</dd></div>
+            <div><dt className="text-muted-foreground">Neto a pagar</dt><dd className="font-semibold tabular-nums">{formatearDinero(netoPorPagar ?? 0)}</dd></div>
           </dl>
         ) : null}
       </SectionCard>

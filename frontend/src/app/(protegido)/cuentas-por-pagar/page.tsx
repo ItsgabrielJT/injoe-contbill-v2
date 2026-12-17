@@ -10,7 +10,7 @@ const CuentasPorPagarPage = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">CARGANDO CUENTAS POR PAGAR…</div>
+      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">Cargando cuentas por pagar…</div>
     ),
   },
 );

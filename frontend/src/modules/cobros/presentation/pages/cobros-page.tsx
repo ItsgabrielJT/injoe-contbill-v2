@@ -32,7 +32,7 @@ export function CobrosPage() {
       { id: cobro.id, motivo },
       {
         onSuccess: () => {
-          toast.success("COBRO ANULADO");
+          toast.success("Cobro anulado");
           setAnularAbierto(false);
         },
         onError: (error) => setErrorAnular(mensajeErrorCobro(error)),
@@ -43,20 +43,20 @@ export function CobrosPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
-        title="COBROS"
-        description="COBROS A CLIENTES: CUOTAS APLICADAS, FORMAS DE COBRO Y ANULACIONES."
+        title="Cobros"
+        description="Cobros a clientes: cuotas aplicadas, formas de cobro y anulaciones."
       />
       <Tabs value={vista} onValueChange={(valor) => setVista(valor === "auditoria" ? "auditoria" : "listado")} className="flex min-h-0 flex-1 flex-col gap-4">
         <TabsList>
-          <TabsTrigger value="listado">LISTADO</TabsTrigger>
-          <TabsTrigger value="auditoria">AUDITORÍA</TabsTrigger>
+          <TabsTrigger value="listado">Listado</TabsTrigger>
+          <TabsTrigger value="auditoria">Auditoría</TabsTrigger>
         </TabsList>
         <TabsContent value="listado" className="flex min-h-0 flex-1 flex-col pt-4">
           <CobrosTableSection
             onAbrir={(fila) => abrir(fila.id)}
             toolbarActions={
               <AppButton leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => setNuevoAbierto(true)}>
-                NUEVO COBRO
+                Nuevo cobro
               </AppButton>
             }
           />
@@ -81,11 +81,11 @@ export function CobrosPage() {
         <VoidReasonDialog
           open={anularAbierto}
           onOpenChange={setAnularAbierto}
-          title="ANULAR COBRO"
-          description={`SE ANULARÁ EL COBRO ${String(cobro.numero).padStart(9, "0")}. LAS CUOTAS RECUPERARÁN SU SALDO.`}
-          confirmLabel="ANULAR"
-          warning="EL COBRO QUEDA ANULADO Y VISIBLE CON EL MOTIVO, EL USUARIO Y LA FECHA."
-          reasonLabel="MOTIVO DE ANULACIÓN"
+          title="Anular cobro"
+          description={`Se anulará el cobro ${String(cobro.numero).padStart(9, "0")}. Las cuotas recuperarán su saldo.`}
+          confirmLabel="Anular"
+          warning="El cobro queda anulado y visible con el motivo, el usuario y la fecha."
+          reasonLabel="Motivo de anulación"
           idPrefix="anular-cobro"
           loading={acciones.anular.isPending}
           error={errorAnular}

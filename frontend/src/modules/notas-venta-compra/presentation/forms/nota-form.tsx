@@ -40,34 +40,34 @@ const itemEsquema = z
     productoId: z.number().nullable(),
     servicioId: z.number().nullable(),
     nombre: z.string(),
-    codigo: z.string().max(50, "MÁXIMO 50 CARACTERES"),
-    descripcion: z.string().max(500, "MÁXIMO 500 CARACTERES"),
+    codigo: z.string().max(50, "Máximo 50 caracteres"),
+    descripcion: z.string().max(500, "Máximo 500 caracteres"),
     bodegaId: z.number().nullable(),
-    cantidad: z.string().refine((valor) => PATRON_DECIMAL.test(valor) && Number(valor) > 0, "CANTIDAD MAYOR A CERO"),
-    precioUnitario: z.string().refine((valor) => PATRON_DECIMAL.test(valor), "PRECIO NO VÁLIDO"),
+    cantidad: z.string().refine((valor) => PATRON_DECIMAL.test(valor) && Number(valor) > 0, "Cantidad mayor a cero"),
+    precioUnitario: z.string().refine((valor) => PATRON_DECIMAL.test(valor), "Precio no válido"),
     descuentoPorcentaje: z
       .string()
-      .refine((valor) => valor === "" || (PATRON_DECIMAL.test(valor) && Number(valor) <= 100), "DESCUENTO ENTRE 0 Y 100"),
+      .refine((valor) => valor === "" || (PATRON_DECIMAL.test(valor) && Number(valor) <= 100), "Descuento entre 0 y 100"),
     tipoImpuesto: z.enum(TIPOS_IMPUESTO),
   })
   .refine((item) => item.productoId !== null || item.servicioId !== null, {
-    message: "SELECCIONE UN PRODUCTO O SERVICIO",
+    message: "Seleccione un producto o servicio",
     path: ["nombre"],
   });
 
 const esquema = z.object({
-  numeroNota: z.string().trim().min(1, "EL NÚMERO DE NOTA ES OBLIGATORIO").max(40, "MÁXIMO 40 CARACTERES"),
-  proveedorId: z.number().nullable().refine((valor) => Boolean(valor), "SELECCIONE UN PROVEEDOR"),
+  numeroNota: z.string().trim().min(1, "El número de nota es obligatorio").max(40, "Máximo 40 caracteres"),
+  proveedorId: z.number().nullable().refine((valor) => Boolean(valor), "Seleccione un proveedor"),
   proveedorNombre: z.string(),
-  fechaEmision: z.string().regex(PATRON_FECHA, "LA FECHA DE EMISIÓN ES OBLIGATORIA"),
+  fechaEmision: z.string().regex(PATRON_FECHA, "La fecha de emisión es obligatoria"),
   fechaVencimiento: z.string(),
   fechaPago: z.string(),
   tipoCreditoId: z.number().nullable(),
   bodegaId: z.number().nullable(),
   formaPagoId: z.number().nullable(),
-  numeroAutorizacion: z.string().max(60, "MÁXIMO 60 CARACTERES"),
-  notas: z.string().max(1000, "MÁXIMO 1000 CARACTERES"),
-  items: z.array(itemEsquema).min(1, "AGREGUE AL MENOS UN ÍTEM").max(200, "MÁXIMO 200 ÍTEMS"),
+  numeroAutorizacion: z.string().max(60, "Máximo 60 caracteres"),
+  notas: z.string().max(1000, "Máximo 1000 caracteres"),
+  items: z.array(itemEsquema).min(1, "Agregue al menos un ítem").max(200, "Máximo 200 ítems"),
 });
 
 type Valores = z.infer<typeof esquema>;
@@ -257,10 +257,10 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
 
   return (
     <form id={formId} noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((datos) => onSubmit(aEntrada(datos)))}>
-      <SectionCard title="DATOS DEL DOCUMENTO">
+      <SectionCard title="Datos del documento">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <TextField id="nota-numero" label="NÚMERO" required uppercase maxLength={40} error={errores.numeroNota?.message} {...register("numeroNota")} />
-          <FormField label="PROVEEDOR" htmlFor="nota-proveedor" required error={errores.proveedorId?.message}>
+          <TextField id="nota-numero" label="Número" required uppercase maxLength={40} error={errores.numeroNota?.message} {...register("numeroNota")} />
+          <FormField label="Proveedor" htmlFor="nota-proveedor" required error={errores.proveedorId?.message}>
             <Controller
               control={control}
               name="proveedorId"
@@ -274,7 +274,7 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
                   getValue={(proveedor) => proveedor.id}
                   getLabel={(proveedor) => `${proveedor.identificacion} · ${proveedor.nombre}`}
                   queryKey={[NOTAS_KEY, "proveedores-formulario"]}
-                  placeholder="BUSCAR PROVEEDOR (3+ CARACTERES)…"
+                  placeholder="Buscar proveedor (3+ caracteres)…"
                   ariaInvalid={Boolean(errores.proveedorId)}
                   onChange={(proveedor) => {
                     field.onChange(proveedor?.id ?? null);
@@ -284,55 +284,55 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
               )}
             />
           </FormField>
-          <FormField label="FECHA EMISIÓN" htmlFor="nota-emision" required error={errores.fechaEmision?.message}>
+          <FormField label="Fecha emisión" htmlFor="nota-emision" required error={errores.fechaEmision?.message}>
             <input id="nota-emision" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm" {...register("fechaEmision")} />
           </FormField>
-          <FormField label="FECHA VENCIMIENTO" htmlFor="nota-vencimiento">
+          <FormField label="Fecha vencimiento" htmlFor="nota-vencimiento">
             <input id="nota-vencimiento" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm" {...register("fechaVencimiento")} />
           </FormField>
-          <FormField label="FECHA DE PAGO" htmlFor="nota-pago">
+          <FormField label="Fecha de pago" htmlFor="nota-pago">
             <input id="nota-pago" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm" {...register("fechaPago")} />
           </FormField>
-          <FormField label="TIPO DE CRÉDITO" htmlFor="nota-credito">
+          <FormField label="Tipo de crédito" htmlFor="nota-credito">
             <Controller
               control={control}
               name="tipoCreditoId"
               render={({ field }) => (
-                <SimpleSelect id="nota-credito" options={opcionesSelect(catalogoTiposCredito.data)} value={field.value} placeholder="CONTADO" clearable onChange={field.onChange} />
+                <SimpleSelect id="nota-credito" options={opcionesSelect(catalogoTiposCredito.data)} value={field.value} placeholder="Contado" clearable onChange={field.onChange} />
               )}
             />
           </FormField>
-          <FormField label="BODEGA" htmlFor="nota-bodega">
+          <FormField label="Bodega" htmlFor="nota-bodega">
             <Controller
               control={control}
               name="bodegaId"
               render={({ field }) => (
-                <SimpleSelect id="nota-bodega" options={opcionesSelect(catalogoBodegas.data)} value={field.value} placeholder="SELECCIONE" clearable onChange={field.onChange} />
+                <SimpleSelect id="nota-bodega" options={opcionesSelect(catalogoBodegas.data)} value={field.value} placeholder="Seleccione" clearable onChange={field.onChange} />
               )}
             />
           </FormField>
-          <FormField label="FORMA DE PAGO" htmlFor="nota-forma-pago">
+          <FormField label="Forma de pago" htmlFor="nota-forma-pago">
             <Controller
               control={control}
               name="formaPagoId"
               render={({ field }) => (
-                <SimpleSelect id="nota-forma-pago" options={opcionesSelect(catalogoFormasPago.data)} value={field.value} placeholder="SELECCIONE" clearable onChange={field.onChange} />
+                <SimpleSelect id="nota-forma-pago" options={opcionesSelect(catalogoFormasPago.data)} value={field.value} placeholder="Seleccione" clearable onChange={field.onChange} />
               )}
             />
           </FormField>
-          <TextField id="nota-autorizacion" label="AUTORIZACIÓN" uppercase maxLength={60} error={errores.numeroAutorizacion?.message} {...register("numeroAutorizacion")} />
+          <TextField id="nota-autorizacion" label="Autorización" uppercase maxLength={60} error={errores.numeroAutorizacion?.message} {...register("numeroAutorizacion")} />
           <div className="sm:col-span-2 lg:col-span-2">
-            <TextareaField id="nota-notas" label="NOTAS" uppercase rows={2} maxLength={1000} error={errores.notas?.message} {...register("notas")} />
+            <TextareaField id="nota-notas" label="Notas" uppercase rows={2} maxLength={1000} error={errores.notas?.message} {...register("notas")} />
           </div>
         </div>
       </SectionCard>
 
       <SectionCard
-        title="ÍTEMS"
+        title="Ítems"
         required
         actions={
           <AppButton type="button" variant="outline" size="sm" leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => append({ ...ITEM_VACIO })}>
-            AGREGAR ÍTEM
+            Agregar ítem
           </AppButton>
         }
       >
@@ -343,7 +343,7 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
             const errorItem = errores.items?.[indice];
             return (
               <div key={campo.id} className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1.2fr_1.2fr_auto]">
-                <FormField label="PRODUCTO / SERVICIO" htmlFor={`nota-item-${indice}`} required error={errorItem?.nombre?.message}>
+                <FormField label="Producto / servicio" htmlFor={`nota-item-${indice}`} required error={errorItem?.nombre?.message}>
                   <AsyncSelect<ItemCatalogoNota>
                     id={`nota-item-${indice}`}
                     value={claveCatalogo(item)}
@@ -353,33 +353,33 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
                     getValue={(catalogo) => `${catalogo.tipo === "PRODUCTO" ? "P" : "S"}-${catalogo.id}`}
                     getLabel={(catalogo) => `${catalogo.codigo ? `${catalogo.codigo} · ` : ""}${catalogo.nombre}`}
                     queryKey={[NOTAS_KEY, "items-formulario", proveedorId]}
-                    placeholder="BUSCAR (3+ CARACTERES)…"
+                    placeholder="Buscar (3+ caracteres)…"
                     ariaInvalid={Boolean(errorItem?.nombre)}
                     onChange={(catalogo) => seleccionarItem(indice, catalogo)}
                   />
                 </FormField>
-                <FormField label="CANTIDAD" htmlFor={`nota-cantidad-${indice}`} required error={errorItem?.cantidad?.message}>
+                <FormField label="Cantidad" htmlFor={`nota-cantidad-${indice}`} required error={errorItem?.cantidad?.message}>
                   <Controller
                     control={control}
                     name={`items.${indice}.cantidad`}
                     render={({ field }) => <MoneyInput id={`nota-cantidad-${indice}`} value={field.value} onChange={field.onChange} ariaInvalid={Boolean(errorItem?.cantidad)} />}
                   />
                 </FormField>
-                <FormField label="PRECIO UNITARIO" htmlFor={`nota-precio-${indice}`} required error={errorItem?.precioUnitario?.message}>
+                <FormField label="Precio unitario" htmlFor={`nota-precio-${indice}`} required error={errorItem?.precioUnitario?.message}>
                   <Controller
                     control={control}
                     name={`items.${indice}.precioUnitario`}
                     render={({ field }) => <MoneyInput id={`nota-precio-${indice}`} value={field.value} onChange={field.onChange} ariaInvalid={Boolean(errorItem?.precioUnitario)} />}
                   />
                 </FormField>
-                <FormField label="DESCUENTO %" htmlFor={`nota-descuento-${indice}`} error={errorItem?.descuentoPorcentaje?.message}>
+                <FormField label="Descuento %" htmlFor={`nota-descuento-${indice}`} error={errorItem?.descuentoPorcentaje?.message}>
                   <Controller
                     control={control}
                     name={`items.${indice}.descuentoPorcentaje`}
                     render={({ field }) => <MoneyInput id={`nota-descuento-${indice}`} value={field.value} onChange={field.onChange} ariaInvalid={Boolean(errorItem?.descuentoPorcentaje)} />}
                   />
                 </FormField>
-                <FormField label="IMPUESTO" htmlFor={`nota-impuesto-${indice}`} required>
+                <FormField label="Impuesto" htmlFor={`nota-impuesto-${indice}`} required>
                   <Controller
                     control={control}
                     name={`items.${indice}.tipoImpuesto`}
@@ -395,7 +395,7 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
                     )}
                   />
                 </FormField>
-                <FormField label="BODEGA" htmlFor={`nota-item-bodega-${indice}`}>
+                <FormField label="Bodega" htmlFor={`nota-item-bodega-${indice}`}>
                   <Controller
                     control={control}
                     name={`items.${indice}.bodegaId`}
@@ -404,7 +404,7 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
                         id={`nota-item-bodega-${indice}`}
                         options={opcionesSelect(catalogoBodegas.data)}
                         value={field.value}
-                        placeholder="SIN BODEGA"
+                        placeholder="Sin bodega"
                         clearable
                         onChange={field.onChange}
                       />
@@ -412,20 +412,20 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
                   />
                 </FormField>
                 <div className="flex items-end">
-                  <AppButton type="button" variant="ghost" size="sm" aria-label="QUITAR ÍTEM" onClick={() => remove(indice)} disabled={fields.length <= 1} leftIcon={<Trash2Icon className="h-4 w-4" />}>
-                    QUITAR
+                  <AppButton type="button" variant="ghost" size="sm" aria-label="Quitar ítem" onClick={() => remove(indice)} disabled={fields.length <= 1} leftIcon={<Trash2Icon className="h-4 w-4" />}>
+                    Quitar
                   </AppButton>
                 </div>
-                <div className="sm:col-span-2 lg:col-span-7 text-xs text-muted-foreground">{item.codigo ? `CÓDIGO: ${item.codigo}` : "SIN CÓDIGO"}</div>
+                <div className="sm:col-span-2 lg:col-span-7 text-xs text-muted-foreground">{item.codigo ? `Código: ${item.codigo}` : "Sin código"}</div>
               </div>
             );
           })}
         </div>
       </SectionCard>
 
-      <SectionCard title="CRONOGRAMA DE CUOTAS" dense>
+      <SectionCard title="Cronograma de cuotas" dense>
         {previa.isError ? (
-          <InfoPanel title="AVISO DE LA VISTA PREVIA" tone="warning">
+          <InfoPanel title="Aviso de la vista previa" tone="warning">
             {mensajeErrorNota(previa.error)}
           </InfoPanel>
         ) : previa.data && previa.data.cronograma.length > 0 ? (
@@ -452,12 +452,12 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
             </table>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">COMPLETE PROVEEDOR, FECHA E ÍTEMS PARA VER EL CRONOGRAMA.</p>
+          <p className="text-sm text-muted-foreground">Complete proveedor, fecha e ítems para ver el cronograma.</p>
         )}
         {previa.data ? (
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-muted-foreground">SUBTOTAL</dt>
+              <dt className="text-muted-foreground">Subtotal</dt>
               <dd className="tabular-nums">{formatearDinero(previa.data.totales.subtotal)}</dd>
             </div>
             <div>
@@ -465,7 +465,7 @@ export function NotaForm({ formId, detalle, onSubmit }: Readonly<NotaFormProps>)
               <dd className="tabular-nums">{formatearDinero(previa.data.totales.iva)}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">TOTAL</dt>
+              <dt className="text-muted-foreground">Total</dt>
               <dd className="font-semibold tabular-nums">{formatearDinero(previa.data.totales.total)}</dd>
             </div>
           </dl>

@@ -10,7 +10,7 @@ const ResumenCarteraPage = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">CARGANDO RESUMEN CARTERA…</div>
+      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">Cargando resumen cartera…</div>
     ),
   },
 );

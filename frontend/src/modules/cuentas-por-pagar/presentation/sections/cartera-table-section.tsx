@@ -36,44 +36,44 @@ const TEXTO_VACIO = "—";
 const proveedorFilter: AsyncSelectFilterDef<ProveedorCxp> = {
   type: "async-select",
   key: "proveedor_id",
-  label: "PROVEEDOR",
+  label: "Proveedor",
   fetcher: (search) => cuentasPorPagarApi.buscarProveedores(search),
   getValue: (proveedor) => proveedor.id,
   getLabel: (proveedor) => `${proveedor.identificacion} · ${proveedor.nombre}`,
   queryKey: [CXP_KEY, "filtro-proveedores"],
-  placeholder: "BUSCAR PROVEEDOR (3+ CARACTERES)…",
+  placeholder: "Buscar proveedor (3+ caracteres)…",
 };
 
 const FILTROS: FilterDef[] = [
-  { type: "select", key: "estado", label: "ESTADO", options: ESTADO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
-  { type: "select", key: "cartera", label: "CARTERA", options: CARTERA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
-  { type: "select", key: "tipo_documento", label: "TIPO DE DOCUMENTO", options: TIPO_DOCUMENTO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { type: "select", key: "estado", label: "Estado", options: ESTADO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { type: "select", key: "cartera", label: "Cartera", options: CARTERA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { type: "select", key: "tipo_documento", label: "Tipo de documento", options: TIPO_DOCUMENTO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
   proveedorFilter,
-  { type: "date", key: "emision_desde", label: "EMISIÓN DESDE" },
-  { type: "date", key: "emision_hasta", label: "EMISIÓN HASTA" },
-  { type: "date", key: "vence_desde", label: "VENCE DESDE" },
-  { type: "date", key: "vence_hasta", label: "VENCE HASTA" },
-  { type: "boolean", key: "solo_vencidas", label: "SOLO VENCIDAS", trueLabel: "SÍ", falseLabel: "NO" },
+  { type: "date", key: "emision_desde", label: "Emisión desde" },
+  { type: "date", key: "emision_hasta", label: "Emisión hasta" },
+  { type: "date", key: "vence_desde", label: "Vence desde" },
+  { type: "date", key: "vence_hasta", label: "Vence hasta" },
+  { type: "boolean", key: "solo_vencidas", label: "Solo vencidas", trueLabel: "SÍ", falseLabel: "NO" },
 ];
 
 /** Campos del filtro avanzado: claves = lista blanca del backend (cuentas_por_pagar). */
 const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
-  { key: "nombre", label: "NOMBRE", type: "text" },
-  { key: "identificacion", label: "IDENTIFICACIÓN", type: "text" },
-  { key: "numero_documento", label: "NÚMERO", type: "text" },
-  { key: "tipo_documento", label: "TIPO DCTO.", type: "enum", options: TIPO_DOCUMENTO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
-  { key: "estado", label: "ESTADO", type: "enum", options: ESTADO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
-  { key: "cartera", label: "CARTERA", type: "enum", options: CARTERA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
-  { key: "numero_cuota", label: "# CUOTA", type: "number" },
-  { key: "fecha_emision", label: "FECHA EMISIÓN", type: "date" },
-  { key: "fecha_vencimiento", label: "FECHA VENCE", type: "date" },
-  { key: "dias", label: "DÍAS", type: "number" },
-  { key: "monto", label: "$ CUOTA", type: "number" },
-  { key: "pagado", label: "$ PAGADO", type: "number" },
-  { key: "saldo", label: "$ SALDO", type: "number" },
-  { key: "pendiente", label: "$ PENDIENTE", type: "number" },
-  { key: "total_documento", label: "TOTAL DOCTO", type: "number" },
-  { key: "proveedor_id", label: "CÓD.", type: "number" },
+  { key: "nombre", label: "Nombre", type: "text" },
+  { key: "identificacion", label: "Identificación", type: "text" },
+  { key: "numero_documento", label: "Número", type: "text" },
+  { key: "tipo_documento", label: "Tipo dcto.", type: "enum", options: TIPO_DOCUMENTO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "estado", label: "Estado", type: "enum", options: ESTADO_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "cartera", label: "Cartera", type: "enum", options: CARTERA_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "numero_cuota", label: "# cuota", type: "number" },
+  { key: "fecha_emision", label: "Fecha emisión", type: "date" },
+  { key: "fecha_vencimiento", label: "Fecha vence", type: "date" },
+  { key: "dias", label: "Días", type: "number" },
+  { key: "monto", label: "$ cuota", type: "number" },
+  { key: "pagado", label: "$ pagado", type: "number" },
+  { key: "saldo", label: "$ saldo", type: "number" },
+  { key: "pendiente", label: "$ pendiente", type: "number" },
+  { key: "total_documento", label: "Total docto", type: "number" },
+  { key: "proveedor_id", label: "Cód.", type: "number" },
 ];
 
 function textoOpcional(valor: string | null | undefined): string {
@@ -144,10 +144,10 @@ function columnasCartera(onAbrirDocumento: (ref: DocumentoRefCxp) => void): Data
       accessorFn: (row) => row.nombre,
       header: "NOMBRE",
       meta: {
-        label: "NOMBRE",
+        label: "Nombre",
         exportKey: "nombre",
         hideable: false,
-        footer: () => <span className="font-semibold whitespace-nowrap">TOTALES</span>,
+        footer: () => <span className="font-semibold whitespace-nowrap">Totales</span>,
       },
       cell: ({ row }) => <span className="whitespace-nowrap uppercase">{row.original.nombre}</span>,
     },
@@ -250,7 +250,7 @@ function columnasCartera(onAbrirDocumento: (ref: DocumentoRefCxp) => void): Data
       accessorFn: (row) => row.monto,
       header: "$ CUOTA",
       meta: {
-        label: "$ CUOTA",
+        label: "$ cuota",
         exportKey: "monto",
         footer: (summary) => pieMonto(summary?.cuota),
       },
@@ -261,7 +261,7 @@ function columnasCartera(onAbrirDocumento: (ref: DocumentoRefCxp) => void): Data
       accessorFn: (row) => row.pagado,
       header: "$ PAGADO",
       meta: {
-        label: "$ PAGADO",
+        label: "$ pagado",
         exportKey: "pagado",
         footer: (summary) => pieMonto(summary?.pagado),
       },
@@ -273,7 +273,7 @@ function columnasCartera(onAbrirDocumento: (ref: DocumentoRefCxp) => void): Data
       header: "$ RETENCIÓN",
       enableSorting: false,
       meta: {
-        label: "$ RETENCIÓN",
+        label: "$ retención",
         exportKey: "retencion",
         footer: (summary) => pieMonto(summary?.retencion),
       },
@@ -284,7 +284,7 @@ function columnasCartera(onAbrirDocumento: (ref: DocumentoRefCxp) => void): Data
       accessorFn: (row) => row.saldo,
       header: "$ SALDO",
       meta: {
-        label: "$ SALDO",
+        label: "$ saldo",
         exportKey: "saldo",
         footer: (summary) => pieMonto(summary?.saldo),
       },
@@ -295,7 +295,7 @@ function columnasCartera(onAbrirDocumento: (ref: DocumentoRefCxp) => void): Data
       accessorFn: (row) => row.pendiente,
       header: "$ PENDIENTE",
       meta: {
-        label: "$ PENDIENTE",
+        label: "$ pendiente",
         exportKey: "pendiente",
         footer: (summary) => pieMonto(summary?.pendiente),
       },
@@ -367,10 +367,10 @@ export function CarteraTableSection({ onAbrirDocumento }: Readonly<CarteraTableS
       exportConfig={{ endpoint: CXP_EXPORTAR_ENDPOINT, formatParam: "formato" }}
       getRowId={(row) => String(row.id)}
       uppercaseSearch
-      searchPlaceholder="BUSCAR POR NOMBRE, IDENTIFICACIÓN O NÚMERO"
+      searchPlaceholder="Buscar por nombre, identificación o número"
       onRowClick={abrirDesdeFila}
-      emptyTitle="SIN CUENTAS POR PAGAR"
-      emptyDescription="NO HAY CUOTAS QUE COINCIDAN CON LA BÚSQUEDA O LOS FILTROS."
+      emptyTitle="Sin cuentas por pagar"
+      emptyDescription="No hay cuotas que coincidan con la búsqueda o los filtros."
     />
   );
 }

@@ -51,7 +51,7 @@ export function NotasCreditoProveedorPage() {
     if (!nc) return;
     acciones.procesar.mutate(nc.id, {
       onSuccess: () => {
-        toast.success("NOTA DE CRÉDITO PROCESADA");
+        toast.success("Nota de crédito procesada");
         setProcesarAbierto(false);
       },
       onError: (error) => {
@@ -68,7 +68,7 @@ export function NotasCreditoProveedorPage() {
       { id: nc.id, asignaciones },
       {
         onSuccess: () => {
-          toast.success("CUOTAS REASIGNADAS");
+          toast.success("Cuotas reasignadas");
           setReasignarAbierto(false);
         },
         onError: (error) => setErrorReasignar(mensajeErrorNc(error)),
@@ -83,7 +83,7 @@ export function NotasCreditoProveedorPage() {
       { id: nc.id, motivo },
       {
         onSuccess: () => {
-          toast.success("NOTA DE CRÉDITO ANULADA");
+          toast.success("Nota de crédito anulada");
           setAnularAbierto(false);
         },
         onError: (error) => setErrorAnular(mensajeErrorNc(error)),
@@ -96,7 +96,7 @@ export function NotasCreditoProveedorPage() {
     const id = eliminarFila.id;
     acciones.eliminar.mutate(id, {
       onSuccess: () => {
-        toast.success("BORRADOR ELIMINADO");
+        toast.success("Borrador eliminado");
         setEliminarFila(null);
         if (ncId === id) cerrar();
       },
@@ -110,13 +110,13 @@ export function NotasCreditoProveedorPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
-        title="NOTAS DE CRÉDITO PROVEEDOR"
-        description="N/C SOBRE COMPRAS PROCESADAS: VALORADAS O POR DEVOLUCIÓN, CON REASIGNACIÓN DE CUOTAS Y ANULACIÓN."
+        title="Notas de crédito proveedor"
+        description="N/C sobre compras procesadas: valoradas o por devolución, con reasignación de cuotas y anulación."
       />
       <Tabs value={vista} onValueChange={(valor) => setVista(valor === "auditoria" ? "auditoria" : "listado")} className="flex min-h-0 flex-1 flex-col gap-4">
         <TabsList>
-          <TabsTrigger value="listado">LISTADO</TabsTrigger>
-          <TabsTrigger value="auditoria">AUDITORÍA</TabsTrigger>
+          <TabsTrigger value="listado">Listado</TabsTrigger>
+          <TabsTrigger value="auditoria">Auditoría</TabsTrigger>
         </TabsList>
         <TabsContent value="listado" className="flex min-h-0 flex-1 flex-col pt-4">
           <NotasCreditoTableSection
@@ -125,7 +125,7 @@ export function NotasCreditoProveedorPage() {
             onEliminar={(fila) => setEliminarFila({ id: fila.id, numero: fila.numero })}
             toolbarActions={
               <AppButton leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => setModalAbierto(true)}>
-                NUEVA N/C
+                Nueva N/C
               </AppButton>
             }
           />
@@ -172,9 +172,9 @@ export function NotasCreditoProveedorPage() {
             onOpenChange={(siguiente) => {
               if (!siguiente) setProcesarAbierto(false);
             }}
-            title={`PROCESAR N/C ${nc.numero}`}
-            description="AL PROCESAR SE APLICA LA NOTA A LAS CUOTAS DE LA COMPRA. EN DEVOLUCIÓN TAMBIÉN SALEN LOS PRODUCTOS DE BODEGA."
-            confirmLabel="PROCESAR"
+            title={`Procesar N/C ${nc.numero}`}
+            description="Al procesar se aplica la nota a las cuotas de la compra. en devolución también salen los productos de bodega."
+            confirmLabel="Procesar"
             loading={acciones.procesar.isPending}
             onConfirm={confirmarProcesar}
           />
@@ -193,11 +193,11 @@ export function NotasCreditoProveedorPage() {
           <VoidReasonDialog
             open={anularAbierto}
             onOpenChange={setAnularAbierto}
-            title="ANULAR N/C"
-            description={`SE ANULARÁ LA N/C ${nc.numero}. SI ES DEVOLUCIÓN SE REVERTIRÁ LA SALIDA DE INVENTARIO Y LAS CUOTAS RECUPERAN SU SALDO.`}
-            confirmLabel="ANULAR"
-            warning="NO SE PUEDE ANULAR SI LA COMPRA YA ESTÁ ANULADA."
-            reasonLabel="MOTIVO DE ANULACIÓN"
+            title="Anular N/C"
+            description={`Se anulará la N/C ${nc.numero}. Si es devolución se revertirá la salida de inventario y las cuotas recuperan su saldo.`}
+            confirmLabel="Anular"
+            warning="No se puede anular si la compra ya está anulada."
+            reasonLabel="Motivo de anulación"
             idPrefix="anular-nota-credito"
             loading={acciones.anular.isPending}
             error={errorAnular}
@@ -211,9 +211,9 @@ export function NotasCreditoProveedorPage() {
         onOpenChange={(siguiente) => {
           if (!siguiente) setEliminarFila(null);
         }}
-        title="ELIMINAR BORRADOR"
-        description={`¿SEGURO QUE DESEA ELIMINAR EL BORRADOR ${eliminarFila?.numero ?? ""}? EL REGISTRO DEJARÁ DE LISTARSE.`}
-        confirmLabel="ELIMINAR"
+        title="Eliminar borrador"
+        description={`¿seguro que desea eliminar el borrador ${eliminarFila?.numero ?? ""}? El registro dejará de listarse.`}
+        confirmLabel="Eliminar"
         tone="danger"
         loading={acciones.eliminar.isPending}
         onConfirm={confirmarEliminar}

@@ -55,23 +55,23 @@ export function IngresarStockModal({ abierto, onCerrar, detalle, guardando, onCo
       onOpenChange={(siguiente) => {
         if (!siguiente) onCerrar();
       }}
-      title={`PRODUCTOS DE LA COMPRA ${detalle.numeroDocumento}`}
-      description="INGRESO DIRECTO A BODEGA DE LOS PRODUCTOS DE LA COMPRA."
+      title={`Productos de la compra ${detalle.numeroDocumento}`}
+      description="Ingreso directo a bodega de los productos de la compra."
       size="lg"
       footer={
         <>
           <AppButton variant="outline" onClick={onCerrar} disabled={guardando}>
-            CANCELAR
+            Cancelar
           </AppButton>
           <AppButton onClick={confirmar} loading={guardando} disabled={pendientes.length === 0 || faltanBodegas}>
-            INGRESAR AL STOCK
+            Ingresar al stock
           </AppButton>
         </>
       }
     >
       {pendientes.length === 0 ? (
-        <InfoPanel title="SIN PRODUCTOS PENDIENTES" tone="info">
-          NO HAY PRODUCTOS PENDIENTES DE INGRESO. LOS SERVICIOS NO AFECTAN EL INVENTARIO.
+        <InfoPanel title="Sin productos pendientes" tone="info">
+          No hay productos pendientes de ingreso. Los servicios no afectan el inventario.
         </InfoPanel>
       ) : (
         <div className="overflow-x-auto">
@@ -93,7 +93,7 @@ export function IngresarStockModal({ abierto, onCerrar, detalle, guardando, onCo
                       id={`ingreso-bodega-${item.id}`}
                       options={(catalogoBodegas.data ?? []).map((bodega) => ({ value: bodega.id, label: bodega.nombre }))}
                       value={bodegas[item.id as number] ?? null}
-                      placeholder="SELECCIONE BODEGA"
+                      placeholder="Seleccione bodega"
                       onChange={(valor) => setBodegas((actual) => ({ ...actual, [item.id as number]: valor }))}
                     />
                   </td>

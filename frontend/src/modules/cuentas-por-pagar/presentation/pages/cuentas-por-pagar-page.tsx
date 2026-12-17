@@ -16,13 +16,13 @@ export function CuentasPorPagarPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
-        title="CUENTAS POR PAGAR"
-        description="CUOTAS DE COMPRAS Y NOTAS DE VENTA DE COMPRA: SALDOS, VENCIMIENTOS Y CRONOGRAMA."
+        title="Cuentas por pagar"
+        description="Cuotas de compras y notas de venta de compra: saldos, vencimientos y cronograma."
       />
       <Tabs value={vista} onValueChange={(valor) => setVista(valor === "auditoria" ? "auditoria" : "cartera")} className="flex min-h-0 flex-1 flex-col gap-4">
         <TabsList>
-          <TabsTrigger value="cartera">CARTERA</TabsTrigger>
-          <TabsTrigger value="auditoria">AUDITORÍA</TabsTrigger>
+          <TabsTrigger value="cartera">Cartera</TabsTrigger>
+          <TabsTrigger value="auditoria">Auditoría</TabsTrigger>
         </TabsList>
         <TabsContent value="cartera" className="flex min-h-0 flex-1 flex-col pt-4">
           <CarteraTableSection onAbrirDocumento={abrir} />

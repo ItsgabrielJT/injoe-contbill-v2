@@ -58,29 +58,29 @@ export function ReasignarNcModal({ abierto, onCerrar, detalle, cuotasCompra, car
       onOpenChange={(siguiente) => {
         if (!siguiente && !guardando) onCerrar();
       }}
-      title={`REASIGNAR CUOTAS DE LA N/C ${detalle.numero}`}
-      description={`LA SUMA DE LOS MONTOS DEBE SER IGUAL AL TOTAL DE LA NOTA: ${formatearDinero(detalle.totales.total)}.`}
+      title={`Reasignar cuotas de la N/C ${detalle.numero}`}
+      description={`La suma de los montos debe ser igual al total de la nota: ${formatearDinero(detalle.totales.total)}.`}
       size="lg"
       footer={
         <>
           <AppButton variant="outline" onClick={onCerrar} disabled={guardando}>
-            CANCELAR
+            Cancelar
           </AppButton>
           <AppButton onClick={confirmar} loading={guardando} disabled={!cuadra || cargandoCuotas || cuotasDisponibles.length === 0}>
-            REASIGNAR
+            Reasignar
           </AppButton>
         </>
       }
     >
-      <div className="flex flex-col gap-4 uppercase">
+      <div className="flex flex-col gap-4">
         {error ? (
-          <InfoPanel title="NO SE PUDO REASIGNAR" tone="warning">
+          <InfoPanel title="No se pudo reasignar" tone="warning">
             {error}
           </InfoPanel>
         ) : null}
-        {cargandoCuotas ? <p className="text-sm text-muted-foreground">CARGANDO CUOTAS DE LA COMPRA…</p> : null}
+        {cargandoCuotas ? <p className="text-sm text-muted-foreground">Cargando cuotas de la compra…</p> : null}
         {!cargandoCuotas && cuotasDisponibles.length === 0 ? (
-          <p className="text-sm text-muted-foreground">LA COMPRA NO TIENE CUOTAS VIGENTES PARA REASIGNAR.</p>
+          <p className="text-sm text-muted-foreground">La compra no tiene cuotas vigentes para reasignar.</p>
         ) : null}
         {cuotasDisponibles.length > 0 ? (
           <div className="overflow-x-auto">
@@ -121,15 +121,15 @@ export function ReasignarNcModal({ abierto, onCerrar, detalle, cuotasCompra, car
         ) : null}
         <dl className="grid gap-2 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-muted-foreground">TOTAL DE LA N/C</dt>
+            <dt className="text-muted-foreground">Total de la N/C</dt>
             <dd className="tabular-nums">{formatearDinero(detalle.totales.total)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">ASIGNADO</dt>
+            <dt className="text-muted-foreground">Asignado</dt>
             <dd className="tabular-nums">{formatearDinero(asignadoCentavos / 100)}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">DIFERENCIA</dt>
+            <dt className="text-muted-foreground">Diferencia</dt>
             <dd className={cuadra ? "tabular-nums" : "tabular-nums text-destructive"}>{formatearDinero(diferenciaCentavos / 100)}</dd>
           </div>
         </dl>

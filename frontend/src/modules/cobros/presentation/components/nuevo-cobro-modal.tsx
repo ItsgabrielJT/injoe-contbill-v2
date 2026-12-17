@@ -107,7 +107,7 @@ export function NuevoCobroModal({ abierto, onCerrar, clienteInicial = null, cuot
     setErrorServidor(null);
     acciones.crear.mutate(input, {
       onSuccess: (creado) => {
-        toast.success(`COBRO ${String(creado.numero).padStart(9, "0")} PROCESADO`);
+        toast.success(`Cobro ${String(creado.numero).padStart(9, "0")} procesado`);
         onCobrado?.();
         cerrar();
       },
@@ -125,8 +125,8 @@ export function NuevoCobroModal({ abierto, onCerrar, clienteInicial = null, cuot
       onOpenChange={(siguiente) => {
         if (!siguiente) cerrar();
       }}
-      title="NUEVO COBRO"
-      description="COBRO A CLIENTE SOBRE CUOTAS PENDIENTES"
+      title="Nuevo cobro"
+      description="Cobro a cliente sobre cuotas pendientes"
       size="xl"
       footer={
         <div className="flex w-full flex-col gap-2">
@@ -137,10 +137,10 @@ export function NuevoCobroModal({ abierto, onCerrar, clienteInicial = null, cuot
           ) : null}
           <div className="flex w-full items-center justify-end gap-2">
             <AppButton variant="outline" onClick={cerrar} disabled={acciones.crear.isPending}>
-              CANCELAR
+              Cancelar
             </AppButton>
             <AppButton type="submit" form={FORM_ID} loading={acciones.crear.isPending}>
-              GUARDAR COBRO
+              Guardar cobro
             </AppButton>
           </div>
         </div>
@@ -242,15 +242,15 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
   function validar(): { errores: ErroresCobro; entrada: CobroInput | null } {
     const nuevos: ErroresCobro = { filas: {} };
     if (cliente === null) nuevos.cliente = "SELECCIONE UN CLIENTE";
-    if (!PATRON_FECHA.test(fecha)) nuevos.fecha = "LA FECHA DEL COBRO ES OBLIGATORIA";
-    else if (fecha > hoy) nuevos.fecha = "LA FECHA NO PUEDE SER FUTURA";
+    if (!PATRON_FECHA.test(fecha)) nuevos.fecha = "La fecha del cobro es obligatoria";
+    else if (fecha > hoy) nuevos.fecha = "La fecha no puede ser futura";
     if (seleccionadas.length === 0) nuevos.cuotas = "SELECCIONE AL MENOS UNA CUOTA";
 
     const totalCentavos = centavos(totalTexto);
     if (totalTexto === "" || !PATRON_DECIMAL.test(totalTexto) || totalCentavos <= 0) {
-      nuevos.total = "EL TOTAL DEBE SER MAYOR A CERO";
+      nuevos.total = "El total debe ser mayor a cero";
     } else if (totalCentavos > Math.round(sumaSeleccion * 100)) {
-      nuevos.total = "EL TOTAL NO PUEDE SUPERAR EL SALDO SELECCIONADO";
+      nuevos.total = "El total no puede superar el saldo seleccionado";
     }
 
     if (formas.length === 0) nuevos.formas = "AGREGUE AL MENOS UNA FORMA DE COBRO";
@@ -259,19 +259,19 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
       const codigo = codigoDeForma(formasCatalogo, fila.formaPagoId);
       if (fila.formaPagoId === null) erroresFila.forma = "SELECCIONE LA FORMA DE COBRO";
       if (requiereCuentaBancaria(codigo) && fila.cuentaBancariaId === null) {
-        erroresFila.cuenta = "ESTA FORMA EXIGE CUENTA BANCARIA";
+        erroresFila.cuenta = "Esta forma exige cuenta bancaria";
       }
       if (fila.formaPagoId !== null && requiereNumeroDocumento(codigo)) {
         if (fila.numeroDocumento.trim() === "") erroresFila.numero = "EL NÚMERO DE DOCUMENTO ES OBLIGATORIO";
-        else if (fila.numeroDocumento.trim().length > MAX_NUMERO) erroresFila.numero = `MÁXIMO ${MAX_NUMERO} CARACTERES`;
+        else if (fila.numeroDocumento.trim().length > MAX_NUMERO) erroresFila.numero = `Máximo ${MAX_NUMERO} caracteres`;
       }
       if (fila.monto === "" || !PATRON_DECIMAL.test(fila.monto) || centavos(fila.monto) <= 0) {
-        erroresFila.monto = "EL MONTO DEBE SER MAYOR A CERO";
+        erroresFila.monto = "El monto debe ser mayor a cero";
       }
       if (Object.keys(erroresFila).length > 0) nuevos.filas[fila.clave] = erroresFila;
     }
     if (!nuevos.total && formas.length > 0 && sumaFormasCentavos !== totalCentavos) {
-      nuevos.formas = "LAS FORMAS DE COBRO DEBEN SUMAR EL TOTAL DEL COBRO";
+      nuevos.formas = "Las formas de cobro deben sumar el total del cobro";
     }
 
     const hayErrores =
@@ -310,10 +310,10 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
   const cuotasMarcadas = new Set(seleccion);
 
   return (
-    <form id={formId} noValidate className="flex flex-col gap-4 uppercase" onSubmit={manejarEnvio}>
-      <SectionCard dense title="CLIENTE Y FECHA">
+    <form id={formId} noValidate className="flex flex-col gap-4" onSubmit={manejarEnvio}>
+      <SectionCard dense title="Cliente y fecha">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <FormField label="CLIENTE" htmlFor="cobro-cliente" required error={errores.cliente}>
+          <FormField label="Cliente" htmlFor="cobro-cliente" required error={errores.cliente}>
             <AsyncSelect<ClienteOpcionCobro>
               id="cobro-cliente"
               value={cliente?.id ?? null}
@@ -323,13 +323,13 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
               getValue={(item) => item.id}
               getLabel={(item) => `${item.identificacion} · ${item.nombre}`}
               queryKey={[COBROS_KEY, "clientes-nuevo-cobro"]}
-              placeholder="BUSCAR CLIENTE (3+ CARACTERES)…"
+              placeholder="Buscar cliente (3+ caracteres)…"
               ariaInvalid={Boolean(errores.cliente)}
               uppercase
               clearable
             />
           </FormField>
-          <FormField label="FECHA DEL COBRO" htmlFor="cobro-fecha" required error={errores.fecha}>
+          <FormField label="Fecha del cobro" htmlFor="cobro-fecha" required error={errores.fecha}>
             <input
               id="cobro-fecha"
               type="date"
@@ -342,7 +342,7 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
           </FormField>
           <TextareaField
             id="cobro-descripcion"
-            label="DESCRIPCIÓN"
+            label="Descripción"
             uppercase
             maxLength={MAX_DESCRIPCION}
             value={descripcion}
@@ -351,15 +351,15 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
         </div>
       </SectionCard>
 
-      <SectionCard dense title="CUOTAS PENDIENTES">
+      <SectionCard dense title="Cuotas pendientes">
         {cliente === null ? (
-          <p className="text-sm text-muted-foreground">SELECCIONE UN CLIENTE PARA VER SUS CUOTAS.</p>
+          <p className="text-sm text-muted-foreground">Seleccione un cliente para ver sus cuotas.</p>
         ) : pendientes.isPending ? (
-          <p className="text-sm text-muted-foreground">CARGANDO CUOTAS…</p>
+          <p className="text-sm text-muted-foreground">Cargando cuotas…</p>
         ) : pendientes.isError ? (
           <p className="text-sm text-destructive">{mensajeErrorCobro(pendientes.error)}</p>
         ) : cuotas.length === 0 ? (
-          <p className="text-sm text-muted-foreground">EL CLIENTE NO TIENE CUOTAS PENDIENTES.</p>
+          <p className="text-sm text-muted-foreground">El cliente no tiene cuotas pendientes.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -384,7 +384,7 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
                     <tr key={cuota.id} className="border-b border-border/60">
                       <td className="px-2 py-2">
                         <Checkbox
-                          aria-label={`SELECCIONAR CUOTA ${cuota.numeroCuota} DE ${cuota.numeroDocumento ?? ""}`}
+                          aria-label={`Seleccionar cuota ${cuota.numeroCuota} de ${cuota.numeroDocumento ?? ""}`}
                           checked={marcada}
                           onCheckedChange={(valor: boolean) => alternarCuota(cuota, valor)}
                         />
@@ -407,14 +407,14 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
         {errores.cuotas ? <p className="mt-2 text-sm text-destructive">{errores.cuotas}</p> : null}
       </SectionCard>
 
-      <SectionCard dense title="TOTAL DEL COBRO">
+      <SectionCard dense title="Total del cobro">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <FormField
-            label="TOTAL DEL COBRO"
+            label="Total del cobro"
             htmlFor="cobro-total"
             required
             error={errores.total}
-            hint={`POR DEFECTO: SUMA DE SALDOS SELECCIONADOS (${formatearDinero(sumaSeleccion)}). PUEDE SER UN ABONO PARCIAL.`}
+            hint={`Por defecto: suma de saldos seleccionados (${formatearDinero(sumaSeleccion)}). Puede ser un abono parcial.`}
           >
             <MoneyInput
               id="cobro-total"
@@ -426,7 +426,7 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
         </div>
         {reparto.length > 0 ? (
           <div className="mt-4 overflow-x-auto">
-            <p className="mb-2 text-sm font-semibold">REPARTO POR VENCIMIENTO</p>
+            <p className="mb-2 text-sm font-semibold">Reparto por vencimiento</p>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left">
@@ -457,7 +457,7 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
         ) : null}
       </SectionCard>
 
-      <SectionCard dense title="FORMAS DE COBRO">
+      <SectionCard dense title="Formas de cobro">
         <div className="flex flex-col gap-3">
           {formas.map((fila) => {
             const codigo = codigoDeForma(formasCatalogo, fila.formaPagoId);
@@ -466,26 +466,26 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
             const erroresFila = errores.filas[fila.clave] ?? {};
             return (
               <div key={fila.clave} className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-2 lg:grid-cols-[2fr_2fr_1.5fr_1fr_auto] lg:items-end">
-                <FormField label="FORMA DE COBRO" htmlFor={`cobro-forma-${fila.clave}`} required error={erroresFila.forma}>
+                <FormField label="Forma de cobro" htmlFor={`cobro-forma-${fila.clave}`} required error={erroresFila.forma}>
                   <SimpleSelect
                     id={`cobro-forma-${fila.clave}`}
                     options={formasCatalogo.map((forma) => ({ value: forma.id, label: forma.nombre }))}
                     value={fila.formaPagoId}
-                    placeholder="SELECCIONE"
+                    placeholder="Seleccione"
                     ariaInvalid={Boolean(erroresFila.forma)}
                     onChange={(valor) => actualizarFila(fila.clave, { formaPagoId: valor, cuentaBancariaId: null, numeroDocumento: "" })}
                   />
                 </FormField>
                 {pideCuenta ? (
-                  <FormField label="CUENTA BANCARIA" htmlFor={`cobro-cuenta-${fila.clave}`} required error={erroresFila.cuenta}>
+                  <FormField label="Cuenta bancaria" htmlFor={`cobro-cuenta-${fila.clave}`} required error={erroresFila.cuenta}>
                     <SimpleSelect
                       id={`cobro-cuenta-${fila.clave}`}
                       options={cuentasCatalogo.map((cuenta) => ({
                         value: cuenta.id,
-                        label: `${cuenta.banco ?? "SIN BANCO"} · ${cuenta.numero}`,
+                        label: `${cuenta.banco ?? "Sin banco"} · ${cuenta.numero}`,
                       }))}
                       value={fila.cuentaBancariaId}
-                      placeholder="SELECCIONE"
+                      placeholder="Seleccione"
                       ariaInvalid={Boolean(erroresFila.cuenta)}
                       onChange={(valor) => actualizarFila(fila.clave, { cuentaBancariaId: valor })}
                     />
@@ -496,7 +496,7 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
                 {pideNumero ? (
                   <TextField
                     id={`cobro-numero-${fila.clave}`}
-                    label="NÚMERO DE DOCUMENTO"
+                    label="Número de documento"
                     required
                     uppercase
                     maxLength={MAX_NUMERO}
@@ -507,7 +507,7 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
                 ) : (
                   <div />
                 )}
-                <FormField label="MONTO" htmlFor={`cobro-monto-${fila.clave}`} required error={erroresFila.monto}>
+                <FormField label="Monto" htmlFor={`cobro-monto-${fila.clave}`} required error={erroresFila.monto}>
                   <MoneyInput
                     id={`cobro-monto-${fila.clave}`}
                     value={fila.monto}
@@ -519,7 +519,7 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
                   type="button"
                   variant="ghost"
                   size="sm"
-                  aria-label="QUITAR FORMA DE COBRO"
+                  aria-label="Quitar forma de cobro"
                   disabled={formas.length === 1}
                   onClick={() => quitarFila(fila.clave)}
                 >
@@ -531,19 +531,19 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <AppButton type="button" variant="outline" size="sm" leftIcon={<PlusIcon className="h-4 w-4" />} onClick={agregarFila}>
-            AGREGAR FORMA DE COBRO
+            Agregar forma de cobro
           </AppButton>
           <dl className="flex flex-wrap gap-4 text-sm">
             <div>
-              <dt className="text-xs text-muted-foreground">TOTAL DEL COBRO</dt>
+              <dt className="text-xs text-muted-foreground">Total del cobro</dt>
               <dd className="font-semibold tabular-nums">{formatearDinero(centavos(totalTexto) / 100)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">SUMA DE FORMAS</dt>
+              <dt className="text-xs text-muted-foreground">Suma de formas</dt>
               <dd className="font-semibold tabular-nums">{formatearDinero(sumaFormasCentavos / 100)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">DIFERENCIA</dt>
+              <dt className="text-xs text-muted-foreground">Diferencia</dt>
               <dd className={`font-semibold tabular-nums ${diferenciaCentavos === 0 ? "" : "text-destructive"}`}>
                 {formatearNumero(diferenciaCentavos / 100)}
               </dd>
@@ -553,7 +553,7 @@ function NuevoCobroForm({ formId, clienteInicial, cuotasIniciales, guardando, on
         {errores.formas ? <p className="mt-2 text-sm text-destructive">{errores.formas}</p> : null}
       </SectionCard>
 
-      {guardando ? <p className="text-sm text-muted-foreground">GUARDANDO COBRO…</p> : null}
+      {guardando ? <p className="text-sm text-muted-foreground">Guardando cobro…</p> : null}
     </form>
   );
 }

@@ -187,7 +187,7 @@ export function calcularTotales(lineas: LineaBorrador[]): TotalesImportados {
 /** Primer error de la revisión (en MAYÚSCULAS) o null si se puede confirmar. */
 export function validarBorrador(previa: VistaPreviaImportacion, borrador: BorradorImportacion): string | null {
   if (previa.proveedor === null && borrador.proveedorNuevo === null) {
-    return "SELECCIONE O REGISTRE UN PROVEEDOR.";
+    return "Seleccione o registre un proveedor.";
   }
   if (borrador.proveedorNuevo !== null) {
     if (borrador.proveedorNuevo.identificacion.trim() === "") return "LA IDENTIFICACIÓN DEL PROVEEDOR ES OBLIGATORIA.";
@@ -195,13 +195,13 @@ export function validarBorrador(previa: VistaPreviaImportacion, borrador: Borrad
   }
   for (const [indice, linea] of borrador.lineas.entries()) {
     const numero = indice + 1;
-    if (linea.descripcion.trim() === "") return `LÍNEA ${numero}: LA DESCRIPCIÓN ES OBLIGATORIA.`;
-    if (aNumeroBorrador(linea.cantidad) <= 0) return `LÍNEA ${numero}: LA CANTIDAD DEBE SER MAYOR A CERO.`;
-    if (aNumeroBorrador(linea.precioUnitario) < 0) return `LÍNEA ${numero}: EL PRECIO NO PUEDE SER NEGATIVO.`;
+    if (linea.descripcion.trim() === "") return `Línea ${numero}: la descripción es obligatoria.`;
+    if (aNumeroBorrador(linea.cantidad) <= 0) return `Línea ${numero}: la cantidad debe ser mayor a cero.`;
+    if (aNumeroBorrador(linea.precioUnitario) < 0) return `Línea ${numero}: el precio no puede ser negativo.`;
     const descuento = aNumeroBorrador(linea.descuentoPorcentaje);
-    if (descuento < 0 || descuento > 100) return `LÍNEA ${numero}: EL DESCUENTO DEBE ESTAR ENTRE 0 Y 100.`;
-    if (linea.tipoImpuesto === null) return `LÍNEA ${numero}: SELECCIONE EL IMPUESTO.`;
-    if (linea.homologacion === null) return `LÍNEA ${numero}: ELIJA PRODUCTO O SERVICIO.`;
+    if (descuento < 0 || descuento > 100) return `Línea ${numero}: el descuento debe estar entre 0 y 100.`;
+    if (linea.tipoImpuesto === null) return `Línea ${numero}: seleccione el impuesto.`;
+    if (linea.homologacion === null) return `Línea ${numero}: elija producto o servicio.`;
   }
   return null;
 }

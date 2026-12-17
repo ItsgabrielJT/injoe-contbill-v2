@@ -12,17 +12,17 @@ import type { FormularioCatalogoProps } from "../components/catalogo-panel";
 
 const esquema = z.object({
   tipo: z.enum(["RENTA", "IVA"]),
-  codigoSri: z.string().trim().min(1, "EL CÓDIGO SRI ES OBLIGATORIO").max(10, "MÁXIMO 10 CARACTERES"),
-  nombre: z.string().trim().min(1, "EL NOMBRE ES OBLIGATORIO").max(255, "MÁXIMO 255 CARACTERES"),
+  codigoSri: z.string().trim().min(1, "El código SRI es obligatorio").max(10, "Máximo 10 caracteres"),
+  nombre: z.string().trim().min(1, "El nombre es obligatorio").max(255, "Máximo 255 caracteres"),
   porcentaje: z
     .string()
-    .refine((valor) => valor !== "" && Number(valor) >= 0 && Number(valor) <= 100, "ENTRE 0 Y 100"),
+    .refine((valor) => valor !== "" && Number(valor) >= 0 && Number(valor) <= 100, "Entre 0 y 100"),
 });
 
 type Valores = z.infer<typeof esquema>;
 
 const OPCIONES_TIPO = [
-  { value: "RENTA" as const, label: "RENTA" },
+  { value: "RENTA" as const, label: "Renta" },
   { value: "IVA" as const, label: "IVA" },
 ];
 
@@ -52,7 +52,7 @@ export function TipoRetencionForm({ formId, registro, onSubmit }: FormularioCata
         }),
       )}
     >
-      <FormField label="TIPO" htmlFor="tipo-retencion-tipo" required error={errores.tipo?.message}>
+      <FormField label="Tipo" htmlFor="tipo-retencion-tipo" required error={errores.tipo?.message}>
         <Controller
           control={control}
           name="tipo"
@@ -69,11 +69,11 @@ export function TipoRetencionForm({ formId, registro, onSubmit }: FormularioCata
           )}
         />
       </FormField>
-      <TextField id="tipo-retencion-codigo" label="CÓDIGO SRI" required maxLength={10} error={errores.codigoSri?.message} {...register("codigoSri")} />
+      <TextField id="tipo-retencion-codigo" label="Código SRI" required maxLength={10} error={errores.codigoSri?.message} {...register("codigoSri")} />
       <div className="sm:col-span-2">
-        <TextField id="tipo-retencion-nombre" label="NOMBRE" required maxLength={255} error={errores.nombre?.message} {...register("nombre")} />
+        <TextField id="tipo-retencion-nombre" label="Nombre" required maxLength={255} error={errores.nombre?.message} {...register("nombre")} />
       </div>
-      <FormField label="PORCENTAJE" htmlFor="tipo-retencion-porcentaje" required error={errores.porcentaje?.message}>
+      <FormField label="Porcentaje" htmlFor="tipo-retencion-porcentaje" required error={errores.porcentaje?.message}>
         <Controller
           control={control}
           name="porcentaje"

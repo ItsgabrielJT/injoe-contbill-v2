@@ -7,7 +7,7 @@ const NotasVentaCompraPage = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">CARGANDO NOTAS DE VENTA EN COMPRAS…</div>
+      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">Cargando notas de venta en compras…</div>
     ),
   },
 );

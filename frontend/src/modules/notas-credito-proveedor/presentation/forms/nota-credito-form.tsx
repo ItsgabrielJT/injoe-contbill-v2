@@ -24,17 +24,17 @@ const PATRON_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const PATRON_DECIMAL = /^\d+(\.\d{1,2})?$/;
 
 const esquema = z.object({
-  numero: z.string().trim().min(1, "EL NÚMERO DE LA N/C ES OBLIGATORIO").max(40, "MÁXIMO 40 CARACTERES"),
-  compraId: z.number().nullable().refine((valor) => Boolean(valor), "SELECCIONE UNA COMPRA PROCESADA"),
+  numero: z.string().trim().min(1, "El número de la N/C es obligatorio").max(40, "Máximo 40 caracteres"),
+  compraId: z.number().nullable().refine((valor) => Boolean(valor), "Seleccione una compra procesada"),
   compraNumero: z.string(),
   proveedorNombre: z.string(),
-  fechaEmision: z.string().regex(PATRON_FECHA, "LA FECHA DE EMISIÓN ES OBLIGATORIA"),
+  fechaEmision: z.string().regex(PATRON_FECHA, "La fecha de emisión es obligatoria"),
   tipo: z.enum(["VALORADA", "DEVOLUCION"]),
-  motivoCodigo: z.string().max(10, "MÁXIMO 10 CARACTERES"),
-  motivo: z.string().max(255, "MÁXIMO 255 CARACTERES"),
-  observacion: z.string().max(1000, "MÁXIMO 1000 CARACTERES"),
-  numeroAutorizacion: z.string().max(60, "MÁXIMO 60 CARACTERES"),
-  claveAcceso: z.string().max(60, "MÁXIMO 60 CARACTERES"),
+  motivoCodigo: z.string().max(10, "Máximo 10 caracteres"),
+  motivo: z.string().max(255, "Máximo 255 caracteres"),
+  observacion: z.string().max(1000, "Máximo 1000 caracteres"),
+  numeroAutorizacion: z.string().max(60, "Máximo 60 caracteres"),
+  claveAcceso: z.string().max(60, "Máximo 60 caracteres"),
 });
 
 type Valores = z.infer<typeof esquema>;
@@ -161,26 +161,26 @@ export function NotaCreditoForm({ formId, detalle, compraInicial = null, onSubmi
     const items = compra.data?.items ?? [];
     const seleccionadas = lineas.filter((linea) => linea.cantidad !== "");
     if (seleccionadas.length === 0) {
-      setErrorLineas("INDIQUE LA CANTIDAD A ACREDITAR EN AL MENOS UN ÍTEM");
+      setErrorLineas("Indique la cantidad a acreditar en al menos un ítem");
       return null;
     }
     for (const linea of seleccionadas) {
       const item = items.find((candidato) => candidato.id === linea.compraItemId);
       if (!item) {
-        setErrorLineas("UNA LÍNEA NO PERTENECE A LA COMPRA");
+        setErrorLineas("Una línea no pertenece a la compra");
         return null;
       }
       if (!PATRON_DECIMAL.test(linea.cantidad) || Number(linea.cantidad) <= 0) {
-        setErrorLineas(`LA CANTIDAD DE ${item.descripcion} DEBE SER MAYOR QUE CERO`);
+        setErrorLineas(`La cantidad de ${item.descripcion} debe ser mayor que cero`);
         return null;
       }
       const tope = topeDisponible(item, compra.data?.id ?? 0, detalle);
       if (Number(linea.cantidad) > tope) {
-        setErrorLineas(`LA CANTIDAD DE ${item.descripcion} NO PUEDE SUPERAR LO DISPONIBLE (${formatearNumero(tope)})`);
+        setErrorLineas(`La cantidad de ${item.descripcion} no puede superar lo disponible (${formatearNumero(tope)})`);
         return null;
       }
       if (valores.tipo === "DEVOLUCION" && item.productoId !== null && linea.bodegaId === null) {
-        setErrorLineas(`SELECCIONE LA BODEGA DE ${item.descripcion}`);
+        setErrorLineas(`Seleccione la bodega de ${item.descripcion}`);
         return null;
       }
     }
@@ -210,10 +210,10 @@ export function NotaCreditoForm({ formId, detalle, compraInicial = null, onSubmi
 
   return (
     <form id={formId} noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(enviar)}>
-      <SectionCard title="DATOS DE LA NOTA DE CRÉDITO">
+      <SectionCard title="Datos de la nota de crédito">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <TextField id="nc-numero" label="NÚM. N/C PROVEEDOR" required uppercase maxLength={40} error={errores.numero?.message} {...register("numero")} />
-          <FormField label="COMPRA PROCESADA" htmlFor="nc-compra" required error={errores.compraId?.message}>
+          <TextField id="nc-numero" label="Núm. N/C proveedor" required uppercase maxLength={40} error={errores.numero?.message} {...register("numero")} />
+          <FormField label="Compra procesada" htmlFor="nc-compra" required error={errores.compraId?.message}>
             <Controller
               control={control}
               name="compraId"
@@ -227,7 +227,7 @@ export function NotaCreditoForm({ formId, detalle, compraInicial = null, onSubmi
                   getValue={(compraOpcion) => compraOpcion.id}
                   getLabel={(compraOpcion) => `${compraOpcion.numero} · ${compraOpcion.proveedorNombre}`}
                   queryKey={[NOTAS_CREDITO_KEY, "compras-formulario"]}
-                  placeholder="BUSCAR COMPRA (3+ CARACTERES)…"
+                  placeholder="Buscar compra (3+ caracteres)…"
                   ariaInvalid={Boolean(errores.compraId)}
                   onChange={(compraOpcion) => {
                     field.onChange(compraOpcion?.id ?? null);
@@ -240,15 +240,15 @@ export function NotaCreditoForm({ formId, detalle, compraInicial = null, onSubmi
               )}
             />
           </FormField>
-          <FormField label="PROVEEDOR" htmlFor="nc-proveedor">
+          <FormField label="Proveedor" htmlFor="nc-proveedor">
             <p id="nc-proveedor" className="flex h-10 items-center text-sm uppercase">
               {proveedorNombre || "—"}
             </p>
           </FormField>
-          <FormField label="FECHA EMISIÓN" htmlFor="nc-emision" required error={errores.fechaEmision?.message}>
+          <FormField label="Fecha emisión" htmlFor="nc-emision" required error={errores.fechaEmision?.message}>
             <input id="nc-emision" type="date" className="h-10 rounded-md border border-input bg-background px-3 text-sm" {...register("fechaEmision")} />
           </FormField>
-          <FormField label="TIPO N/C" htmlFor="nc-tipo" required error={errores.tipo?.message}>
+          <FormField label="Tipo N/C" htmlFor="nc-tipo" required error={errores.tipo?.message}>
             <Controller
               control={control}
               name="tipo"
@@ -264,27 +264,27 @@ export function NotaCreditoForm({ formId, detalle, compraInicial = null, onSubmi
               )}
             />
           </FormField>
-          <TextField id="nc-motivo-codigo" label="CÓDIGO DE MOTIVO" uppercase maxLength={10} error={errores.motivoCodigo?.message} {...register("motivoCodigo")} />
-          <TextField id="nc-motivo" label="MOTIVO" uppercase maxLength={255} error={errores.motivo?.message} {...register("motivo")} />
-          <TextField id="nc-autorizacion" label="NÚM. AUTORIZACIÓN" uppercase maxLength={60} error={errores.numeroAutorizacion?.message} {...register("numeroAutorizacion")} />
-          <TextField id="nc-clave" label="CLAVE DE ACCESO" uppercase maxLength={60} error={errores.claveAcceso?.message} {...register("claveAcceso")} />
+          <TextField id="nc-motivo-codigo" label="Código de motivo" uppercase maxLength={10} error={errores.motivoCodigo?.message} {...register("motivoCodigo")} />
+          <TextField id="nc-motivo" label="Motivo" uppercase maxLength={255} error={errores.motivo?.message} {...register("motivo")} />
+          <TextField id="nc-autorizacion" label="Núm. autorización" uppercase maxLength={60} error={errores.numeroAutorizacion?.message} {...register("numeroAutorizacion")} />
+          <TextField id="nc-clave" label="Clave de acceso" uppercase maxLength={60} error={errores.claveAcceso?.message} {...register("claveAcceso")} />
           <div className="sm:col-span-2 lg:col-span-3">
-            <TextareaField id="nc-observacion" label="OBSERVACIÓN" uppercase rows={2} maxLength={1000} error={errores.observacion?.message} {...register("observacion")} />
+            <TextareaField id="nc-observacion" label="Observación" uppercase rows={2} maxLength={1000} error={errores.observacion?.message} {...register("observacion")} />
           </div>
         </div>
       </SectionCard>
 
-      <SectionCard title="ÍTEMS A ACREDITAR" required>
+      <SectionCard title="Ítems a acreditar" required>
         {compraId === null ? (
-          <p className="text-sm text-muted-foreground">SELECCIONE UNA COMPRA PROCESADA PARA VER SUS ÍTEMS.</p>
+          <p className="text-sm text-muted-foreground">Seleccione una compra procesada para ver sus ítems.</p>
         ) : compra.isPending ? (
-          <p className="text-sm text-muted-foreground">CARGANDO ÍTEMS DE LA COMPRA…</p>
+          <p className="text-sm text-muted-foreground">Cargando ítems de la compra…</p>
         ) : compra.isError ? (
-          <InfoPanel title="NO SE PUDO CARGAR LA COMPRA" tone="warning">
-            INTÉNTELO DE NUEVO.
+          <InfoPanel title="No se pudo cargar la compra" tone="warning">
+            Inténtelo de nuevo.
           </InfoPanel>
         ) : compra.data && compra.data.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">LA COMPRA NO TIENE ÍTEMS.</p>
+          <p className="text-sm text-muted-foreground">La compra no tiene ítems.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -314,11 +314,11 @@ export function NotaCreditoForm({ formId, detalle, compraInicial = null, onSubmi
                               id={`nc-item-bodega-${item.id}`}
                               options={opcionesBodega}
                               value={linea?.bodegaId ?? null}
-                              placeholder="SELECCIONE BODEGA"
+                              placeholder="Seleccione bodega"
                               onChange={(valor) => actualizarLinea(item.id, { bodegaId: valor })}
                             />
                           ) : (
-                            <span className="text-muted-foreground">NO INVENTARIABLE</span>
+                            <span className="text-muted-foreground">No inventariable</span>
                           )}
                         </td>
                       ) : null}
@@ -338,7 +338,7 @@ export function NotaCreditoForm({ formId, detalle, compraInicial = null, onSubmi
         )}
         {errorLineas ? <p className="mt-3 text-sm text-destructive">{errorLineas}</p> : null}
         {tipo === "DEVOLUCION" ? (
-          <p className="mt-3 text-xs text-muted-foreground">LA DEVOLUCIÓN REINGRESA LOS PRODUCTOS A LA BODEGA ELEGIDA AL PROCESAR.</p>
+          <p className="mt-3 text-xs text-muted-foreground">La devolución reingresa los productos a la bodega elegida al procesar.</p>
         ) : null}
       </SectionCard>
     </form>

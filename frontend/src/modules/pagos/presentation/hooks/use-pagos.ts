@@ -9,7 +9,7 @@ import type { PagoInput } from "../../domain/entities";
 import { PAGOS_KEY } from "../../domain/query-keys";
 import { pagosApi } from "../../infrastructure/pagos-api";
 
-const ERROR_GENERICO = "NO SE PUDO COMPLETAR LA OPERACIÓN. INTÉNTELO DE NUEVO.";
+const ERROR_GENERICO = "No se pudo completar la operación. inténtelo de nuevo.";
 
 /** Mensaje del backend (en MAYÚSCULAS) o genérico si el error no viene de la API. */
 export function mensajeErrorPago(error: unknown): string {

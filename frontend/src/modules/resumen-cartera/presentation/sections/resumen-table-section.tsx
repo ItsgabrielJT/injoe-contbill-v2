@@ -20,26 +20,26 @@ const TEXTO_VACIO = "—";
 /** Campos del filtro avanzado: claves = lista blanca del backend (resumen_cartera). */
 function camposAvanzados(tipo: TipoTercero): AdvancedFilterField[] {
   const campos: AdvancedFilterField[] = [
-    { key: "nombre", label: "NOMBRE", type: "text" },
-    { key: "identificacion", label: "IDENTIFICACIÓN", type: "text" },
-    { key: "telefono", label: "TELÉFONO", type: "text" },
-    { key: "correo", label: "E-MAIL", type: "text" },
-    { key: "documentos", label: "# DOCS", type: "number" },
-    { key: "cuotas", label: "# CUOTAS", type: "number" },
-    { key: "total", label: "$ TOTAL", type: "number" },
-    { key: "pagado", label: "$ PAGADO", type: "number" },
+    { key: "nombre", label: "Nombre", type: "text" },
+    { key: "identificacion", label: "Identificación", type: "text" },
+    { key: "telefono", label: "Teléfono", type: "text" },
+    { key: "correo", label: "E-mail", type: "text" },
+    { key: "documentos", label: "# docs", type: "number" },
+    { key: "cuotas", label: "# cuotas", type: "number" },
+    { key: "total", label: "$ total", type: "number" },
+    { key: "pagado", label: "$ pagado", type: "number" },
   ];
   if (tipo === "proveedores") {
-    campos.push({ key: "retencion", label: "$ RETENCIÓN", type: "number" });
+    campos.push({ key: "retencion", label: "$ retención", type: "number" });
   }
   campos.push(
-    { key: "saldo", label: "$ SALDO", type: "number" },
-    { key: "por_vencer", label: "POR VENCER", type: "number" },
+    { key: "saldo", label: "$ saldo", type: "number" },
+    { key: "por_vencer", label: "Por vencer", type: "number" },
     { key: "vencido_1_30", label: "1-30", type: "number" },
     { key: "vencido_31_60", label: "31-60", type: "number" },
     { key: "vencido_61_90", label: "61-90", type: "number" },
     { key: "vencido_mas_90", label: "+90", type: "number" },
-    { key: "tercero_id", label: "CÓD.", type: "number" },
+    { key: "tercero_id", label: "Cód.", type: "number" },
   );
   return campos;
 }
@@ -78,10 +78,10 @@ function columnasResumen(tipo: TipoTercero, onVerEstado: (terceroId: number) => 
       accessorFn: (row) => row.nombre,
       header: "NOMBRE",
       meta: {
-        label: "NOMBRE",
+        label: "Nombre",
         exportKey: "nombre",
         hideable: false,
-        footer: () => <span className="font-semibold whitespace-nowrap">TOTALES</span>,
+        footer: () => <span className="font-semibold whitespace-nowrap">Totales</span>,
       },
       cell: ({ row }) => <span className="whitespace-nowrap uppercase">{row.original.nombre}</span>,
     },
@@ -206,7 +206,7 @@ function columnasResumen(tipo: TipoTercero, onVerEstado: (terceroId: number) => 
             onVerEstado(row.original.terceroId);
           }}
         >
-          ESTADO DE CUENTA
+          Estado de cuenta
         </AppButton>
       ),
     },
@@ -279,10 +279,10 @@ export function ResumenTableSection({ tipo, fechaCorte, soloConSaldo, onVerEstad
       exportConfig={{ endpoint: resumenExportarEndpoint(tipo), formatParam: "formato" }}
       getRowId={(row) => String(row.terceroId)}
       uppercaseSearch
-      searchPlaceholder="BUSCAR POR NOMBRE, IDENTIFICACIÓN O TELÉFONO"
+      searchPlaceholder="Buscar por nombre, identificación o teléfono"
       onRowClick={abrirDesdeFila}
-      emptyTitle="SIN SALDOS DE CARTERA"
-      emptyDescription="NO HAY TERCEROS QUE COINCIDAN CON LA BÚSQUEDA, LOS FILTROS O LA FECHA DE CORTE."
+      emptyTitle="Sin saldos de cartera"
+      emptyDescription="No hay terceros que coincidan con la búsqueda, los filtros o la fecha de corte."
     />
   );
 }

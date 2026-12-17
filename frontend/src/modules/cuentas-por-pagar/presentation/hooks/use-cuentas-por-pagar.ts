@@ -8,7 +8,7 @@ import { cuentasPorPagarApi } from "../../infrastructure/cuentas-por-pagar-api";
 import type { CambioCronogramaCxp, DocumentoRefCxp } from "../../domain/entities";
 import { CXP_KEY } from "../../domain/query-keys";
 
-const ERROR_GENERICO = "NO SE PUDO COMPLETAR LA OPERACIÓN. INTÉNTELO DE NUEVO.";
+const ERROR_GENERICO = "No se pudo completar la operación. inténtelo de nuevo.";
 
 /** Mensaje del backend (ya en MAYÚSCULAS) o genérico si el error no viene de la API. */
 export function mensajeErrorCxp(error: unknown): string {
@@ -22,7 +22,7 @@ export function useDocumentoCxp(ref: DocumentoRefCxp | null) {
     queryKey: [CXP_KEY, "documento", ref?.tipo ?? null, ref?.id ?? null],
     queryFn: () => {
       if (ref === null) {
-        throw new Error("DOCUMENTO NO SELECCIONADO");
+        throw new Error("Documento no seleccionado");
       }
       return cuentasPorPagarApi.obtenerDocumento(ref);
     },
@@ -36,12 +36,12 @@ export function useEditarCuotaCxp(ref: DocumentoRefCxp | null) {
   return useMutation({
     mutationFn: (cambio: CambioCronogramaCxp) => {
       if (ref === null) {
-        throw new Error("DOCUMENTO NO SELECCIONADO");
+        throw new Error("Documento no seleccionado");
       }
       return cuentasPorPagarApi.editarCuota(ref, cambio);
     },
     onSuccess: async () => {
-      toast.success("CUOTA ACTUALIZADA");
+      toast.success("Cuota actualizada");
       await queryClient.invalidateQueries({ queryKey: [CXP_KEY] });
     },
   });

@@ -64,7 +64,7 @@ export function NotasVentaCompraPage() {
       { id: modo === "editar" ? idEditado : null, input },
       {
         onSuccess: (guardada) => {
-          toast.success(modo === "editar" ? "BORRADOR ACTUALIZADO" : "BORRADOR CREADO");
+          toast.success(modo === "editar" ? "Borrador actualizado" : "Borrador creado");
           cerrarFormulario();
           if (modo === "crear") abrir(guardada.id);
         },
@@ -79,7 +79,7 @@ export function NotasVentaCompraPage() {
       { id: nota.id, datos },
       {
         onSuccess: () => {
-          toast.success("NOTA PROCESADA");
+          toast.success("Nota procesada");
           setProcesarAbierto(false);
         },
         onError: (error) => toast.error(mensajeErrorNota(error)),
@@ -94,7 +94,7 @@ export function NotasVentaCompraPage() {
       { id: nota.id, datos },
       {
         onSuccess: () => {
-          toast.success("DETALLES ACTUALIZADOS");
+          toast.success("Detalles actualizados");
           setDetallesAbierto(false);
         },
         onError: (error) => setErrorDetalles(mensajeErrorNota(error)),
@@ -108,7 +108,7 @@ export function NotasVentaCompraPage() {
       { id: nota.id, lineas },
       {
         onSuccess: () => {
-          toast.success("PRODUCTOS INGRESADOS AL STOCK");
+          toast.success("Productos ingresados al stock");
           setIngresarAbierto(false);
         },
         onError: (error) => toast.error(mensajeErrorNota(error)),
@@ -123,7 +123,7 @@ export function NotasVentaCompraPage() {
       { id: nota.id, motivo },
       {
         onSuccess: () => {
-          toast.success("NOTA ANULADA");
+          toast.success("Nota anulada");
           setAnularAbierto(false);
         },
         onError: (error) => setErrorAnular(mensajeErrorNota(error)),
@@ -136,7 +136,7 @@ export function NotasVentaCompraPage() {
     const id = eliminarFila.id;
     acciones.eliminar.mutate(id, {
       onSuccess: () => {
-        toast.success("BORRADOR ELIMINADO");
+        toast.success("Borrador eliminado");
         setEliminarFila(null);
         if (notaId === id) cerrar();
       },
@@ -150,13 +150,13 @@ export function NotasVentaCompraPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
-        title="NOTAS DE VENTA EN COMPRAS"
-        description="BORRADORES, NOTAS PROCESADAS, INGRESO DE STOCK, PAGOS Y ANULACIONES."
+        title="Notas de venta en compras"
+        description="Borradores, notas procesadas, ingreso de stock, pagos y anulaciones."
       />
       <Tabs value={vista} onValueChange={(valor) => setVista(valor === "auditoria" ? "auditoria" : "listado")} className="flex min-h-0 flex-1 flex-col gap-4">
         <TabsList>
-          <TabsTrigger value="listado">LISTADO</TabsTrigger>
-          <TabsTrigger value="auditoria">AUDITORÍA</TabsTrigger>
+          <TabsTrigger value="listado">Listado</TabsTrigger>
+          <TabsTrigger value="auditoria">Auditoría</TabsTrigger>
         </TabsList>
         <TabsContent value="listado" className="flex min-h-0 flex-1 flex-col pt-4">
           <NotasTableSection
@@ -165,7 +165,7 @@ export function NotasVentaCompraPage() {
             onEliminar={(fila) => setEliminarFila({ id: fila.id, numeroNota: fila.numeroNota })}
             toolbarActions={
               <AppButton leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => setModo("crear")}>
-                NUEVO BORRADOR
+                Nuevo borrador
               </AppButton>
             }
           />
@@ -205,15 +205,15 @@ export function NotasVentaCompraPage() {
         onOpenChange={(siguiente) => {
           if (!siguiente) cerrarFormulario();
         }}
-        title={modo === "editar" ? "EDITAR BORRADOR DE NOTA" : "NUEVO BORRADOR DE NOTA"}
+        title={modo === "editar" ? "Editar borrador de nota" : "Nuevo borrador de nota"}
         size="xl"
         footer={
           <>
             <AppButton variant="outline" onClick={cerrarFormulario} disabled={acciones.guardar.isPending}>
-              CANCELAR
+              Cancelar
             </AppButton>
             <AppButton type="submit" form={FORM_ID} loading={acciones.guardar.isPending}>
-              GUARDAR
+              Guardar
             </AppButton>
           </>
         }
@@ -269,11 +269,11 @@ export function NotasVentaCompraPage() {
           <VoidReasonDialog
             open={anularAbierto}
             onOpenChange={setAnularAbierto}
-            title="ANULAR NOTA"
-            description={`SE ANULARÁ LA NOTA ${nota.numeroNota}. SE REVERTIRÁ EL INGRESO DE STOCK Y SE ANULARÁN LAS CUOTAS POR PAGAR.`}
-            confirmLabel="ANULAR"
-            warning="NO SE PUEDE ANULAR SI TIENE PAGOS VIGENTES O FALTA STOCK PARA EL REVERSO."
-            reasonLabel="MOTIVO DE ANULACIÓN"
+            title="Anular nota"
+            description={`Se anulará la nota ${nota.numeroNota}. Se revertirá el ingreso de stock y se anularán las cuotas por pagar.`}
+            confirmLabel="Anular"
+            warning="No se puede anular si tiene pagos vigentes o falta stock para el reverso."
+            reasonLabel="Motivo de anulación"
             idPrefix="anular-nota-venta-compra"
             loading={acciones.anular.isPending}
             error={errorAnular}
@@ -287,9 +287,9 @@ export function NotasVentaCompraPage() {
         onOpenChange={(siguiente) => {
           if (!siguiente) setEliminarFila(null);
         }}
-        title="ELIMINAR BORRADOR"
-        description={`¿SEGURO QUE DESEA ELIMINAR EL BORRADOR ${eliminarFila?.numeroNota ?? ""}? EL REGISTRO DEJARÁ DE LISTARSE.`}
-        confirmLabel="ELIMINAR"
+        title="Eliminar borrador"
+        description={`¿seguro que desea eliminar el borrador ${eliminarFila?.numeroNota ?? ""}? El registro dejará de listarse.`}
+        confirmLabel="Eliminar"
         tone="danger"
         loading={acciones.eliminar.isPending}
         onConfirm={confirmarEliminar}

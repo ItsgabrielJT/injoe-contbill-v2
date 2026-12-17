@@ -8,7 +8,7 @@ import { cuentasPorCobrarApi } from "../../infrastructure/cuentas-por-cobrar-api
 import type { CambioCronogramaCxc, DocumentoRefCxc } from "../../domain/entities";
 import { CXC_KEY } from "../../domain/query-keys";
 
-const ERROR_GENERICO = "NO SE PUDO COMPLETAR LA OPERACIÓN. INTÉNTELO DE NUEVO.";
+const ERROR_GENERICO = "No se pudo completar la operación. inténtelo de nuevo.";
 
 /** Mensaje del backend (ya en MAYÚSCULAS) o genérico si el error no viene de la API. */
 export function mensajeErrorCxc(error: unknown): string {
@@ -22,7 +22,7 @@ export function useDocumentoCxc(ref: DocumentoRefCxc | null) {
     queryKey: [CXC_KEY, "documento", ref?.tipo ?? null, ref?.id ?? null],
     queryFn: () => {
       if (ref === null) {
-        throw new Error("DOCUMENTO NO SELECCIONADO");
+        throw new Error("Documento no seleccionado");
       }
       return cuentasPorCobrarApi.obtenerDocumento(ref);
     },
@@ -36,12 +36,12 @@ export function useEditarCuotaCxc(ref: DocumentoRefCxc | null) {
   return useMutation({
     mutationFn: (cambio: CambioCronogramaCxc) => {
       if (ref === null) {
-        throw new Error("DOCUMENTO NO SELECCIONADO");
+        throw new Error("Documento no seleccionado");
       }
       return cuentasPorCobrarApi.editarCuota(ref, cambio);
     },
     onSuccess: async () => {
-      toast.success("CUOTA ACTUALIZADA");
+      toast.success("Cuota actualizada");
       await queryClient.invalidateQueries({ queryKey: [CXC_KEY] });
     },
   });

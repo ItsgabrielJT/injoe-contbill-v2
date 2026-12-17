@@ -58,36 +58,36 @@ function aConsulta(params: DataTableQueryParams): ConsultaNc {
 const proveedorFilter: AsyncSelectFilterDef<ProveedorOpcionNc> = {
   type: "async-select",
   key: "proveedor_id",
-  label: "PROVEEDOR",
+  label: "Proveedor",
   fetcher: (search) => notasCreditoProveedorApi.buscarProveedores(search),
   getValue: (proveedor) => proveedor.id,
   getLabel: (proveedor) => `${proveedor.identificacion} · ${proveedor.nombre}`,
   queryKey: [NOTAS_CREDITO_KEY, "filtro-proveedores"],
-  placeholder: "BUSCAR PROVEEDOR (3+ CARACTERES)…",
+  placeholder: "Buscar proveedor (3+ caracteres)…",
 };
 
 const FILTROS: FilterDef[] = [
-  { type: "select", key: "estado", label: "ESTADO", options: ESTADO_NC_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
-  { type: "select", key: "tipo", label: "TIPO N/C", options: TIPO_NC_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { type: "select", key: "estado", label: "Estado", options: ESTADO_NC_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { type: "select", key: "tipo", label: "Tipo N/C", options: TIPO_NC_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
   proveedorFilter,
-  { type: "date", key: "emision_desde", label: "EMISIÓN DESDE" },
-  { type: "date", key: "emision_hasta", label: "EMISIÓN HASTA" },
+  { type: "date", key: "emision_desde", label: "Emisión desde" },
+  { type: "date", key: "emision_hasta", label: "Emisión hasta" },
 ];
 
 /** Campos del filtro avanzado: claves = lista blanca del backend de notas de crédito. */
 const CAMPOS_AVANZADOS: AdvancedFilterField[] = [
-  { key: "numero", label: "NÚM. N/C PROVEEDOR", type: "text" },
-  { key: "proveedor", label: "PROVEEDOR", type: "text" },
-  { key: "identificacion", label: "IDENTIFICACIÓN", type: "text" },
-  { key: "fecha_emision", label: "FECHA EMISIÓN", type: "date" },
-  { key: "fecha_autorizacion", label: "FECHA AUTORIZA SRI", type: "date" },
-  { key: "tipo", label: "TIPO N/C", type: "enum", options: TIPO_NC_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
-  { key: "subtotal", label: "SUBTOTAL", type: "number" },
+  { key: "numero", label: "Núm. N/C proveedor", type: "text" },
+  { key: "proveedor", label: "Proveedor", type: "text" },
+  { key: "identificacion", label: "Identificación", type: "text" },
+  { key: "fecha_emision", label: "Fecha emisión", type: "date" },
+  { key: "fecha_autorizacion", label: "Fecha autoriza SRI", type: "date" },
+  { key: "tipo", label: "Tipo N/C", type: "enum", options: TIPO_NC_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "subtotal", label: "Subtotal", type: "number" },
   { key: "iva", label: "I.V.A.", type: "number" },
-  { key: "total", label: "TOTAL", type: "number" },
-  { key: "aplicado", label: "APLICADO", type: "number" },
-  { key: "por_aplicar", label: "POR APLICAR", type: "number" },
-  { key: "estado", label: "ESTADO", type: "enum", options: ESTADO_NC_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
+  { key: "total", label: "Total", type: "number" },
+  { key: "aplicado", label: "Aplicado", type: "number" },
+  { key: "por_aplicar", label: "Por aplicar", type: "number" },
+  { key: "estado", label: "Estado", type: "enum", options: ESTADO_NC_OPCIONES.map((o) => ({ value: o.value, label: o.label })) },
 ];
 
 function pieMonto(valor: number | undefined) {
@@ -125,7 +125,7 @@ function columnasNc(
       id: "numero",
       accessorFn: (row) => row.numero,
       header: "NÚM. N/C PROVEEDOR",
-      meta: { label: "NÚM. N/C PROVEEDOR", exportKey: "numero", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">TOTALES</span> },
+      meta: { label: "NÚM. N/C PROVEEDOR", exportKey: "numero", hideable: false, footer: () => <span className="font-semibold whitespace-nowrap">Totales</span> },
       cell: ({ row }) => <span className="whitespace-nowrap font-medium">{row.original.numero}</span>,
     },
     {
@@ -235,11 +235,11 @@ function columnasNc(
           <div onClick={(event) => event.stopPropagation()}>
             <RowActions
               actions={[
-                { label: "VER", icon: EyeIcon, onClick: () => onAbrir(row.original) },
+                { label: "Ver", icon: EyeIcon, onClick: () => onAbrir(row.original) },
                 ...(borrador
                   ? [
-                      { label: "EDITAR", icon: PencilIcon, onClick: () => onEditar(row.original) },
-                      { label: "ELIMINAR", icon: Trash2Icon, tone: "danger" as const, onClick: () => onEliminar(row.original) },
+                      { label: "Editar", icon: PencilIcon, onClick: () => onEditar(row.original) },
+                      { label: "Eliminar", icon: Trash2Icon, tone: "danger" as const, onClick: () => onEliminar(row.original) },
                     ]
                   : []),
               ]}
@@ -280,11 +280,11 @@ export function NotasCreditoTableSection({ toolbarActions, onAbrir, onEditar, on
       exportConfig={{ endpoint: NOTAS_CREDITO_EXPORTAR_ENDPOINT, formatParam: "formato" }}
       getRowId={(row) => String(row.id)}
       uppercaseSearch
-      searchPlaceholder="BUSCAR POR NÚMERO, PROVEEDOR O AUTORIZACIÓN"
+      searchPlaceholder="Buscar por número, proveedor o autorización"
       onRowClick={onAbrir}
       toolbarActions={toolbarActions}
-      emptyTitle="SIN NOTAS DE CRÉDITO"
-      emptyDescription="NO HAY NOTAS DE CRÉDITO QUE COINCIDAN CON LA BÚSQUEDA O LOS FILTROS."
+      emptyTitle="Sin notas de crédito"
+      emptyDescription="No hay notas de crédito que coincidan con la búsqueda o los filtros."
     />
   );
 }

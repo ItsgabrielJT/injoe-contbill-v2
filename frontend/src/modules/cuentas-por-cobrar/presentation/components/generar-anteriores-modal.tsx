@@ -56,7 +56,7 @@ export function GenerarAnterioresModal({ abierto, onCerrar }: Readonly<GenerarAn
       const respuesta = await generar.mutateAsync(cliente?.id ?? null);
       setResultado(respuesta);
       setConfirmando(false);
-      toast.success("CUENTAS ANTERIORES GENERADAS");
+      toast.success("Cuentas anteriores generadas");
     } catch (fallo) {
       setError(mensajeErrorCxc(fallo));
       setConfirmando(false);
@@ -69,43 +69,43 @@ export function GenerarAnterioresModal({ abierto, onCerrar }: Readonly<GenerarAn
       onOpenChange={(siguiente) => {
         if (!siguiente) cerrar();
       }}
-      title="GENERAR CUENTAS ANTERIORES"
-      description="FACTURAS AUTORIZADAS SIN CUENTA POR COBRAR. CADA FACTURA QUEDA CON UNA CUOTA POR SU TOTAL."
+      title="Generar cuentas anteriores"
+      description="Facturas autorizadas sin cuenta por cobrar. cada factura queda con una cuota por su total."
       size="md"
       footer={
         resultado ? (
-          <AppButton onClick={cerrar}>CERRAR</AppButton>
+          <AppButton onClick={cerrar}>Cerrar</AppButton>
         ) : confirmando ? (
           <>
             <AppButton variant="outline" onClick={() => setConfirmando(false)} disabled={generar.isPending}>
-              VOLVER
+              Volver
             </AppButton>
             <AppButton onClick={() => void confirmar()} loading={generar.isPending}>
-              CONFIRMAR
+              Confirmar
             </AppButton>
           </>
         ) : (
           <>
             <AppButton variant="outline" onClick={cerrar}>
-              CANCELAR
+              Cancelar
             </AppButton>
             <AppButton onClick={() => setConfirmando(true)} disabled={!vistaPrevia.isSuccess || cantidad === 0}>
-              GENERAR CUENTAS ANTERIORES
+              Generar cuentas anteriores
             </AppButton>
           </>
         )
       }
     >
       <div className="flex flex-col gap-4">
-        {error ? <InfoPanel title="NO SE PUDO GENERAR" tone="warning">{error}</InfoPanel> : null}
+        {error ? <InfoPanel title="No se pudo generar" tone="warning">{error}</InfoPanel> : null}
 
         {resultado ? (
-          <InfoPanel title="CUENTAS GENERADAS" tone="success">
-            {`CREADAS: ${formatearNumero(resultado.creadas, 0)} · TOTAL: ${formatearDinero(resultado.total)}`}
+          <InfoPanel title="Cuentas generadas" tone="success">
+            {`Creadas: ${formatearNumero(resultado.creadas, 0)} · total: ${formatearDinero(resultado.total)}`}
           </InfoPanel>
         ) : (
           <>
-            <FormField label="CLIENTE (OPCIONAL)" htmlFor="anteriores-cliente" hint="SIN CLIENTE SE GENERAN PARA TODAS LAS FACTURAS.">
+            <FormField label="Cliente (opcional)" htmlFor="anteriores-cliente" hint="Sin cliente se generan para todas las facturas.">
               <AsyncSelect<ClienteCxc>
                 id="anteriores-cliente"
                 value={cliente?.id ?? null}
@@ -115,7 +115,7 @@ export function GenerarAnterioresModal({ abierto, onCerrar }: Readonly<GenerarAn
                 getValue={(item) => item.id}
                 getLabel={(item) => `${item.identificacion} · ${item.nombre}`}
                 queryKey={[CXC_KEY, "clientes-anteriores"]}
-                placeholder="BUSCAR CLIENTE (3+ CARACTERES)…"
+                placeholder="Buscar cliente (3+ caracteres)…"
                 uppercase
                 clearable
               />
@@ -123,21 +123,21 @@ export function GenerarAnterioresModal({ abierto, onCerrar }: Readonly<GenerarAn
 
             <dl className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-2">
               <div className="flex flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">FACTURAS SIN CUENTA</dt>
+                <dt className="text-xs text-muted-foreground">Facturas sin cuenta</dt>
                 <dd className="text-lg font-semibold tabular-nums">{vistaPrevia.isPending ? "…" : formatearNumero(cantidad, 0)}</dd>
               </div>
               <div className="flex flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">TOTAL A GENERAR</dt>
+                <dt className="text-xs text-muted-foreground">Total a generar</dt>
                 <dd className="text-lg font-semibold tabular-nums">{vistaPrevia.isPending ? "…" : formatearDinero(total)}</dd>
               </div>
             </dl>
 
-            {sinPendientes ? <p className="text-sm text-muted-foreground">NO HAY FACTURAS AUTORIZADAS PENDIENTES DE CUENTA POR COBRAR.</p> : null}
-            {vistaPrevia.isError ? <p className="text-sm text-destructive">NO SE PUDO CALCULAR LA VISTA PREVIA.</p> : null}
+            {sinPendientes ? <p className="text-sm text-muted-foreground">No hay facturas autorizadas pendientes de cuenta por cobrar.</p> : null}
+            {vistaPrevia.isError ? <p className="text-sm text-destructive">No se pudo calcular la vista previa.</p> : null}
 
             {confirmando ? (
-              <InfoPanel title="CONFIRME LA GENERACIÓN" tone="warning">
-                {`SE CREARÁN ${formatearNumero(cantidad, 0)} CUENTAS POR COBRAR POR ${formatearDinero(total)}. ESTA ACCIÓN NO SE PUEDE DESHACER DESDE ESTA PANTALLA.`}
+              <InfoPanel title="Confirme la generación" tone="warning">
+                {`Se crearán ${formatearNumero(cantidad, 0)} cuentas por cobrar por ${formatearDinero(total)}. Esta acción no se puede deshacer desde esta pantalla.`}
               </InfoPanel>
             ) : null}
           </>

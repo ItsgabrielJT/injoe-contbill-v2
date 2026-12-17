@@ -32,7 +32,7 @@ export function PagosPage() {
       { id: pago.id, motivo },
       {
         onSuccess: () => {
-          toast.success("PAGO ANULADO");
+          toast.success("Pago anulado");
           setAnularAbierto(false);
         },
         onError: (error) => setErrorAnular(mensajeErrorPago(error)),
@@ -43,20 +43,20 @@ export function PagosPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
-        title="PAGOS"
-        description="PAGOS A PROVEEDORES: CUOTAS APLICADAS, FORMAS DE PAGO Y ANULACIONES."
+        title="Pagos"
+        description="Pagos a proveedores: cuotas aplicadas, formas de pago y anulaciones."
       />
       <Tabs value={vista} onValueChange={(valor) => setVista(valor === "auditoria" ? "auditoria" : "listado")} className="flex min-h-0 flex-1 flex-col gap-4">
         <TabsList>
-          <TabsTrigger value="listado">LISTADO</TabsTrigger>
-          <TabsTrigger value="auditoria">AUDITORÍA</TabsTrigger>
+          <TabsTrigger value="listado">Listado</TabsTrigger>
+          <TabsTrigger value="auditoria">Auditoría</TabsTrigger>
         </TabsList>
         <TabsContent value="listado" className="flex min-h-0 flex-1 flex-col pt-4">
           <PagosTableSection
             onAbrir={(fila) => abrir(fila.id)}
             toolbarActions={
               <AppButton leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => setNuevoAbierto(true)}>
-                NUEVO PAGO
+                Nuevo pago
               </AppButton>
             }
           />
@@ -81,11 +81,11 @@ export function PagosPage() {
         <VoidReasonDialog
           open={anularAbierto}
           onOpenChange={setAnularAbierto}
-          title="ANULAR PAGO"
-          description={`SE ANULARÁ EL PAGO ${String(pago.numero).padStart(9, "0")}. LAS CUOTAS RECUPERARÁN SU SALDO.`}
-          confirmLabel="ANULAR"
-          warning="EL PAGO QUEDA ANULADO Y VISIBLE CON EL MOTIVO, EL USUARIO Y LA FECHA."
-          reasonLabel="MOTIVO DE ANULACIÓN"
+          title="Anular pago"
+          description={`Se anulará el pago ${String(pago.numero).padStart(9, "0")}. Las cuotas recuperarán su saldo.`}
+          confirmLabel="Anular"
+          warning="El pago queda anulado y visible con el motivo, el usuario y la fecha."
+          reasonLabel="Motivo de anulación"
           idPrefix="anular-pago"
           loading={acciones.anular.isPending}
           error={errorAnular}

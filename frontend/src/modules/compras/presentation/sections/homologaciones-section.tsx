@@ -29,7 +29,7 @@ export function HomologacionesSection() {
   const eliminar = useMutation({
     mutationFn: (id: number) => comprasApi.eliminarHomologacion(id),
     onSuccess: () => {
-      toast.success("HOMOLOGACIÓN ELIMINADA");
+      toast.success("Homologación eliminada");
       setAEliminar(null);
       void queryClient.invalidateQueries({ queryKey: [COMPRAS_KEY, "homologaciones"] });
     },
@@ -41,9 +41,9 @@ export function HomologacionesSection() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SectionCard title="HOMOLOGACIONES DE PROVEEDOR">
+      <SectionCard title="Homologaciones de proveedor">
         <div className="mb-4 max-w-md">
-          <FormField label="FILTRAR POR PROVEEDOR" htmlFor="homologaciones-proveedor">
+          <FormField label="Filtrar por proveedor" htmlFor="homologaciones-proveedor">
             <AsyncSelect<ProveedorOpcion>
               id="homologaciones-proveedor"
               value={proveedorId}
@@ -54,18 +54,18 @@ export function HomologacionesSection() {
               getValue={(item) => item.id}
               getLabel={(item) => `${item.identificacion} · ${item.nombre}`}
               queryKey={[COMPRAS_KEY, "proveedores-homologaciones"]}
-              placeholder="TODOS LOS PROVEEDORES (3+ CARACTERES)…"
+              placeholder="Todos los proveedores (3+ caracteres)…"
               onChange={(item) => setProveedor(item)}
             />
           </FormField>
         </div>
 
         {lista.isPending ? (
-          <p className="text-sm text-muted-foreground">CARGANDO HOMOLOGACIONES…</p>
+          <p className="text-sm text-muted-foreground">Cargando homologaciones…</p>
         ) : lista.isError ? (
           <p className="text-sm text-destructive">{mensajeErrorCompra(lista.error)}</p>
         ) : lista.data.length === 0 ? (
-          <p className="text-sm text-muted-foreground">SIN HOMOLOGACIONES.</p>
+          <p className="text-sm text-muted-foreground">Sin homologaciones.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -83,11 +83,11 @@ export function HomologacionesSection() {
                   <tr key={fila.id} className="border-b border-border/60">
                     <td className="px-2 py-2 whitespace-nowrap">{fila.codigoProveedor}</td>
                     <td className="px-2 py-2">{fila.nombre}</td>
-                    <td className="px-2 py-2 whitespace-nowrap">{fila.productoId !== null ? "PRODUCTO" : "SERVICIO"}</td>
+                    <td className="px-2 py-2 whitespace-nowrap">{fila.productoId !== null ? "Producto" : "Servicio"}</td>
                     <td className="px-2 py-2 whitespace-nowrap">{fila.origen ? fila.origen.toUpperCase() : "—"}</td>
                     <td className="px-2 py-2 text-right">
                       <AppButton variant="danger" size="sm" leftIcon={<Trash2Icon className="h-4 w-4" />} onClick={() => setAEliminar(fila)}>
-                        ELIMINAR
+                        Eliminar
                       </AppButton>
                     </td>
                   </tr>
@@ -103,9 +103,9 @@ export function HomologacionesSection() {
         onOpenChange={(siguiente) => {
           if (!siguiente) setAEliminar(null);
         }}
-        title="ELIMINAR HOMOLOGACIÓN"
-        description={`¿SEGURO QUE DESEA ELIMINAR LA HOMOLOGACIÓN DEL CÓDIGO ${aEliminar?.codigoProveedor ?? ""}? LA PRÓXIMA IMPORTACIÓN NO LA SUGERIRÁ.`}
-        confirmLabel="ELIMINAR"
+        title="Eliminar homologación"
+        description={`¿seguro que desea eliminar la homologación del código ${aEliminar?.codigoProveedor ?? ""}? La próxima importación no la sugerirá.`}
+        confirmLabel="Eliminar"
         tone="danger"
         loading={eliminar.isPending}
         onConfirm={() => {

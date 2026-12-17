@@ -19,18 +19,18 @@ export function CuentasPorCobrarPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
-        title="CUENTAS POR COBRAR"
-        description="CUOTAS DE FACTURAS DE VENTA: SALDOS, VENCIMIENTOS Y CRONOGRAMA."
+        title="Cuentas por cobrar"
+        description="Cuotas de facturas de venta: saldos, vencimientos y cronograma."
         actions={
           <AppButton variant="outline" onClick={() => setAnterioresAbierto(true)}>
-            GENERAR CUENTAS ANTERIORES
+            Generar cuentas anteriores
           </AppButton>
         }
       />
       <Tabs value={vista} onValueChange={(valor) => setVista(valor === "auditoria" ? "auditoria" : "cartera")} className="flex min-h-0 flex-1 flex-col gap-4">
         <TabsList>
-          <TabsTrigger value="cartera">CARTERA</TabsTrigger>
-          <TabsTrigger value="auditoria">AUDITORÍA</TabsTrigger>
+          <TabsTrigger value="cartera">Cartera</TabsTrigger>
+          <TabsTrigger value="auditoria">Auditoría</TabsTrigger>
         </TabsList>
         <TabsContent value="cartera" className="flex min-h-0 flex-1 flex-col pt-4">
           <CarteraTableSection onAbrirDocumento={abrir} />

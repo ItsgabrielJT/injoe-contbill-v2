@@ -26,10 +26,10 @@ const EXTENSIONES_PERMITIDAS = [".xml", ".pdf"];
 function validarArchivo(archivo: File): string | null {
   const nombre = archivo.name.toLowerCase();
   if (!EXTENSIONES_PERMITIDAS.some((extension) => nombre.endsWith(extension))) {
-    return "FORMATO NO PERMITIDO. SUBA UN ARCHIVO .XML O .PDF.";
+    return "Formato no permitido. Suba un archivo .XML o .PDF.";
   }
-  if (archivo.size === 0) return "EL ARCHIVO ESTÁ VACÍO.";
-  if (archivo.size > TAMANIO_MAXIMO_ARCHIVO) return "EL ARCHIVO SUPERA EL MÁXIMO DE 2 MB.";
+  if (archivo.size === 0) return "El archivo está vacío.";
+  if (archivo.size > TAMANIO_MAXIMO_ARCHIVO) return "El archivo supera el máximo de 2 MB.";
   return null;
 }
 
@@ -102,29 +102,29 @@ export function ImportarCompraModal({ onCerrar, onImportada }: ImportarCompraMod
       onOpenChange={(abierto) => {
         if (!abierto && !confirmar.isPending && !previsualizar.isPending) onCerrar();
       }}
-      title="IMPORTAR XML / RIDE"
-      description={esRevision ? "PASO 2 DE 2: REVISIÓN" : "PASO 1 DE 2: ARCHIVO"}
+      title="Importar XML / RIDE"
+      description={esRevision ? "Paso 2 de 2: revisión" : "Paso 1 de 2: archivo"}
       size="xl"
       footer={
         esRevision ? (
           <>
             <AppButton variant="outline" onClick={volverAArchivo} disabled={confirmar.isPending}>
-              VOLVER
+              Volver
             </AppButton>
             <AppButton variant="outline" onClick={onCerrar} disabled={confirmar.isPending}>
-              CANCELAR
+              Cancelar
             </AppButton>
             <AppButton onClick={confirmarImportacion} loading={confirmar.isPending} className="ml-auto">
-              CONFIRMAR
+              Confirmar
             </AppButton>
           </>
         ) : (
           <>
             <AppButton variant="outline" onClick={onCerrar} disabled={previsualizar.isPending}>
-              CANCELAR
+              Cancelar
             </AppButton>
             <AppButton onClick={siguiente} loading={previsualizar.isPending} disabled={!archivo} className="ml-auto">
-              SIGUIENTE
+              Siguiente
             </AppButton>
           </>
         )
@@ -141,10 +141,10 @@ export function ImportarCompraModal({ onCerrar, onImportada }: ImportarCompraMod
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <p className="text-sm uppercase text-muted-foreground">
-            SUBA EL XML DEL COMPROBANTE ELECTRÓNICO O SU RIDE EN PDF. TAMAÑO MÁXIMO: 2 MB.
+          <p className="text-sm text-muted-foreground">
+            Suba el XML del comprobante electrónico o su RIDE en PDF. Tamaño máximo: 2 MB.
           </p>
-          <FormField label="ARCHIVO" htmlFor="importar-compra-archivo" required error={errorArchivo ?? undefined}>
+          <FormField label="Archivo" htmlFor="importar-compra-archivo" required error={errorArchivo ?? undefined}>
             <Input
               id="importar-compra-archivo"
               type="file"

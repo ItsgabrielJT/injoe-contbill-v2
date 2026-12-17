@@ -8,7 +8,7 @@ import type { Banco, BancoInput } from "@/modules/catalogos/domain/entities";
 import type { FormularioCatalogoProps } from "../components/catalogo-panel";
 
 const esquema = z.object({
-  nombre: z.string().trim().min(1, "EL NOMBRE ES OBLIGATORIO").max(150, "MÁXIMO 150 CARACTERES"),
+  nombre: z.string().trim().min(1, "El nombre es obligatorio").max(150, "Máximo 150 caracteres"),
 });
 
 type Valores = z.infer<typeof esquema>;
@@ -21,7 +21,7 @@ export function BancoForm({ formId, registro, onSubmit }: FormularioCatalogoProp
 
   return (
     <form id={formId} noValidate className="grid gap-4" onSubmit={handleSubmit((valores) => onSubmit({ nombre: valores.nombre }))}>
-      <TextField id="banco-nombre" label="NOMBRE" required maxLength={150} error={formState.errors.nombre?.message} {...register("nombre")} />
+      <TextField id="banco-nombre" label="Nombre" required maxLength={150} error={formState.errors.nombre?.message} {...register("nombre")} />
     </form>
   );
 }
